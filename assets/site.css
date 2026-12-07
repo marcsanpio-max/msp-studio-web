@@ -386,3 +386,4 @@ html,body{background:radial-gradient(ellipse 70% 60% at 46% 38%,#16242F 0%,#0D17
 .ffa.nar{display:block;line-height:1.45}.ffa.nar .mut{color:var(--faint)}
 .soon{font:500 15px var(--d);color:var(--gold);margin:0;padding:10px 0;border-top:1px solid rgba(233,211,168,.3);border-bottom:1px solid rgba(233,211,168,.3)}
 .scope:empty{display:none}
+.hook{background:linear-gradient(90deg,rgba(11,19,26,.94),rgba(11,19,26,.80));position:relative;z-index:1;border-radius:0 8px 8px 0}
