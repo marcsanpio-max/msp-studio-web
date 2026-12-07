@@ -68,7 +68,9 @@ function makeNeb(){const W=200,H=120,c=document.createElement("canvas");c.width=
 function size(){dpr=Math.min(2,devicePixelRatio||1);w=innerWidth;h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);bk=document.createElement("canvas");bk.width=w*dpr;bk.height=h*dpr;bx_=bk.getContext("2d");bx_.setTransform(dpr,0,0,dpr,0,0);bkOK=false}
 // camera targets
 function targets(){const sx=MG[0]*w,top=sculptTop(),R=sculptR(),small=w<720;
- const zM=small?1.2:cl((h*.21)/R,1.3,1.9), tx=small?.5*w:.71*w, ty=small?.13*h:.46*h;
+ const hr=Math.min(.07*w,90)+Math.min(520,.86*w)+70;let zM=small?1.2:cl((h*.21)/R,1.3,1.9);
+ if(!small)zM=Math.max(.8,Math.min(zM,(w-hr)/(2.1*R)));
+ const tx=small?.5*w:Math.max(.71*w,hr+R*zM*1.05), ty=small?.13*h:.46*h;
  const zE=small?1.5:1.75, ex=small?.5*w:.33*w, ey=small?.36*h:.52*h;
  return{map:{x:.5,y:.5,z:1},mavi:{x:(sx-(tx-w/2)/zM)/w,y:(top-(ty-h/2)/zM)/h,z:zM},me:{x:(ME[0]*w-(ex-w/2)/(zE*mz(ME[2])))/w,y:(ME[1]*h-(ey-h/2)/(zE*mz(ME[2])))/h,z:zE}}}
 const sculptR=()=>Math.min(h*.14,w*.10), sculptTop=()=>MG[1]*h-sculptR()*1.75;
@@ -147,7 +149,7 @@ function frame(now,dt,t){const T=targets();let bell=0;veil=0;
   g.beginPath();for(let k=0;k<=24;k++){const[a,b,d]=cr(SPUR,k/24),[x,y,z]=V(a*w,b*h,mz(d));k?g.lineTo(x,y):g.moveTo(x,y)}
   g.setLineDash([3,4]);g.strokeStyle=`rgba(233,211,168,${(.9*PA).toFixed(3)})`;g.lineWidth=1.4;g.stroke();g.setLineDash([]);g.restore()}
  // 4. the author: a small warm star on the path, no sculpture (secondary)
- {const[x,y,z]=V(ME[0]*w,ME[1]*h,mz(ME[2])),A=WA*(at==="me"||nearMe?1:.9),r=4*Math.sqrt(z);
+ {const[x,y,z]=V(ME[0]*w,ME[1]*h,mz(ME[2])),A=WA*(at==="mavi"&&w<720?.12:at==="me"||nearMe?1:.9),r=4*Math.sqrt(z);
   const gl=g.createRadialGradient(x,y,0,x,y,r*7);gl.addColorStop(0,`rgba(255,236,208,${(.35*A).toFixed(3)})`);gl.addColorStop(1,"rgba(255,236,208,0)");g.fillStyle=gl;g.fillRect(x-r*7,y-r*7,r*14,r*14);
   g.fillStyle=`rgba(255,250,240,${A})`;g.beginPath();g.arc(x,y,r*.75,0,7);g.fill();g.strokeStyle=`rgba(241,221,186,${(.5*A).toFixed(3)})`;g.lineWidth=1;g.beginPath();g.arc(x,y,r*2.1,0,7);g.stroke();
   place(labels.me,x,y+r*3.2,mapA*WA)}

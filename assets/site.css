@@ -387,3 +387,12 @@ html,body{background:radial-gradient(ellipse 70% 60% at 46% 38%,#16242F 0%,#0D17
 .soon{font:500 15px var(--d);color:var(--gold);margin:0;padding:10px 0;border-top:1px solid rgba(233,211,168,.3);border-bottom:1px solid rgba(233,211,168,.3)}
 .scope:empty{display:none}
 .hook{background:linear-gradient(90deg,rgba(11,19,26,.94),rgba(11,19,26,.80));position:relative;z-index:1;border-radius:0 8px 8px 0}
+
+/* phones: MAVI presentation and About scroll as one column; "← Map" sits after the content, never on top of it */
+@media (max-width:720px){
+  #intro.on,#me.on{overflow-y:auto}
+  .intro-box{position:relative;left:auto;bottom:auto;top:auto;transform:none;width:auto;margin:34vh 20px 0}
+  #intro .back{position:relative;left:20px;bottom:auto;display:inline-block;margin:22px 0 34px}
+  .scope{margin-top:20px}
+}
+@media (max-width:720px){#coach .nav{flex-wrap:wrap;gap:8px}#coach .nav .dots{flex-basis:100%}#coach .nav .dots i{width:9px}}

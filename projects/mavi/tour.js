@@ -32,7 +32,7 @@ function build(){const N=nd(),b=N?N.B.filter(x=>x.dr&&x.v):[],[b1,b2]=b.sort((x,
  {end:true,k:"Ready",h:"How to use MAVI in three steps",p:"<b>1.</b> Type your case in Assumptions. <b>2.</b> See where it sits and which deals are behind it. <b>3.</b> Open those deals to read each figure in its filing. The Tutorial stays in the top bar."}]}
 function show(){const s=steps[i];
  if(!s.end){if(s.setup)s.setup();if(s.tab)setTab(s.tab,s.arg)}
- requestAnimationFrame(()=>requestAnimationFrame(place));setTimeout(place,350);
+ requestAnimationFrame(()=>requestAnimationFrame(place));setTimeout(place,350);setTimeout(place,1200);
  coach.innerHTML=`<div class="k">Tutorial · ${i+1} of ${steps.length} · ${s.k}</div><h4>${s.h}</h4><p>${s.p}</p>${s.do?`<div class="do">${s.do}</div>`:""}
  <div class="nav"><span class="dots">${steps.map((_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</span>
  ${s.end?`<button id="tX">Close</button><button class="pri" id="tMine">Start with my case</button>`:`<button id="tX" title="Esc">Leave</button><button id="tB" ${i?"":"disabled"}>Back</button><button class="pri" id="tN">Next</button>`}</div>`;
@@ -41,7 +41,7 @@ function show(){const s=steps[i];
  if($("#tMine"))$("#tMine").onclick=()=>{stop();Object.assign(T(),{v:"dr",peers:"close",per:"all",view:"field",sel:[],cmpOn:false});T().cs.ex=false;setTab("assumptions");setTimeout(()=>{const e=$("#cRev");if(e){e.focus();e.select()}},50)};
  $("#tN")?.focus({preventScroll:true})}
 function place(){if(i<0)return;const s=steps[i],el=s.t&&$(s.t);
- if(!el){spot.style.cssText=`left:50%;top:50%;width:0;height:0`;spot.hidden=false;coach.style.left=(innerWidth/2-190)+"px";coach.style.top=(innerHeight/2-110)+"px";return}
+ if(!el){spot.style.cssText=`left:50%;top:50%;width:0;height:0`;spot.hidden=false;coach.style.left=Math.max(10,(innerWidth-(coach.offsetWidth||380))/2)+"px";coach.style.top=Math.max(64,(innerHeight-(coach.offsetHeight||220))/2)+"px";return}
  el.scrollIntoView({block:"nearest"});const r=el.getBoundingClientRect(),p=8,top=Math.max(56,r.top-p),bot=Math.min(innerHeight-6,r.bottom+p);
  spot.hidden=false;Object.assign(spot.style,{left:(r.left-p)+"px",top:top+"px",width:(r.width+2*p)+"px",height:Math.max(20,bot-top)+"px"});
  let cw=Math.min(380,innerWidth*.9);const room=innerWidth-r.right-30;if(room<cw+0&&room>=270&&r.left<cw+30)cw=room;coach.style.width=cw+"px";const ch=coach.offsetHeight||220;let x,y;

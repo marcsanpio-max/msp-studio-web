@@ -8,10 +8,11 @@ const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.lengt
 const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y),k=(s.length-1)*p,f=Math.floor(k),c=Math.min(f+1,s.length-1);return s[f]+(s[c]-s[f])*(k-f)};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const f1=v=>v==null?"—":(+v).toFixed(1), f2=v=>v==null?"—":(+v).toFixed(2);
+const fx=v=>{if(v==null)return"—";const s=(+v).toFixed(2);return s.endsWith("0")?(+v).toFixed(1):s}; // filed figures keep their decimals (10.25, not 10.3)
 const money=v=>v==null?"n/a":v>=1000?"$"+(v/1000).toFixed(v>=10000?0:1)+" bn":"$"+Math.round(v)+" m";
-const VARS={dr:{name:"Discount rate",short:"rate",u:"%",fmt:v=>f1(v)+"%",fmtR:r=>`${f1(r[0])}–${f1(r[1])}%`,w:"pts",dom:[4,20]},
- g:{name:"Terminal growth",short:"growth",u:"%",fmt:v=>f1(v)+"%",fmtR:r=>`${f1(r[0])}–${f1(r[1])}%`,w:"pts",dom:[-2,6]},
- m:{name:"Exit multiple",short:"multiple",u:"x",fmt:v=>f1(v)+"x",fmtR:r=>`${f1(r[0])}–${f1(r[1])}x`,w:"turns",dom:[2,22]}};
+const VARS={dr:{name:"Discount rate",short:"rate",u:"%",fmt:v=>f1(v)+"%",fmtR:r=>`${fx(r[0])}–${fx(r[1])}%`,w:"pts",dom:[4,20]},
+ g:{name:"Terminal growth",short:"growth",u:"%",fmt:v=>f1(v)+"%",fmtR:r=>`${fx(r[0])}–${fx(r[1])}%`,w:"pts",dom:[-2,6]},
+ m:{name:"Exit multiple",short:"multiple",u:"x",fmt:v=>f1(v)+"x",fmtR:r=>`${fx(r[0])}–${fx(r[1])}x`,w:"turns",dom:[2,22]}};
 const BASIS={w:"WACC",c:"Cost of equity",n:"Basis not stated",b:"WACC and cost of equity"};
 const BSHORT={w:"WACC",c:"CoE",n:"unstated",b:"both"};
 const WHY={flag:"flagged as atypical",point:"point estimate only",conflict:"several ranges in the filing (e.g. cases)",other:"does not pass the cleaning rules"};
@@ -240,11 +241,12 @@ function P(){const pi=st.pind==="case"?st.cs.ind:st.pind,obs=PO.filter(o=>(pi===
 function ladder(obs,sel){const el=$("#pChart"),card=$("#pCard"),W=el.clientWidth||900,H=Math.max(380,Math.min(560,innerHeight-250)),m={l:58,r:small()?70:120,t:16,b:50};
  const x0=d3.scaleLinear().domain([20,220]).range([m.l,W-m.r]),y0=d3.scaleLinear().domain([0,Math.max(1,obs.length)]).range([m.t,H-m.b]);
  const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("height",H);
- svg.append("defs").append("clipPath").attr("id","clP").append("rect").attr("x",m.l).attr("y",m.t).attr("width",W-m.l-m.r).attr("height",H-m.t-m.b);
+ const dfs=svg.append("defs"),lg=dfs.append("linearGradient").attr("id","pGlow");[[0,0],[.5,.13],[1,0]].forEach(([o,a])=>lg.append("stop").attr("offset",o).attr("stop-color","#E9D3A8").attr("stop-opacity",a));
+ dfs.append("clipPath").attr("id","clP").append("rect").attr("x",m.l).attr("y",m.t).attr("width",W-m.l-m.r).attr("height",H-m.t-m.b);
  const gX=svg.append("g").attr("class","ax").attr("transform",`translate(0,${H-m.b})`),gG=svg.append("g").attr("class","gridl");
  axisT(svg,(m.l+W-m.r)/2,H-10,"Bank's DCF value range, as % of the offer price (price = 100)");axisT(svg,18,(m.t+H-m.b)/2,"Bank ranges, narrowest → widest",1);
  const P=svg.append("g").attr("clip-path","url(#clP)");
- const glow=P.append("rect").attr("fill","rgba(255,255,255,0)"),pl=P.append("line").attr("stroke","var(--gold)").attr("stroke-width",1.8);
+ const bandBg=P.append("g"),glow=P.append("rect").attr("fill","url(#pGlow)"),pl=P.append("line").attr("stroke","var(--gold)").attr("stroke-width",1.8);
  const col=o=>o.flag?"#56656d":ZC[o.z];
  const bars=P.append("g").selectAll("rect").data(obs).join("rect").attr("fill",col).attr("fill-opacity",o=>o.flag?.35:.75);
  const sl=P.append("g");
@@ -256,11 +258,11 @@ function ladder(obs,sel){const el=$("#pChart"),card=$("#pCard"),W=el.clientWidth
  function draw(){gX.call(d3.axisBottom(X).ticks(8).tickSizeOuter(0));gG.selectAll("line").data(X.ticks(8)).join("line").attr("y1",m.t).attr("y2",H-m.b).attr("x1",d=>X(d)).attr("x2",d=>X(d));
   const bh=Math.max(.8,Y(1)-Y(0)-(Y(1)-Y(0)>4?1:0));
   bars.attr("x",o=>X(o.lo)).attr("width",o=>Math.max(1,X(o.hi)-X(o.lo))).attr("y",(o,i)=>Y(i)).attr("height",bh);
-  glow.attr("x",X(100)-6).attr("width",12).attr("y",m.t).attr("height",H-m.b-m.t);pl.attr("x1",X(100)).attr("x2",X(100)).attr("y1",m.t).attr("y2",H-m.b);lab.attr("x",X(100)).attr("y",m.t-4);zl.attr("x",m.l+8).attr("y",m.t+12);zr.attr("x",W-m.r-8).attr("y",m.t+12);
-  sl.selectAll("*").remove();if(sel&&sel.of)obs.forEach((o,i)=>{if(o.d!==sel)return;sl.append("rect").attr("x",X(o.lo)-2).attr("width",Math.max(1,X(o.hi)-X(o.lo))+4).attr("y",Y(i)-2).attr("height",bh+4).attr("fill","none").attr("stroke","#F1DDBA").attr("stroke-width",1.5);
-   sl.append("text").attr("x",X(o.hi)+8).attr("y",Y(i)+bh/2+4).attr("fill","#F1DDBA").style("font-size","11px").text(`${o.d.n.split(" ")[0]} · ${o.b.a}`)});
-  right.selectAll("*").remove();let i0=0;BANDS.forEach(([a,b,l,t])=>{const s=obs.filter(o=>o.wd>=a&&o.wd<b),n=s.length;if(!n)return;const i1=i0+n,ya=Y(i0),yb=Y(i1),okk=s.filter(o=>!o.flag),ins=okk.filter(o=>o.z==="inside").length;i0=i1;
-   if(yb<m.t||ya>H-m.b)return;const y1=Math.max(m.t,ya),y2=Math.min(H-m.b,yb),xr=W-m.r+10;
+  glow.attr("x",X(100)-36).attr("width",72).attr("y",m.t).attr("height",H-m.b-m.t);pl.attr("x1",X(100)).attr("x2",X(100)).attr("y1",m.t).attr("y2",H-m.b);lab.attr("x",X(100)).attr("y",m.t-4);zl.attr("x",m.l+8).attr("y",m.t+12);zr.attr("x",W-m.r-8).attr("y",m.t+12);
+  sl.selectAll("*").remove();let ly=-99;if(sel&&sel.of)obs.forEach((o,i)=>{if(o.d!==sel)return;sl.append("rect").attr("x",X(o.lo)-2).attr("width",Math.max(1,X(o.hi)-X(o.lo))+4).attr("y",Y(i)-2).attr("height",bh+4).attr("fill","none").attr("stroke","#F1DDBA").attr("stroke-width",1.5);
+   const ty=Math.max(Y(i)+bh/2+4,ly+13);ly=ty;sl.append("text").attr("x",X(o.hi)+8).attr("y",ty).attr("fill","#F1DDBA").style("font-size","11px").text(`${o.d.n.split(" ")[0]} · ${o.b.a}`)});
+  right.selectAll("*").remove();bandBg.selectAll("*").remove();let i0=0,bk=0;BANDS.forEach(([a,b,l,t])=>{const s=obs.filter(o=>o.wd>=a&&o.wd<b),n=s.length;if(!n)return;const i1=i0+n,ya=Y(i0),yb=Y(i1),okk=s.filter(o=>!o.flag),ins=okk.filter(o=>o.z==="inside").length;i0=i1;
+   if(yb<m.t||ya>H-m.b)return;const y1=Math.max(m.t,ya),y2=Math.min(H-m.b,yb),xr=W-m.r+10;if(bk++%2===1)bandBg.append("rect").attr("x",m.l).attr("width",W-m.r-m.l).attr("y",y1).attr("height",y2-y1).attr("fill","rgba(154,168,179,.045)");
    right.append("line").attr("x1",xr).attr("x2",xr).attr("y1",y1+1).attr("y2",y2-1).attr("stroke","#6f828c");
    right.append("text").attr("x",xr+8).attr("y",(y1+y2)/2-6).attr("fill","#B9C6C7").style("font-size","11px").text(`${l} (${t})`);
    const sh=okk.length?ins/okk.length:0,bw=Math.min(70,m.r-24);
@@ -317,13 +319,13 @@ function ff(d){const el=$("#ff"),B=d.B,W=el.clientWidth||800,pct=st.ffu==="pct"&
  // column heads for the assumptions beside each bar
  if(!nar){[["Bank",14],["Discount rate",150],["Growth",300],["Exit multiple",392]].forEach(([t,xx])=>svg.append("text").attr("x",xx).attr("y",14).attr("class","colh").text(t))}
  const OL=vv.length>=2?[Math.max(...vv.map(b=>tr(b.v[0]))),Math.min(...vv.map(b=>tr(b.v[1])))]:null;
- if(OL&&OL[0]<=OL[1])svg.append("rect").attr("x",x(OL[0])).attr("width",x(OL[1])-x(OL[0])).attr("y",m.t-6).attr("height",H-m.b-m.t+6).attr("fill","rgba(241,221,186,.08)");
+ if(OL&&OL[0]<=OL[1])svg.append("rect").attr("x",x(OL[0])).attr("width",x(OL[1])-x(OL[0])).attr("y",m.t-6).attr("height",H-m.b-m.t+6).attr("fill","rgba(233,211,168,.11)");
  B.forEach((b,i)=>{const y=m.t+i*rh+rh/2,g=svg.append("g").attr("class","ffrow").attr("data-i",i).style("cursor","pointer");
   g.append("rect").attr("x",0).attr("width",W).attr("y",y-rh/2).attr("height",rh).attr("fill","transparent");
   g.append("text").attr("x",14).attr("y",nar?y-12:y+4).attr("fill","#EDF2F1").style("font-size","13px").style("font-weight",500).text(b.a);
   const fo=g.append("foreignObject").attr("x",nar?14:150).attr("y",nar?y-7:y-10).attr("width",nar?m.l-14:m.l-160).attr("height",nar?40:20);
   fo.append("xhtml:div").attr("class",nar?"ffa nar":"ffa").html(nar?`${cell(b,"dr").h}${mob?(b.dr?`<br><span class="bs" style="margin-left:0">${BSHORT[b.b]}</span>`:""):`${b.dr?` <span class="bs">${BSHORT[b.b]}</span>`:""}<br><span class="mut">growth</span> ${cell(b,"g").h}`}`:`<span>${cell(b,"dr").h}${b.dr?` <span class="bs">${BSHORT[b.b]}</span>`:""}</span><span>${cell(b,"g").h}</span><span>${cell(b,"m").h}</span>`);
-  if(b.v){const a=x(tr(b.v[0])),z=x(tr(b.v[1]));g.append("rect").attr("x",a).attr("width",Math.max(2,z-a)).attr("y",y-7).attr("height",14).attr("rx",1).attr("fill","#D3DCE2").attr("opacity",.92);
+  if(b.v){const a=x(tr(b.v[0])),z=x(tr(b.v[1]));g.append("rect").attr("x",a).attr("width",Math.max(2,z-a)).attr("y",y-8).attr("height",16).attr("rx",2).attr("fill","#D3DCE2").attr("opacity",.92);
    g.append("text").attr("x",a-6).attr("y",y+4).attr("text-anchor","end").attr("class","ffn").text(pct?f1(tr(b.v[0])):"$"+f2(b.v[0]));g.append("text").attr("x",z+6).attr("y",y+4).attr("class","ffn").text(pct?f1(tr(b.v[1])):"$"+f2(b.v[1]))}
   else g.append("foreignObject").attr("x",m.l).attr("y",y-10).attr("width",240).attr("height",20).append("xhtml:div").attr("class","ffa").html(`DCF value: ${cell(b,"v").h}`)});
  if(d.of){const px=x(tr(d.of));svg.append("rect").attr("x",px-6).attr("width",12).attr("y",m.t-8).attr("height",H-m.b-m.t+8).attr("fill","rgba(233,211,168,.07)");

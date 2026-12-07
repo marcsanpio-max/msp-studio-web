@@ -82,6 +82,6 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go("#/mavi/"+
 (async()=>{const to=parse(location.hash);if(to.k==="map")return;busy=true;
  if(to.k==="me"){Sky.jump("me");show("map",false);show("me",true)}
  else if(to.k==="intro"){Sky.jump("mavi");show("map",false);show("intro",true)}
- else{Sky.jump("mavi");show("map",false);Tool.open(to.tab,to.arg);show("tool",true);Sky.world(.42,1);await Sky.dock(1,emblem,1);Sky.setTool(true);if(to.tour)setTimeout(()=>Tour.start(),300)}
+ else{Sky.jump("mavi");show("map",false);Tool.open(to.tab,to.arg);show("tool",true);if(to.tour)setTimeout(()=>Tour.start(),300);Sky.world(.42,1);await Sky.dock(1,emblem,1);Sky.setTool(true)}
  cur=to;busy=false})();
 })();
