@@ -1,33 +1,33 @@
 /* P12 — "Tutorial": an optional guided case on the real tool (not a manual of buttons).
-   Thread: Nordstrom 2025. Light as the guide: everything dims except what the step is about.
+   Thread: Twitter 2022. Light as the guide: everything dims except what the step is about.
    Each step = one question → what to look at → (optionally) one thing to try. Never starts on its own. */
 (() => {
 const $=s=>document.querySelector(s),spot=$("#spot"),coach=$("#coach");
 let i=-1,steps=null;
-const nd=()=>Tool.dealByName("Nordstrom",2025),T=()=>Tool.st;
+const nd=()=>Tool.dealByName("Twitter",2022),T=()=>Tool.st;
 const setTab=(tab,arg)=>{history.replaceState(null,"","#/mavi/"+tab+(arg!=null?"/"+arg:""));Tool.open(tab,arg)};
 function build(){const N=nd(),b=N?N.B.filter(x=>x.dr&&x.v):[],[b1,b2]=b.sort((x,y)=>y.dr[0]-x.dr[0]);
  const R=x=>`${x.dr[0]}–${x.dr[1]}%`,Vv=x=>`$${x.v[0].toFixed(2)}–${x.v[1].toFixed(2)}`;
  return[
  {tab:"deals",arg:N&&N.id,setup:()=>{T().cmpOn=false;T().sel=[]},k:"What MAVI is for",h:"What did the banks assume when they valued a company that was being sold?",
   p:"Before a US public company is sold, the banks advising its board value it, and their key assumptions are filed with the SEC. MAVI gathers them, so you can check a discount rate, a growth rate or a value against what banks actually used. Three tabs: <b>Assumptions</b> (your case against comparable deals), <b>Pricing</b> (where prices fell in the banks' ranges) and <b>Deals</b> (one deal, bank by bank)."},
- {tab:"deals",arg:N&&N.id,setup:()=>{T().ffu="usd";T().open={}},t:"#ffCard",k:"Deals · one real deal",h:`Nordstrom was sold at $${N.of} a share.`,
+ {tab:"deals",arg:N&&N.id,setup:()=>{T().ffu="usd";T().open={}},t:"#ffCard",k:"Deals · one real deal",h:`Twitter was sold at $${N.of.toFixed(2)} a share.`,
   p:"Each bar is one bank's range of value per share, from a discounted cash flow (DCF): a valuation built on forecast cash flows. The gold line is the price paid. Beside each bank, the assumptions it used."},
- {tab:"deals",arg:N&&N.id,t:"#ffCard",k:"Deals · why one number is not enough",h:`${b1.a} used ${R(b1)}. ${b2.a} used ${R(b2)}.`,
-  p:`Different rates, yet similar values (${Vv(b1)} and ${Vv(b2)}): forecasts and growth move too. Grey words say why a figure is missing.`,
+ {tab:"deals",arg:N&&N.id,t:"#ffCard",k:"Deals · why one number is not enough",h:`The price was inside both ranges. Was it fair?`,
+  p:`${b1.a} valued Twitter at ${Vv(b1)} a share, ${b2.a} at ${Vv(b2)}. Each range is about $${Math.round(b1.v[1]-b1.v[0])} wide, so “inside the range” says less than it seems. Grey words say why a figure is missing.`,
   do:"Try: click a bank to read its own sentences in the filing."},
  {tab:"assumptions",setup:()=>{Object.assign(T(),{v:"dr",peers:"close",per:"all",basis:"wn",view:"field",xax:"rev",list:false});T().cs.ex=true},t:"#case",k:"Assumptions · your case",h:"Start with your own case.",
-  p:"The blue words are the only inputs: industry, revenue, the assumption and your range. Here, Nordstrom as an example.",
+  p:"The blue words are the only inputs: industry, revenue, the assumption and your range. Here, Twitter as an example.",
   do:"Try: type a different revenue or rate."},
  {tab:"assumptions",t:"#aCard",k:"Assumptions · how to read it",h:"Each vertical line is one bank's range in one deal.",
   p:"<b>Bright</b>: comparable deals (same industry, ½ to 2× your revenue). <b>Faint</b>: all the others. <b>Blue band</b>: your range. With fewer than 10 comparable deals, MAVI names them instead of computing a median."},
- {tab:"assumptions",setup:()=>{T().peers="industry"},t:"#aRead",k:"Assumptions · the answer",h:"Is my range in line with what banks used?",
+ {tab:"assumptions",t:"#aRead",k:"Assumptions · the answer",h:"Is my range in line with what banks used?",
   p:"The panel says where your range sits against the middle half of comparable deals, and how its width compares. It describes what banks used; it does not recommend a rate. The deals behind it are listed below the chart."},
  {tab:"pricing",setup:()=>{T().pind="all";T().pper="all";T().deal=N.id},t:"#pCard",k:"Pricing · inside or outside",h:"Where did the price fall in each bank's range?",
   p:"One row per bank range, scaled so the price paid is 100 (gold line). Crossing the line: the price was <b>inside</b> the range. Entirely left: the price was <b>above</b> it. Entirely right: <b>below</b>."},
  {tab:"pricing",t:"#pCard",k:"Pricing · why width matters",h:"Wide ranges catch the price more often.",
   p:"Rows go from narrowest (top) to widest (bottom). The right edge shows how often the price fell inside for each width. So “inside” alone is not a verdict. Results are provisional until the data review."},
- {tab:"deals",setup:()=>{const ids=[N,Tool.dealByName("Twitter",2022),Tool.dealByName("Kellanova",2024)].filter(Boolean).map(d=>d.id);T().sel=ids;T().cmpOn=true},t:"#cff",k:"Deals · comparing deals",h:"Several deals, one scale: price = 100.",
+ {tab:"deals",setup:()=>{const ids=[N,Tool.dealByName("Kellanova",2024),Tool.dealByName("Nordstrom",2025)].filter(Boolean).map(d=>d.id);T().sel=ids;T().cmpOn=true},t:"#cff",k:"Deals · comparing deals",h:"Several deals, one scale: price = 100.",
   p:"In the Deals list, Ctrl- or Shift-click up to six deals to compare where each bank's range fell against its price."},
  {end:true,k:"Ready",h:"How to use MAVI in three steps",p:"<b>1.</b> Type your case in Assumptions. <b>2.</b> See where it sits and which deals are behind it. <b>3.</b> Open those deals to read each figure in its filing. The Tutorial stays in the top bar."}]}
 function show(){const s=steps[i];

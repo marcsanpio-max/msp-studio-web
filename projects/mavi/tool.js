@@ -17,7 +17,7 @@ const BSHORT={w:"WACC",c:"CoE",n:"unstated",b:"both"};
 const WHY={flag:"flagged as atypical",point:"point estimate only",conflict:"several ranges in the filing (e.g. cases)",other:"does not pass the cleaning rules"};
 const INDS=[...new Set(D.map(d=>d.i))].sort();
 D.forEach((d,i)=>d.id=i);
-const NORD=D.find(d=>/^Nordstrom/.test(d.n)&&d.y===2025);
+const NORD=D.find(d=>/^Twitter/.test(d.n)&&d.y===2022),EXB=NORD?NORD.B.find(b=>b.dr):null,EXM=NORD?NORD.B.find(b=>b.m):null; // example case (name kept for history)
 const tip=$("#tip");
 const showTip=(e,html)=>{tip.innerHTML=html;tip.hidden=false;const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tip.style.left=x+"px";tip.style.top=y+"px"};
 const hideTip=()=>tip.hidden=true;
@@ -31,9 +31,9 @@ function cell(b,k){if(b&&b[k])return{t:"v",h:k==="v"?`$${f2(b[k][0])}–${f2(b[k
  if(b.x&&b.x[k])return{t:"x",h:`<span class="st xr" title="In the data but set aside: ${WHY[b.x[k]]}. To be checked in D1">in review</span>`};
  return{t:"ne",h:`<span class="st ne" title="Not in MAVI's data: the bank may not disclose it, or it was not extracted. D1 will tell which">not extracted</span>`}}
 
-// ---------- state (the example case is Nordstrom 2025, clearly marked; any edit makes it the user's own)
+// ---------- state (the example case is Twitter 2022, clearly marked; any edit makes it the user's own)
 const st={tab:"assumptions",v:"dr",peers:"close",per:"all",basis:"wn",view:"field",xax:"rev",t10:false,list:false,
- cs:{ex:true,ind:NORD?NORD.i:"Retail & restaurants",rev:NORD?NORD.r:15000,rng:{dr:[9,10],g:[1.5,2.5],m:[6,8]}},
+ cs:{ex:true,ind:NORD?NORD.i:"Software & IT",rev:NORD?NORD.r:5000,rng:{dr:EXB?[...EXB.dr]:[10,12],g:[1.5,2.5],m:EXM?[...EXM.m]:[10,15]}},
  pind:"all",pper:"all",deal:NORD?NORD.id:D.length-1,sel:[],cmpOn:false,ffu:"usd",open:{},dq:""};
 const Tool={st};window.Tool=Tool;
 
@@ -76,7 +76,7 @@ function A(){const v=st.v,V=VARS[v],c=st.cs,my=c.rng[v],obs=peerSet(),deals=deal
   <span>company with revenue of $</span><input class="in rev" id="cRev" value="${Math.round(c.rev||0).toLocaleString("en-US")}" inputmode="numeric" aria-label="Revenue, $ m"><span>m. My</span>
   <select class="in" id="cVar" aria-label="Assumption">${Object.entries(VARS).map(([k,x])=>`<option value="${k}" ${k===v?"selected":""}>${x.name.toLowerCase()}${k==="dr"?" (WACC)":""}</option>`).join("")}</select><span>is</span>
   <input class="in num" id="cLo" value="${my[0]}" inputmode="decimal" aria-label="Low">–<input class="in num" id="cHi" value="${my[1]}" inputmode="decimal" aria-label="High"><span>${V.u}.</span>
-  ${c.ex?`<span class="ex-note">Nordstrom 2025 · <button class="link2" id="cClear">use my own</button></span>`:""}</div>
+  ${c.ex?`<span class="ex-note">Twitter 2022 · <button class="link2" id="cClear">use my own</button></span>`:""}</div>
  <div class="ctl">
   <span class="ctl-l">Compared with</span>${seg("sP",lv.map(([k,l,t])=>[k,`${l} <b>${cnt(k)}</b>`,t]),st.peers)}
   ${seg("sT",[["all","2012–25"],["2019","2019+"],["2022","2022+"]],st.per)}
