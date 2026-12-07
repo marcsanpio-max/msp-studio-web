@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MSP Studio — finance, data and AI projects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=bcba55b0">
+</head><body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<!-- ============ MAP ============ -->
+<div id="map" class="layer">
+  <div class="sig"><b>MSP STUDIO</b><span>Finance, data and AI projects</span></div>
+  <button class="stop stop-me" id="toMe"><b>Marcos San Pío</b><span>About me</span></button>
+  <button class="stop stop-mavi" id="toMavi"><b>MAVI</b><span>Merger valuation assumptions</span></button>
+  <button class="stop stop-tour" id="toTour"><b>Tutorial</b><span>optional · 3 min</span></button>
+</div>
+
+<!-- ============ MARCOS ============ -->
+<section id="me" class="layer panel-layer" aria-label="About Marcos San Pío">
+  <div class="me-box">
+    <h1>Marcos San Pío</h1>
+    <p data-draft>I build tools that make public financial data easier to read, check and use. My interests are valuation, M&amp;A and the practical use of AI in finance.</p>
+  </div>
+  <button class="back" data-back>← Map</button>
+</section>
+
+<!-- ============ MAVI INTRO ============ -->
+<section id="intro" class="layer panel-layer" aria-label="MAVI">
+  <div class="intro-box">
+    <div class="intro-name">MAVI</div>
+    <p class="intro-lede">Check a valuation assumption against what banks actually used in real US mergers.</p>
+    <p class="intro-sub">Discount rates, growth and value ranges, bank by bank, each one linked to its SEC filing.</p>
+    <figure class="hook" aria-label="Nordstrom 2025 example">
+      <figcaption>Nordstrom, 2025 · offer <b>$24.25</b> a share · two banks</figcaption>
+      <svg id="hookSvg" viewBox="0 0 460 150" role="img"></svg>
+      <p class="hook-q">Rates two points apart. Almost the same value. <em>A rate alone says little — MAVI shows the whole set, next to deals like yours.</em></p>
+    </figure>
+    <div class="cta"><button class="btn" id="openMavi">Open MAVI</button><button class="help-link" id="openTour"><span>New to MAVI? Optional</span>Tutorial · one real deal · 3 min</button></div>
+    <p class="scope" id="scopeLine"></p>
+  </div>
+  <button class="back" data-back>← Map</button>
+</section>
+
+<!-- ============ TOOL ============ -->
+<section id="tool" class="layer" aria-label="MAVI tool">
+  <header class="bar">
+    <button class="brand" id="brand" title="Back to map"><span class="emblem-slot" id="emblemSlot"></span><b>MAVI</b></button>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="assumptions">Assumptions</button>
+      <button role="tab" data-tab="pricing">Pricing</button>
+      <button role="tab" data-tab="deals">Deals</button>
+    </nav>
+    <div class="bar-r"><button class="link" id="tourBtn" title="Optional guided tour, 3 min">Tutorial</button><button class="link" id="mapBtn">← Map</button></div>
+  </header>
+  <main id="view"></main>
+</section>
+
+<!-- tutorial overlay -->
+<div id="spot" hidden></div>
+<div id="coach" role="dialog" aria-live="polite" hidden></div>
+<div id="tip" hidden></div>
+
+<script src="assets/sky.js?v=bcba55b0"></script>
+<script src="assets/app.js?v=bcba55b0"></script>
+</body></html>
