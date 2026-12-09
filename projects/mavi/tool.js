@@ -308,10 +308,12 @@ function sheet(d){const el=$("#sheet"),B=d.B;
  bindBack();if(vv.length)bindSeg("ffu",k=>{st.ffu=k;sheet(d)});
  $("#dcsv").onclick=()=>csv(`mavi_${d.n.replace(/\W+/g,"_")}_${d.y}.csv`,[["company","date","offer_usd","bank","rate_low","rate_high","rate_basis","growth_low","growth_high","multiple_low","multiple_high","dcf_low_usd","dcf_high_usd","opinion_date","treasury_10y_that_day","adviser_to","filing"],...B.map(b=>[d.n,d.dt,d.of??"",b.a,...(b.dr||["",""]),b.dr?BASIS[b.b]:"",...(b.g||["",""]),...(b.m||["",""]),...(b.v||["",""]),b.od||"",b.t??"",b.sd==="t"?"seller":b.sd==="a"?"buyer":"",d.u])]);
  $("#asCase").onclick=()=>{Object.assign(st.cs,{ex:false,ind:d.i,rev:d.r||st.cs.rev});const b=d.B.find(x=>x.dr);if(b)st.cs.rng.dr=[...b.dr];st.v="dr";st.peers="close";st.view="field";MAVI_GO("#/mavi/assumptions")};
- ff(d);ctx(d)}
+ ctx(d);ff(d)}
 // the football field: one row per bank, its assumptions beside its bar, the price as a lit line
+// row height so that the whole deal fits in the sheet without scrolling (desktop)
+function fitRows(el,n,max,min,pad){const sh=el.closest(".sheet");if(!sh)return max;let used=0;for(const c of sh.children)if(!c.contains(el))used+=c.id==="src"?28:c.getBoundingClientRect().height;const top=el.parentElement.querySelector(".ff-top");const avail=sh.clientHeight-used-(top?top.getBoundingClientRect().height:0)-34;return Math.max(min,Math.min(max,Math.floor((avail-pad)/n)))}
 function ff(d){const el=$("#ff"),B=d.B,W=el.clientWidth||800,pct=st.ffu==="pct"&&d.of,mob=small(),nar=mob||W<860;
- const rh=nar?62:48,m={l:mob?130:nar?250:510,r:56,t:30,b:46},H=m.t+m.b+B.length*rh,vv=B.filter(b=>b.v),tr=v=>pct?100*v/d.of:v;
+ const m={l:mob?130:nar?250:510,r:56,t:30,b:46},rh=mob?62:fitRows(el,B.length,nar?62:48,nar?44:30,m.t+m.b),H=m.t+m.b+B.length*rh,vv=B.filter(b=>b.v),tr=v=>pct?100*v/d.of:v;
  if(!vv.length){el.innerHTML=`<p class="nd" style="padding:10px 18px">No DCF value per share for this deal: ${B.map(b=>`${esc(b.a)} ${cell(b,"v").h}`).join(" · ")}</p>${asmTable(d)}`;bindRows(d);return}
  const vals=vv.flatMap(b=>b.v.map(tr)).concat(d.of?[tr(d.of)]:[]),lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*.1||1;
  const x=d3.scaleLinear().domain([lo-pad,hi+pad]).range([m.l,W-m.r]).nice(),svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("height",H);
@@ -337,7 +339,7 @@ function ff(d){const el=$("#ff"),B=d.B,W=el.clientWidth||800,pct=st.ffu==="pct"&
  src(d)}
 function src(d){const el=$("#src"),i=st.open[d.id];document.querySelectorAll(".ffrow").forEach(r=>r.classList.toggle("on",+r.dataset.i===i));
  if(i==null){el.innerHTML=`<p class="hint">Click a bank to read its sentences in the filing.</p>`;return}const b=d.B[i];
- el.innerHTML=`<div class="srcbox"><b>${esc(b.a)}</b>${b.sd?` · adviser to the ${b.sd==="t"?"seller":"buyer"}`:""}${b.od?` · opinion dated ${b.od} (10-year Treasury that day: ${f2(b.t)}%)`:""} · from the filing${["drs","gs","ms","vs"].filter(k=>b[k]).map(k=>`<div class="quote">“${esc(b[k])}…”</div>`).join("")||`<p class="nd">No sentence stored for this bank.</p>`}<a class="link2" href="${d.u}" target="_blank" rel="noopener">Open the filing ↗</a></div>`}
+ el.innerHTML=`<div class="srcbox"><button class="x" aria-label="Close">×</button><b>${esc(b.a)}</b>${b.sd?` · adviser to the ${b.sd==="t"?"seller":"buyer"}`:""}${b.od?` · opinion dated ${b.od} (10-year Treasury that day: ${f2(b.t)}%)`:""} · from the filing${["drs","gs","ms","vs"].filter(k=>b[k]).map(k=>`<div class="quote">“${esc(b[k])}…”</div>`).join("")||`<p class="nd">No sentence stored for this bank.</p>`}<a class="link2" href="${d.u}" target="_blank" rel="noopener">Open the filing ↗</a></div>`;$("#src .x").onclick=()=>{st.open[d.id]=null;src(d)}}
 function asmTable(d){return `<div style="padding:0 18px 10px"><table class="tbl"><thead><tr><th>Bank</th><th>Discount rate</th><th>Growth</th><th>Exit multiple</th></tr></thead><tbody>${d.B.map((b,i)=>`<tr class="ffrow" data-i="${i}"><td class="w">${esc(b.a)}</td><td>${cell(b,"dr").h}${b.dr?` <span class="bs">${BSHORT[b.b]}</span>`:""}</td><td>${cell(b,"g").h}</td><td>${cell(b,"m").h}</td></tr>`).join("")}</tbody></table></div><div id="src"></div>`}
 function bindRows(d){document.querySelectorAll(".ffrow").forEach(r=>r.onclick=()=>{const i=+r.dataset.i;st.open[d.id]=st.open[d.id]===i?null:i;src(d)});src(d)}
 function ctx(d){const el=$("#ctx"),W=el.clientWidth||700,mob=small(),rows=["dr","g","m"].filter(k=>d.B.some(b=>b[k]));if(!rows.length){el.innerHTML='<p class="nd">No assumptions to place.</p>';return}

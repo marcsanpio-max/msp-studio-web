@@ -12,7 +12,7 @@ function vBars(N,bs){bs=[...bs].sort((x,y)=>y.v[0]-x.v[0]);const lo=Math.min(N.o
   X=v=>140+(v-lo)/(hi-lo)*112,H=24*bs.length+30;
  return `<svg class="viz" viewBox="0 0 300 ${H}" role="img" aria-label="Each bank's range and the price paid"><text x="${X(N.of)}" y="10" text-anchor="middle" class="vg">price $${N.of.toFixed(2)}</text>${bs.map((b,j)=>`<text x="0" y="${j*24+30}" class="vl">${b.a}</text><text x="${X(b.v[0])-4}" y="${j*24+30}" class="vn" text-anchor="end">$${b.v[0].toFixed(2)}</text><rect class="grow" style="animation-delay:${.15+j*.2}s" x="${X(b.v[0])}" y="${j*24+19}" width="${X(b.v[1])-X(b.v[0])}" height="14" rx="2" fill="${BR}"/><text x="${X(b.v[1])+4}" y="${j*24+30}" class="vn">$${b.v[1].toFixed(2)}</text>`).join("")}
  <line x1="${X(N.of)}" x2="${X(N.of)}" y1="14" y2="${H-4}" stroke="${G}" stroke-width="2"/></svg>`}
-const vTabs=`<div class="vtabs"><span><b>Assumptions</b>your case vs banks</span><span><b>Pricing</b>price vs ranges</span><span><b>Deals</b>one deal, bank by bank</span></div>`;
+const vTabs=`<div class="vtabs"><span><b>Assumptions</b>Is my discount rate in line?</span><span><b>Pricing</b>Was the price inside the banks' range?</span><span><b>Deals</b>What did each bank assume?</span></div>`;
 const vLegend=`<svg class="viz" viewBox="0 0 300 70" role="img" aria-label="Legend: comparable deal, other deal, your range">
  <rect x="0" y="22" width="300" height="20" fill="${BL}" opacity=".22"/><text x="296" y="36" text-anchor="end" class="vb">your range</text>
  ${[30,46,62,150,166,214].map((x,j)=>`<line class="grow-y" style="animation-delay:${j*.08}s" x1="${x}" x2="${x}" y1="${8+j%3*6}" y2="${50+j%2*8}" stroke="${BR}" stroke-width="${j<3?2.4:1.2}" opacity="${j<3?1:.3}"/>`).join("")}
@@ -27,7 +27,7 @@ function build(){const N=nd(),b=N?N.B.filter(x=>x.dr&&x.v):[],[b1,b2]=b.sort((x,
  const wd=Math.round(((b1.v[1]-b1.v[0])+(b2.v[1]-b2.v[0]))/2);
  return[
  {tab:"deals",arg:N&&N.id,setup:()=>{T().cmpOn=false;T().sel=[]},k:"What it's for",h:"What did the banks really assume?",
-  p:"Before a US company is sold, its banks value it and file the numbers with the SEC. MAVI puts them side by side.",v:vTabs},
+  p:"Before a US company is sold, its banks value it and file the numbers with the SEC. Useful when you build a DCF, read a fairness opinion or judge a price.",v:vTabs},
  {tab:"deals",arg:N&&N.id,setup:()=>{T().ffu="usd";T().open={}},t:"#ffCard",k:"Deals",h:`Twitter, 2022: sold at $${N.of.toFixed(2)}`,
   p:"Each bar = one bank's value range. Gold line = price paid.",v:vBars(N,[b1,b2])},
  {tab:"deals",arg:N&&N.id,t:"#ffCard",k:"Deals",h:"Inside both ranges. So, fair?",
@@ -57,7 +57,7 @@ function place(){if(i<0)return;const s=steps[i],el=s.t&&$(s.t);
  if(!el){spot.style.cssText=`left:50%;top:50%;width:0;height:0`;spot.hidden=false;coach.style.left=Math.max(10,(innerWidth-(coach.offsetWidth||380))/2)+"px";coach.style.top=Math.max(64,(innerHeight-(coach.offsetHeight||220))/2)+"px";return}
  el.scrollIntoView({block:"nearest"});const r=el.getBoundingClientRect(),p=8,top=Math.max(56,r.top-p),bot=Math.min(innerHeight-6,r.bottom+p);
  spot.hidden=false;Object.assign(spot.style,{left:(r.left-p)+"px",top:top+"px",width:(r.width+2*p)+"px",height:Math.max(20,bot-top)+"px"});
- let cw=Math.min(380,innerWidth*.9);const room=innerWidth-r.right-30;if(room<cw+0&&room>=270&&r.left<cw+30)cw=room;coach.style.width=cw+"px";const ch=coach.offsetHeight||220;let x,y;
+ let cw=Math.min(380,innerWidth*.9);const room=innerWidth-r.right-30;if(room<cw&&room>=340&&r.left<cw+30)cw=room;coach.style.width=cw+"px";const ch=coach.offsetHeight||220;let x,y;
  if(innerWidth-r.right>=cw+30){x=r.right+18;y=Math.min(Math.max(70,r.top),innerHeight-ch-16)}
  else if(r.left>cw+30){x=r.left-cw-18;y=Math.min(Math.max(70,r.top),innerHeight-ch-16)}
  else{x=Math.min(Math.max(12,r.left+r.width/2-cw/2),innerWidth-cw-12);y=(innerHeight-bot>ch+24)?bot+14:Math.max(64,top-ch-14);if(y<64||y+ch>innerHeight){y=innerHeight-ch-14}}

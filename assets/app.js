@@ -36,7 +36,16 @@ LIVE&&(function hook(){const D=DATA.D,n=D.find(d=>/^Twitter/.test(d.n)&&d.y===20
  $(".hook-q").innerHTML=allIn?`The price fell inside both banks' ranges, but each range spanned about $${wd} a share. <em>One range alone says little. MAVI puts it next to every comparable deal.</em>`
   :`${B.length} banks, discount rates ${gap.toFixed(1)} points apart, values within ${vg}%. <em>One number alone says little. MAVI puts it next to every comparable deal.</em>`;$("#hookSvg").innerHTML=s;
  const nd=D.filter(d=>d.B.some(b=>b.dr)).length,y0=Math.min(...D.map(d=>d.y)),y9=Math.max(...D.map(d=>d.y));
- $("#scopeLine").innerHTML=`<b>${nd.toLocaleString("en-US")} US public-company sales, ${y0}–${y9}</b> · figures checked against each filing<br>Source: SEC merger proxy statements (DEFM14A), via the open dataset Fairness Ledger 0.1.0 (MIT licence) · 10-year Treasury: treasury.gov · tender offers not covered yet`})();
+ $("#scopeLine").innerHTML=`<b>${nd.toLocaleString("en-US")} US public-company sales, ${y0}–${y9}</b> · figures checked against each filing<br>Source: SEC merger proxy statements (DEFM14A), via the open dataset Fairness Ledger 0.1.0 (MIT licence) · 10-year Treasury: treasury.gov · tender offers not covered yet`;
+ // what it is useful for, with figures computed from the published data (nothing typed by hand)
+ const q=(a,p)=>{a=[...a].sort((x,y)=>x-y);const k=(a.length-1)*p,f=Math.floor(k);return a[f]+(a[Math.min(f+1,a.length-1)]-a[f])*(k-f)};
+ const dm=D.map(d=>d.B.filter(b=>b.dr).map(b=>(b.dr[0]+b.dr[1])/2)).filter(a=>a.length).map(a=>q(a,.5));
+ const rg=D.flatMap(d=>d.B.filter(b=>b.v&&b.v[1]>b.v[0]).map(b=>200*(b.v[1]-b.v[0])/(b.v[0]+b.v[1])));
+ const pr=D.filter(d=>d.of&&d.pc==="c"&&!d.px).flatMap(d=>d.B.filter(b=>b.v).map(b=>d.of>=b.v[0]&&d.of<=b.v[1]));
+ $(".intro-sub").hidden=true;$("#uses").hidden=false;
+ $("#uses").innerHTML=`<li><b>Building a DCF?</b> See if your discount rate is in line. Across ${dm.length.toLocaleString("en-US")} deals, banks' rates sat at <span class="n">${q(dm,.25).toFixed(1)}–${q(dm,.75).toFixed(1)}%</span> in the middle half.</li>
+ <li><b>Reading a fairness opinion?</b> A typical bank's value range is <span class="n">${Math.round(q(rg,.5))}% wide</span>: "fair" is a band, not a number.</li>
+ <li><b>Judging a price?</b> In all-cash deals the price fell inside the bank's range in <span class="n">${Math.round(100*pr.filter(Boolean).length/pr.length)}%</span> of ${pr.length} cases.</li>`})();
 
 // ---------- CV: only an authorised PDF; if the file is not there, the button stays off and says so
 // set to true only when Marc adds a CV authorised for publication at cv/Marcos_San_Pio_CV.pdf
