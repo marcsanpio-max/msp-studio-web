@@ -273,11 +273,13 @@ function ladder(obs,sel){const el=$("#pChart"),card=$("#pCard"),W=el.clientWidth
   glow.attr("x",X(100)-36).attr("width",72).attr("y",m.t).attr("height",H-m.b-m.t);pl.attr("x1",X(100)).attr("x2",X(100)).attr("y1",m.t).attr("y2",H-m.b);lab.attr("x",X(100)).attr("y",m.t-4);zl.attr("x",m.l+8).attr("y",m.t+12);zr.attr("x",W-m.r-8).attr("y",m.t+12);
   // highlighted deal: its own bars redrawn on top (same colour, full opacity, a little taller), a fine outline and a
   // label with the bank and its $ range; labels sit right of the bar (left if no room) and never overlap each other
-  sl.selectAll("*").remove();let ly=-99;if(sel&&sel.of)obs.forEach((o,i)=>{if(o.d!==sel)return;const hb=Math.max(bh,3),yb=Y(i)+bh/2-hb/2,x1=X(o.lo),x2=X(o.hi);
+  // a range beyond the 20–220 scale is drawn to the edge and its label ends with an arrow, so it never leaves the chart
+  sl.selectAll("*").remove();let ly=-99;if(sel&&sel.of)obs.forEach((o,i)=>{if(o.d!==sel)return;const L0=m.l,R0=W-m.r,ar=X(o.lo)>R0?" →":X(o.hi)<L0?"← ":"",cl=v=>Math.max(L0,Math.min(R0,v));
+   const hb=Math.max(bh,3),yb=Y(i)+bh/2-hb/2,x1=cl(X(o.lo)),x2=cl(X(o.hi));
    sl.append("rect").attr("x",x1).attr("width",Math.max(1.5,x2-x1)).attr("y",yb).attr("height",hb).attr("fill",col(o)).attr("fill-opacity",1);
    sl.append("rect").attr("x",x1-2).attr("width",Math.max(1,x2-x1)+4).attr("y",yb-2).attr("height",hb+4).attr("rx",1.5).attr("fill","none").attr("stroke","#F1DDBA").attr("stroke-width",1.2);
-   const ty=Math.max(Y(i)+bh/2+4,ly+15);ly=ty;const txt=`${o.b.a} · $${f2(o.b.v[0])}–${f2(o.b.v[1])}`,rt=x2+10+txt.length*6.6<W-m.r;
-   sl.append("text").attr("x",rt?x2+10:x1-10).attr("y",ty).attr("text-anchor",rt?"start":"end").attr("class","sel-lab").text(txt)});
+   const ty=Math.max(Y(i)+bh/2+4,ly+16);ly=ty;const t0=`${o.b.a} · $${f2(o.b.v[0])}–${f2(o.b.v[1])}`,txt=ar===" →"?t0+ar:ar?ar+t0:t0,tw=txt.length*6.6,rt=ar!==" →"&&(x2+10+tw<W-m.r||x1-10-tw<2);
+   sl.append("text").attr("x",rt?Math.max(2,Math.min(x2+10,W-tw-2)):x1-10).attr("y",ty).attr("text-anchor",rt?"start":"end").attr("class","sel-lab").text(txt)});
   right.selectAll("*").remove();bandBg.selectAll("*").remove();let i0=0,bk=0;BANDS.forEach(([a,b,l,t])=>{const s=obs.filter(o=>o.wd>=a&&o.wd<b),n=s.length;if(!n)return;const i1=i0+n,ya=Y(i0),yb=Y(i1),okk=s.filter(o=>!o.flag),ins=okk.filter(o=>o.z==="inside").length;i0=i1;
    if(yb<m.t||ya>H-m.b)return;const y1=Math.max(m.t,ya),y2=Math.min(H-m.b,yb),xr=W-m.r+10;if(bk++%2===1)bandBg.append("rect").attr("x",m.l).attr("width",W-m.r-m.l).attr("y",y1).attr("height",y2-y1).attr("fill","rgba(154,168,179,.045)");
    right.append("line").attr("x1",xr).attr("x2",xr).attr("y1",y1+1).attr("y2",y2-1).attr("stroke","#6f828c");
