@@ -429,3 +429,110 @@ html,body{background:radial-gradient(ellipse 70% 60% at 46% 38%,#16242F 0%,#0D17
 /* short screens: the uses carry the message; the Twitter picture stays in the Tutorial */
 @media (min-width:721px) and (max-height:860px){.intro-name{font-size:72px;line-height:1}.intro-lede{margin-bottom:12px}.hook svg{display:none}.hook{margin-bottom:16px;padding:10px 14px}.uses{margin-bottom:16px}}
 @media (min-width:721px) and (max-height:640px){.hook{display:none}}
+
+/* ===== P12 final refinement (2026-12-09) ===== */
+/* Assumptions: no "Example" badge; verdict first; evidence always visible under the chart */
+.lay{grid-template-columns:minmax(0,1fr) 320px}
+.lcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.lcol .peers{margin-top:0}
+.read{position:sticky;top:0}
+.rd-k span{text-transform:none;letter-spacing:0;color:var(--faint);font-weight:400}
+.verdict{display:inline-block;font:500 13.5px var(--f);padding:5px 12px;border-radius:99px;margin:6px 0 10px;border:1px solid}
+.verdict.above,.verdict.below{color:var(--gold);border-color:#f1ddba66;background:rgba(241,221,186,.09)}
+.verdict.inside{color:#E6F5FA;border-color:rgba(230,245,250,.35);background:rgba(230,245,250,.07)}
+.verdict.few{color:var(--mut);border-color:var(--line2)}
+.mine-l{font-size:13px;color:var(--ink2);margin-bottom:6px}.mine-l b{color:var(--blue);font-weight:500}
+.mine-l i,.mini-h i{display:inline-block;width:12px;height:8px;background:rgba(58,180,236,.35);border:1px solid rgba(58,180,236,.7);margin-right:6px;vertical-align:0}
+.strip{height:58px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px 14px;margin:10px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+.stats b{display:block;font:300 21px/1.1 var(--d);font-stretch:108%;color:#fff;font-variant-numeric:tabular-nums}
+.stats b small{font-size:12px;color:var(--mut);font-weight:400}
+.stats span{display:block;font-size:11.5px;color:var(--mut);margin-top:4px;line-height:1.35}
+.peers-h b{color:var(--ink);font-weight:500;font-size:12.5px}
+.peers-b{max-height:380px}
+.mini{width:140px;height:14px;display:block}
+.mini-h{white-space:nowrap}
+.tbl tbody tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+.tbl tbody tr:hover td{background:rgba(58,180,236,.08)}
+/* Pricing: one figure, one bar, then the detail */
+.hero{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.hero b{font:200 54px/1 var(--d);font-stretch:112%;color:#fff;font-variant-numeric:tabular-nums}
+.hero span{font-size:13px;color:var(--ink2);line-height:1.35;max-width:160px}
+.zbar.big{height:14px;border-radius:3px;margin-bottom:10px}
+.read .row b small{color:var(--mut);font-weight:400;font-size:11.5px;margin-left:4px}
+.seld{margin-top:16px;padding:12px 12px 10px;border-radius:8px;background:rgba(241,221,186,.05);border:1px solid rgba(241,221,186,.16)}
+.seld .rd-k{margin-bottom:4px}
+.seld>b{display:block;font:400 17px var(--d);color:var(--gold)}
+.seld>.mut{font-size:12px;display:block;margin-bottom:4px}
+.seld .row{font-size:13px}
+.seld .row>span{color:#E8EEF0}
+.seld .row small{font-size:12.5px;color:#F1DDBA}
+.sel-lab{fill:#F1DDBA;font-size:12px;font-weight:500;paint-order:stroke;stroke:#0B141A;stroke-width:4px;stroke-linejoin:round}
+.zt{font-style:normal;font-size:11px;padding:1px 7px;border-radius:99px;margin-left:6px;background:rgba(230,245,250,.12);color:#E6F5FA;font-weight:500}
+.zt.above{color:var(--up);background:rgba(232,162,124,.12)}.zt.below{color:var(--down);background:rgba(143,199,184,.12)}.zt.fl{color:var(--faint);background:rgba(255,255,255,.05)}
+.seld .link2{margin-top:8px;display:inline-block}
+/* Deals: alternate rows, clearer hover and selection */
+.lib li{transition:background .12s,border-color .12s}
+.lib li:nth-child(even){background:rgba(255,255,255,.022)}
+.lib li:hover{background:rgba(58,180,236,.09);border-left-color:rgba(58,180,236,.55)}
+.lib li.sel,.lib li.sel:hover{background:linear-gradient(90deg,rgba(241,221,186,.18),rgba(241,221,186,.04));border-left:3px solid var(--gold);padding-left:13px}
+.lib li.sel .nm{color:var(--gold);font-weight:500}
+.ffa{grid-template-columns:135px 135px 1fr}
+/* the sentences from the filing, set like the filing itself, figures marked */
+.srcbox{padding:12px 18px 12px;margin:4px 18px 10px;border:1px solid rgba(241,221,186,.2);border-radius:8px;background:linear-gradient(180deg,rgba(241,221,186,.05),rgba(241,221,186,.015));position:relative;font-size:12.5px;color:var(--ink2)}
+.srcbox>b{color:#fff;font-size:14px}
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 22px;margin-top:12px}
+.srcbox .quote{margin:0;border-left:2px solid var(--gold);padding:0 0 0 12px}
+.quote figcaption{font:500 10.5px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.quote blockquote{margin:0;font:400 14.5px/1.55 Newsreader,Georgia,serif;color:#dde5e5}
+.quote mark{background:linear-gradient(transparent 55%,rgba(241,221,186,.42) 55%);color:#fff;padding:0 1px}
+.src-f{margin-top:12px;padding-top:8px;border-top:1px solid rgba(241,221,186,.12);font-size:11.5px;color:var(--faint)}
+.src-f .link2{margin-left:6px}
+/* sector comparison gets room */
+.ctx{padding:14px 18px 16px}
+.ctx-h span{font-size:11.5px;color:var(--ink2)}
+.ctx-leg{padding:8px 0 0;font-size:11.5px}
+/* MAVI presentation: figures and pictures, little text */
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:22px 0 24px;max-width:540px}
+.fig{padding:0 16px;border-left:1px solid rgba(255,255,255,.1)}.fig:first-child{padding-left:0;border-left:0}
+.fig svg{display:block;width:100%;height:34px;margin-bottom:8px}
+.fig b{display:block;font:300 27px/1 var(--d);font-stretch:110%;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig span{display:block;font-size:12px;line-height:1.35;color:var(--ink2);margin-top:6px}
+.hook-q{font-size:13px}
+@media (max-width:720px){.figs{grid-template-columns:1fr 1fr 1fr}.fig{padding:0 10px}.fig b{font-size:21px}.fig span{font-size:11px}
+ .lay{grid-template-columns:1fr}.read{position:static}.quotes{grid-template-columns:1fr}.srcbox{margin:4px 10px 10px}}
+@media (min-width:721px) and (max-height:860px){.figs{margin:14px 0 16px}.fig svg{height:26px}}
+@media (max-width:720px){.lay{display:flex;flex-direction:column;gap:14px}.lcol{display:contents}#aCard,#pCard{order:1}.read{order:2}#aList{order:3}}
+/* presentation without the Twitter block: more air, three ways in */
+#intro .figs{margin:34px 0 38px;max-width:560px}
+#intro .fig svg{height:40px;margin-bottom:12px}
+#intro .fig b{font-size:32px}
+#intro .fig span{font-size:12.5px;max-width:170px}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.55);display:inline-flex;align-items:center;gap:9px}
+.btn.ghost:hover{border-color:#fff;background:rgba(255,255,255,.06)}
+.btn.ghost small{font:400 12px var(--f);color:var(--mut)}
+.btn .play{width:0;height:0;border-left:9px solid currentColor;border-top:5.5px solid transparent;border-bottom:5.5px solid transparent}
+.btn[aria-disabled=true]{opacity:.5;cursor:default}.btn.ghost[aria-disabled=true]:hover{background:transparent;border-color:rgba(255,255,255,.55)}
+.deal-link{display:inline-block;margin-top:20px;font:400 14px var(--d);color:var(--ink2);text-decoration:none;border-bottom:1px solid rgba(233,211,168,.35);padding-bottom:2px}
+.deal-link b{color:var(--gold);font-weight:500}.deal-link:hover{border-bottom-color:var(--gold);color:#fff}
+#intro .scope{margin-top:34px;max-width:540px}
+@media (max-width:720px){#intro .figs{margin:24px 0 28px}#intro .fig b{font-size:22px}#intro .fig span{font-size:11px}#intro .fig svg{height:28px}}
+@media (min-width:721px) and (max-height:760px){#intro .figs{margin:20px 0 22px}#intro .scope{margin-top:20px}}
+/* sources folded away: one discreet link, the detail on demand */
+.srcs{margin-top:30px;max-width:540px}
+.srcs summary{display:inline-block;cursor:pointer;list-style:none;font:400 12px var(--f);color:var(--faint);border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:1px}
+.srcs summary::-webkit-details-marker{display:none}
+.srcs summary:hover,.srcs[open] summary{color:var(--ink2)}
+.srcs #scopeLine{margin-top:10px}
+#intro .srcs .scope{margin-top:10px}
+/* cover without figures: name, one sentence, a short description, three ways in */
+#intro .intro-sub{margin:0 0 40px;font-size:16px;color:var(--ink2);max-width:470px}
+#intro .intro-lede{margin-bottom:14px}
+/* cover rhythm: one 8px scale, larger gaps between groups (title · text · actions · sources) */
+#intro .intro-lede{margin:28px 0 16px}
+#intro .intro-sub{margin:0 0 56px}
+#intro .cta{gap:16px}
+#intro .deal-link{margin-top:28px}
+#intro .srcs{margin-top:64px}
+@media (max-width:720px){#intro .intro-lede{margin:20px 0 12px}#intro .intro-sub{margin-bottom:36px}#intro .deal-link{margin-top:22px}#intro .srcs{margin-top:40px}}
+@media (min-width:721px) and (max-height:760px){#intro .intro-sub{margin-bottom:36px}#intro .srcs{margin-top:36px}}

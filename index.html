@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MSP Studio — finance, data and AI projects</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=4debabfe">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=46ebf31c">
 </head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
 
@@ -30,14 +30,9 @@
     <div class="intro-name">MAVI</div>
     <p class="intro-lede">Check a valuation assumption against what banks actually used in real US mergers.</p>
     <p class="intro-sub">Discount rates, growth and value ranges, bank by bank, each one linked to its SEC filing.</p>
-    <ul class="uses" id="uses" hidden></ul>
-    <figure class="hook" aria-label="Twitter 2022 example">
-      <figcaption></figcaption>
-      <svg id="hookSvg" viewBox="0 0 460 150" role="img"></svg>
-      <p class="hook-q">Rates two points apart. Almost the same value. <em>A rate alone says little — MAVI shows the whole set, next to deals like yours.</em></p>
-    </figure>
-    <div class="cta"><button class="btn" id="openMavi">Open MAVI</button><button class="help-link" id="openTour"><span>New to MAVI? Optional</span>Tutorial · one real deal · 2 min</button></div>
-    <p class="scope" id="scopeLine"></p>
+    <div class="cta"><button class="btn" id="openMavi">Open MAVI</button><button class="btn ghost" id="openFilm"><span class="play" aria-hidden="true"></span>Watch the film <small>80 s</small></button></div>
+    <a class="deal-link" id="openDeal" href="#/mavi/deals">Explore a real deal</a>
+    <details class="srcs"><summary>Sources &amp; method</summary><p class="scope" id="scopeLine"></p></details>
   </div>
   <button class="back" data-back>← Map</button>
 </section>
@@ -62,9 +57,9 @@
 <div id="tip" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="projects/mavi/data/mavi.js?v=4debabfe"></script>
-<script src="assets/sky.js?v=4debabfe"></script>
-<script src="projects/mavi/tool.js?v=4debabfe"></script>
-<script src="projects/mavi/tour.js?v=4debabfe"></script>
-<script src="assets/app.js?v=4debabfe"></script>
+<script src="projects/mavi/data/mavi.js?v=46ebf31c"></script>
+<script src="assets/sky.js?v=46ebf31c"></script>
+<script src="projects/mavi/tool.js?v=46ebf31c"></script>
+<script src="projects/mavi/tour.js?v=46ebf31c"></script>
+<script src="assets/app.js?v=46ebf31c"></script>
 </body></html>
