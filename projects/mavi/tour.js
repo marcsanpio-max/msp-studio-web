@@ -6,34 +6,47 @@ const $=s=>document.querySelector(s),spot=$("#spot"),coach=$("#coach");
 let i=-1,steps=null;
 const nd=()=>Tool.dealByName("Twitter",2022),T=()=>Tool.st;
 const setTab=(tab,arg)=>{history.replaceState(null,"","#/mavi/"+tab+(arg!=null?"/"+arg:""));Tool.open(tab,arg)};
+/* small pictures: real Twitter figures where there are numbers; legends (not data) elsewhere */
+const G="#E9D3A8",BL="#2FA8FF",BR="#D3DCE2";
+function vBars(N,bs){bs=[...bs].sort((x,y)=>y.v[0]-x.v[0]);const lo=Math.min(N.of,...bs.map(b=>b.v[0])),hi=Math.max(N.of,...bs.map(b=>b.v[1])),
+  X=v=>140+(v-lo)/(hi-lo)*112,H=24*bs.length+30;
+ return `<svg class="viz" viewBox="0 0 300 ${H}" role="img" aria-label="Each bank's range and the price paid"><text x="${X(N.of)}" y="10" text-anchor="middle" class="vg">price $${N.of.toFixed(2)}</text>${bs.map((b,j)=>`<text x="0" y="${j*24+30}" class="vl">${b.a}</text><text x="${X(b.v[0])-4}" y="${j*24+30}" class="vn" text-anchor="end">$${b.v[0].toFixed(2)}</text><rect class="grow" style="animation-delay:${.15+j*.2}s" x="${X(b.v[0])}" y="${j*24+19}" width="${X(b.v[1])-X(b.v[0])}" height="14" rx="2" fill="${BR}"/><text x="${X(b.v[1])+4}" y="${j*24+30}" class="vn">$${b.v[1].toFixed(2)}</text>`).join("")}
+ <line x1="${X(N.of)}" x2="${X(N.of)}" y1="14" y2="${H-4}" stroke="${G}" stroke-width="2"/></svg>`}
+const vTabs=`<div class="vtabs"><span><b>Assumptions</b>your case vs banks</span><span><b>Pricing</b>price vs ranges</span><span><b>Deals</b>one deal, bank by bank</span></div>`;
+const vLegend=`<svg class="viz" viewBox="0 0 300 70" role="img" aria-label="Legend: comparable deal, other deal, your range">
+ <rect x="0" y="22" width="300" height="20" fill="${BL}" opacity=".22"/><text x="296" y="36" text-anchor="end" class="vb">your range</text>
+ ${[30,46,62,150,166,214].map((x,j)=>`<line class="grow-y" style="animation-delay:${j*.08}s" x1="${x}" x2="${x}" y1="${8+j%3*6}" y2="${50+j%2*8}" stroke="${BR}" stroke-width="${j<3?2.4:1.2}" opacity="${j<3?1:.3}"/>`).join("")}
+ <text x="46" y="68" text-anchor="middle" class="vl">bright: comparable</text><text x="190" y="68" text-anchor="middle" class="vl" opacity=".6">faint: others</text></svg>`;
+const vPrice=`<svg class="viz" viewBox="0 0 300 76" role="img" aria-label="Range crossing the price: inside. Left of it: price above. Right: price below">
+ <line x1="150" x2="150" y1="0" y2="64" stroke="${G}" stroke-width="2"/><text x="150" y="75" text-anchor="middle" class="vg">price = 100</text>
+ <rect class="grow" x="105" y="4" width="90" height="12" rx="2" fill="#E6F5FA"/><text x="202" y="14" class="vl">inside</text>
+ <rect class="grow" style="animation-delay:.2s" x="40" y="24" width="80" height="12" rx="2" fill="var(--up)"/><text x="157" y="34" class="vl" style="fill:var(--up)">price above the range</text>
+ <rect class="grow" style="animation-delay:.4s" x="180" y="44" width="80" height="12" rx="2" fill="var(--down)"/><text x="143" y="54" text-anchor="end" class="vl" style="fill:var(--down)">price below</text></svg>`;
+const vSteps=`<ol class="vsteps"><li><b>Type</b>your case</li><li><b>See</b>where it sits</li><li><b>Open</b>the deals behind it</li></ol>`;
 function build(){const N=nd(),b=N?N.B.filter(x=>x.dr&&x.v):[],[b1,b2]=b.sort((x,y)=>y.dr[0]-x.dr[0]);
- const R=x=>`${x.dr[0]}–${x.dr[1]}%`,Vv=x=>`$${x.v[0].toFixed(2)}–${x.v[1].toFixed(2)}`;
+ const wd=Math.round(((b1.v[1]-b1.v[0])+(b2.v[1]-b2.v[0]))/2);
  return[
- {tab:"deals",arg:N&&N.id,setup:()=>{T().cmpOn=false;T().sel=[]},k:"What MAVI is for",h:"What did the banks assume when they valued a company that was being sold?",
-  p:"Before a US public company is sold, the banks advising its board value it, and their key assumptions are filed with the SEC. MAVI gathers them, so you can check a discount rate, a growth rate or a value against what banks actually used. Three tabs: <b>Assumptions</b> (your case against comparable deals), <b>Pricing</b> (where prices fell in the banks' ranges) and <b>Deals</b> (one deal, bank by bank)."},
- {tab:"deals",arg:N&&N.id,setup:()=>{T().ffu="usd";T().open={}},t:"#ffCard",k:"Deals · one real deal",h:`Twitter was sold at $${N.of.toFixed(2)} a share.`,
-  p:"Each bar is one bank's range of value per share, from a discounted cash flow (DCF): a valuation built on forecast cash flows. The gold line is the price paid. Beside each bank, the assumptions it used."},
- {tab:"deals",arg:N&&N.id,t:"#ffCard",k:"Deals · why one number is not enough",h:`The price was inside both ranges. Was it fair?`,
-  p:`${b1.a} valued Twitter at ${Vv(b1)} a share, ${b2.a} at ${Vv(b2)}. Each range is about $${Math.round(b1.v[1]-b1.v[0])} wide, so “inside the range” says less than it seems. Grey words say why a figure is missing.`,
-  do:"Try: click a bank to read its own sentences in the filing."},
- {tab:"assumptions",setup:()=>{Object.assign(T(),{v:"dr",peers:"close",per:"all",basis:"wn",view:"field",xax:"rev",list:false});T().cs.ex=true},t:"#case",k:"Assumptions · your case",h:"Start with your own case.",
-  p:"The blue words are the only inputs: industry, revenue, the assumption and your range. Here, Twitter as an example.",
-  do:"Try: type a different revenue or rate."},
- {tab:"assumptions",t:"#aCard",k:"Assumptions · how to read it",h:"Each vertical line is one bank's range in one deal.",
-  p:"<b>Bright</b>: comparable deals (same industry, ½ to 2× your revenue). <b>Faint</b>: all the others. <b>Blue band</b>: your range. With fewer than 10 comparable deals, MAVI names them instead of computing a median."},
- {tab:"assumptions",t:"#aRead",k:"Assumptions · the answer",h:"Is my range in line with what banks used?",
-  p:"The panel says where your range sits against the middle half of comparable deals, and how its width compares. It describes what banks used; it does not recommend a rate. The deals behind it are listed below the chart."},
- {tab:"pricing",setup:()=>{T().pind="all";T().pper="all";T().deal=N.id},t:"#pCard",k:"Pricing · inside or outside",h:"Where did the price fall in each bank's range?",
-  p:"One row per bank range, scaled so the price paid is 100 (gold line). Crossing the line: the price was <b>inside</b> the range. Entirely left: the price was <b>above</b> it. Entirely right: <b>below</b>."},
- {tab:"pricing",t:"#pCard",k:"Pricing · why width matters",h:"Wide ranges catch the price more often.",
-  p:"Rows go from narrowest (top) to widest (bottom). The right edge shows how often the price fell inside for each width. So “inside” alone is not a verdict. Results are provisional until the data review."},
- {tab:"deals",setup:()=>{const ids=[N,Tool.dealByName("Kellanova",2024),Tool.dealByName("Nordstrom",2025)].filter(Boolean).map(d=>d.id);T().sel=ids;T().cmpOn=true},t:"#cff",k:"Deals · comparing deals",h:"Several deals, one scale: price = 100.",
-  p:"In the Deals list, Ctrl- or Shift-click up to six deals to compare where each bank's range fell against its price."},
- {end:true,k:"Ready",h:"How to use MAVI in three steps",p:"<b>1.</b> Type your case in Assumptions. <b>2.</b> See where it sits and which deals are behind it. <b>3.</b> Open those deals to read each figure in its filing. The Tutorial stays in the top bar."}]}
+ {tab:"deals",arg:N&&N.id,setup:()=>{T().cmpOn=false;T().sel=[]},k:"What it's for",h:"What did the banks really assume?",
+  p:"Before a US company is sold, its banks value it and file the numbers with the SEC. MAVI puts them side by side.",v:vTabs},
+ {tab:"deals",arg:N&&N.id,setup:()=>{T().ffu="usd";T().open={}},t:"#ffCard",k:"Deals",h:`Twitter, 2022: sold at $${N.of.toFixed(2)}`,
+  p:"Each bar = one bank's value range. Gold line = price paid.",v:vBars(N,[b1,b2])},
+ {tab:"deals",arg:N&&N.id,t:"#ffCard",k:"Deals",h:"Inside both ranges. So, fair?",
+  p:`Not so fast: each range is about <b>$${wd}</b> wide. “Inside” says less than it seems.`,
+  do:"Try it: click a bank to read its own sentences in the filing."},
+ {tab:"assumptions",setup:()=>{Object.assign(T(),{v:"dr",peers:"close",per:"all",basis:"wn",view:"field",xax:"rev",list:false});T().cs.ex=true},t:"#case",k:"Assumptions",h:"Now your case",
+  p:"Only the <b class='bl'>blue words</b> are inputs: industry, revenue, assumption, your range.",
+  do:"Try it: change the revenue."},
+ {tab:"assumptions",t:"#aCard",k:"Assumptions",h:"Your range vs real banks",
+  p:"Each line = one bank's range in one deal. The panel says if yours is low, in line or high.",v:vLegend},
+ {tab:"pricing",setup:()=>{T().pind="all";T().pper="all";T().deal=N.id},t:"#pCard",k:"Pricing",h:"Where did the price land?",
+  p:"Every range rescaled so the price = 100. Wider ranges catch the price more often.",v:vPrice},
+ {tab:"deals",setup:()=>{const ids=[N,Tool.dealByName("Kellanova",2024),Tool.dealByName("Nordstrom",2025)].filter(Boolean).map(d=>d.id);T().sel=ids;T().cmpOn=true},t:"#cff",k:"Deals",h:"Compare up to six deals",
+  p:"Same scale for all: price = 100.",do:"In the list: Ctrl- or Shift-click deals."},
+ {end:true,k:"Done",h:"That's MAVI",p:"Every figure links to its SEC filing. The Tutorial stays in the top bar.",v:vSteps}]}
 function show(){const s=steps[i];
  if(!s.end){if(s.setup)s.setup();if(s.tab)setTab(s.tab,s.arg)}
  requestAnimationFrame(()=>requestAnimationFrame(place));setTimeout(place,350);setTimeout(place,1200);
- coach.innerHTML=`<div class="k">Tutorial · ${i+1} of ${steps.length} · ${s.k}</div><h4>${s.h}</h4><p>${s.p}</p>${s.do?`<div class="do">${s.do}</div>`:""}
+ coach.innerHTML=`<div class="k">${s.k}<span>${i+1}/${steps.length}</span></div><h4>${s.h}</h4><p>${s.p}</p>${s.v||""}${s.do?`<div class="do">${s.do}</div>`:""}
  <div class="nav"><span class="dots">${steps.map((_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</span>
  ${s.end?`<button id="tX">Close</button><button class="pri" id="tMine">Start with my case</button>`:`<button id="tX" title="Esc">Leave</button><button id="tB" ${i?"":"disabled"}>Back</button><button class="pri" id="tN">Next</button>`}</div>`;
  coach.hidden=false;
@@ -52,4 +65,5 @@ function place(){if(i<0)return;const s=steps[i],el=s.t&&$(s.t);
 function stop(){i=-1;spot.hidden=true;coach.hidden=true;coach.style.width=""}
 window.Tour={start(){steps=build();i=0;try{localStorage.setItem("mavi.anatomy","seen")}catch(e){}document.querySelector("#tourBtn")?.classList.remove("new");show()},stop,refresh(){if(i>=0)requestAnimationFrame(place)}};
 addEventListener("resize",()=>Tour.refresh());
+addEventListener("keydown",e=>{if(i<0||!steps||e.target.matches("input,select,textarea"))return;if(e.key==="ArrowRight"&&i<steps.length-1){i++;show()}else if(e.key==="ArrowLeft"&&i>0){i--;show()}});
 })();

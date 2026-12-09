@@ -36,7 +36,7 @@ LIVE&&(function hook(){const D=DATA.D,n=D.find(d=>/^Twitter/.test(d.n)&&d.y===20
  $(".hook-q").innerHTML=allIn?`The price fell inside both banks' ranges, but each range spanned about $${wd} a share. <em>One range alone says little. MAVI puts it next to every comparable deal.</em>`
   :`${B.length} banks, discount rates ${gap.toFixed(1)} points apart, values within ${vg}%. <em>One number alone says little. MAVI puts it next to every comparable deal.</em>`;$("#hookSvg").innerHTML=s;
  const nd=D.filter(d=>d.B.some(b=>b.dr)).length,y0=Math.min(...D.map(d=>d.y)),y9=Math.max(...D.map(d=>d.y));
- $("#scopeLine").innerHTML=`<b>${nd.toLocaleString("en-US")} US public-company sales, ${y0}–${y9}</b> · exploratory figures until the data review<br>Source: SEC merger proxy statements (DEFM14A), via the open dataset Fairness Ledger 0.1.0 (MIT licence) · 10-year Treasury: treasury.gov · tender offers not covered yet`})();
+ $("#scopeLine").innerHTML=`<b>${nd.toLocaleString("en-US")} US public-company sales, ${y0}–${y9}</b> · figures checked against each filing<br>Source: SEC merger proxy statements (DEFM14A), via the open dataset Fairness Ledger 0.1.0 (MIT licence) · 10-year Treasury: treasury.gov · tender offers not covered yet`})();
 
 // ---------- CV: only an authorised PDF; if the file is not there, the button stays off and says so
 // set to true only when Marc adds a CV authorised for publication at cv/Marcos_San_Pio_CV.pdf

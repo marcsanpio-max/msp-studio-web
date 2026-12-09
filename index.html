@@ -3,7 +3,7 @@
 <title>MSP Studio — finance, data and AI projects</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=da42033d">
+<link rel="stylesheet" href="assets/site.css?v=c37e96fb">
 </head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
 
@@ -12,7 +12,7 @@
   <div class="sig"><b>MSP STUDIO</b><span>Finance, data and AI projects</span></div>
   <button class="stop stop-me" id="toMe"><b>Marcos San Pío</b><span>About me</span></button>
   <button class="stop stop-mavi" id="toMavi"><b>MAVI</b><span>Merger valuation assumptions</span></button>
-  <button class="stop stop-tour" id="toTour"><b>Tutorial</b><span>optional · 3 min</span></button>
+  <button class="stop stop-tour" id="toTour"><b>Tutorial</b><span>optional · 2 min</span></button>
 </div>
 
 <!-- ============ MARCOS ============ -->
@@ -35,7 +35,7 @@
       <svg id="hookSvg" viewBox="0 0 460 150" role="img"></svg>
       <p class="hook-q">Rates two points apart. Almost the same value. <em>A rate alone says little — MAVI shows the whole set, next to deals like yours.</em></p>
     </figure>
-    <div class="cta"><button class="btn" id="openMavi">Open MAVI</button><button class="help-link" id="openTour"><span>New to MAVI? Optional</span>Tutorial · one real deal · 3 min</button></div>
+    <div class="cta"><button class="btn" id="openMavi">Open MAVI</button><button class="help-link" id="openTour"><span>New to MAVI? Optional</span>Tutorial · one real deal · 2 min</button></div>
     <p class="scope" id="scopeLine"></p>
   </div>
   <button class="back" data-back>← Map</button>
@@ -50,7 +50,7 @@
       <button role="tab" data-tab="pricing">Pricing</button>
       <button role="tab" data-tab="deals">Deals</button>
     </nav>
-    <div class="bar-r"><button class="link" id="tourBtn" title="Optional guided tour, 3 min">Tutorial</button><button class="link" id="mapBtn">← Map</button></div>
+    <div class="bar-r"><button class="link" id="tourBtn" title="Optional guided tour, 2 min">Tutorial</button><button class="link" id="mapBtn">← Map</button></div>
   </header>
   <main id="view"></main>
 </section>
@@ -60,6 +60,10 @@
 <div id="coach" role="dialog" aria-live="polite" hidden></div>
 <div id="tip" hidden></div>
 
-<script src="assets/sky.js?v=da42033d"></script>
-<script src="assets/app.js?v=da42033d"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="projects/mavi/data/mavi.js?v=c37e96fb"></script>
+<script src="assets/sky.js?v=c37e96fb"></script>
+<script src="projects/mavi/tool.js?v=c37e96fb"></script>
+<script src="projects/mavi/tour.js?v=c37e96fb"></script>
+<script src="assets/app.js?v=c37e96fb"></script>
 </body></html>

@@ -4,6 +4,8 @@
    tooltips only on real marks; click opens the deal; wheel zoom + drag pan + discreet reset. */
 (() => {
 const $=s=>document.querySelector(s), D=DATA.D, MIN=10;
+// payment type read in each filing (D1): only all-cash offers with the full price count in Pricing results
+const PCL={x:"checked in the filing: this offer price is not comparable with the bank's DCF",i:"the offer price excludes part of the consideration (stock, CVR or dividend)",m:"paid in cash and stock",s:"paid in stock",p:"partial: not every share bought at this price",o:"other structure",u:"consideration not verified"},PCS={c:"all cash",i:"cash plus other consideration",m:"cash and stock",s:"stock",p:"partial",o:"other structure"};
 const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y),k=(s.length-1)*p,f=Math.floor(k),c=Math.min(f+1,s.length-1);return s[f]+(s[c]-s[f])*(k-f)};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -15,7 +17,7 @@ const VARS={dr:{name:"Discount rate",short:"rate",u:"%",fmt:v=>f1(v)+"%",fmtR:r=
  m:{name:"Exit multiple",short:"multiple",u:"x",fmt:v=>f1(v)+"x",fmtR:r=>`${fx(r[0])}–${fx(r[1])}x`,w:"turns",dom:[2,22]}};
 const BASIS={w:"WACC",c:"Cost of equity",n:"Basis not stated",b:"WACC and cost of equity"};
 const BSHORT={w:"WACC",c:"CoE",n:"unstated",b:"both"};
-const WHY={flag:"flagged as atypical",point:"point estimate only",conflict:"several ranges in the filing (e.g. cases)",other:"does not pass the cleaning rules"};
+const WHY={flag:"atypical figure, or not this bank's DCF of the company",point:"a single point, not a range",conflict:"several ranges in the filing and none is clearly the main one",other:"does not pass the cleaning rules"};
 const INDS=[...new Set(D.map(d=>d.i))].sort();
 D.forEach((d,i)=>d.id=i);
 const NORD=D.find(d=>/^Twitter/.test(d.n)&&d.y===2022),EXB=NORD?NORD.B.find(b=>b.dr):null,EXM=NORD?NORD.B.find(b=>b.m):null; // example case (name kept for history)
@@ -24,12 +26,12 @@ const showTip=(e,html)=>{tip.innerHTML=html;tip.hidden=false;const r=tip.getBoun
 const hideTip=()=>tip.hidden=true;
 const small=()=>innerWidth<720;
 
-// missing data, with its reason: excluded (in review) · not applicable (evidence in the data) · not extracted
+// missing data, with its reason: set aside after review · not applicable (evidence in the data) · not extracted
 function cell(b,k){if(b&&b[k])return{t:"v",h:k==="v"?`$${f2(b[k][0])}–${f2(b[k][1])}`:VARS[k].fmtR(b[k])};
  if(!b)return{t:"ne",h:`<span class="st ne" title="Not in MAVI's data">not extracted</span>`};
  if(k==="m"&&b.im)return{t:"na",h:`<span class="st na" title="This bank used a perpetuity-growth terminal value; the multiple is only implied">n/a · implies ${f1(b.im[0])}–${f1(b.im[1])}x</span>`};
  if(k==="g"&&b.ig)return{t:"na",h:`<span class="st na" title="This bank used an exit multiple; growth is only implied">n/a · implies ${f1(b.ig[0])}–${f1(b.ig[1])}%</span>`};
- if(b.x&&b.x[k])return{t:"x",h:`<span class="st xr" title="In the data but set aside: ${WHY[b.x[k]]}. To be checked in D1">in review</span>`};
+ if(b.x&&b.x[k])return{t:"x",h:`<span class="st xr" title="In the filing but set aside after review: ${WHY[b.x[k]]}">set aside</span>`};
  return{t:"ne",h:`<span class="st ne" title="Not in MAVI's data: the bank may not disclose it, or it was not extracted. D1 will tell which">not extracted</span>`}}
 
 // ---------- state (the example case is Twitter 2022, clearly marked; any edit makes it the user's own)
@@ -218,14 +220,14 @@ function excelSelect(root,sel,open,onSel,clickOpens=true){let anchor=null,ids=[]
 // ================= PRICING =================
 // one row per bank range with a price: the range relative to the price paid (price = 100), rows sorted by width
 const PO=[];for(const d of D)if(d.of)for(const b of d.B)if(b.v){const mid=(b.v[0]+b.v[1])/2;PO.push({d,b,lo:100*b.v[0]/d.of,hi:100*b.v[1]/d.of,wd:100*(b.v[1]-b.v[0])/mid,z:d.of>b.v[1]?"above":d.of<b.v[0]?"below":"inside"})}
-{const rel=new Map();for(const o of PO){if(!rel.has(o.d))rel.set(o.d,[]);rel.get(o.d).push(o.d.of/((o.b.v[0]+o.b.v[1])/2))}for(const o of PO){const r=med(rel.get(o.d));o.flag=o.d.pc==="m"?"mixed":(r<.5||r>2)?"extreme":null}}
+{const rel=new Map();for(const o of PO){if(!rel.has(o.d))rel.set(o.d,[]);rel.get(o.d).push(o.d.of/((o.b.v[0]+o.b.v[1])/2))}for(const o of PO){const r=med(rel.get(o.d));o.flag=o.d.px?"x":o.d.pc==="c"?null:(o.d.pc||"u")}}
 const BANDS=[[0,20,"Narrow","under 20%"],[20,40,"Medium","20–40%"],[40,1e9,"Wide","over 40%"]];
 const ZC={above:"var(--up)",inside:"#E6F5FA",below:"var(--down)"};
 function P(){const pi=st.pind==="case"?st.cs.ind:st.pind,obs=PO.filter(o=>(pi==="all"||o.d.i===pi)&&perOK(o.d,st.pper)).sort((a,b)=>a.wd-b.wd),ok=obs.filter(o=>!o.flag),fl=obs.length-ok.length,sel=D[st.deal];
  const nD=new Set(obs.map(o=>o.d)).size;
  $("#view").innerHTML=`<div class="ctl"><select class="in plain" id="pInd" aria-label="Industry"><option value="all">All industries</option><option value="case" ${st.pind==="case"?"selected":""}>Like my case · ${esc(st.cs.ind)}</option>${INDS.map(i=>`<option ${i===st.pind?"selected":""}>${esc(i)}</option>`).join("")}</select>
   ${seg("pT",[["all","2012–25"],["2019","2019+"],["2022","2022+"]],st.pper)}<span class="mut">${nD} deals · ${obs.length} bank ranges</span>
-  <span class="prov" title="Pricing reads the offer price automatically. Partial or mixed consideration and mismatched figures are being checked in D1">Provisional · checked in D1</span><button class="link2" id="pcsv" style="margin-left:auto">Export CSV</button></div>
+  <span class="prov" title="Payment type read in each filing. Only all-cash offers with the full price count in the results; other structures are shown apart in grey">All-cash offers count</span><button class="link2" id="pcsv" style="margin-left:auto">Export CSV</button></div>
  <div class="lay"><div class="card lit-card" id="pCard"><div class="chart" id="pChart"></div><div class="legend" id="pLeg"></div></div><div class="card read" id="pRead"></div></div>`;
  $("#pInd").onchange=e=>{st.pind=e.target.value;P()};bindSeg("pT",k=>{st.pper=k;P()});
  $("#pcsv").onclick=()=>csv("mavi_pricing.csv",[["date","company","bank","dcf_low_usd","dcf_high_usd","offer_usd","width_pct","price_position","flag","filing"],...obs.map(o=>[o.d.dt,o.d.n,o.b.a,o.b.v[0],o.b.v[1],o.d.of,o.wd.toFixed(1),o.z,o.flag||"",o.d.u])]);
@@ -236,8 +238,8 @@ function P(){const pi=st.pind==="case"?st.cs.ind:st.pind,obs=PO.filter(o=>(pi===
  <div class="row"><span><i class="sw" style="background:var(--up)"></i>Price above the bank's range</span><b>${z("above")}${pc("above")}</b></div>
  <div class="row"><span><i class="sw" style="background:#E6F5FA"></i>Inside</span><b>${z("inside")}${pc("inside")}</b></div>
  <div class="row"><span><i class="sw" style="background:var(--down)"></i>Below</span><b>${z("below")}${pc("below")}</b></div>
- <p class="note">Wider ranges catch the price more often (right edge of the chart): “inside” is not a verdict.${fl?` ${fl} ranges in grey are under review and not counted.`:""}${N<MIN?" Too few ranges for percentages.":""}</p>`;
- $("#pLeg").innerHTML=`<span>Each row: one bank's DCF value range, price paid = 100</span><span><i class="sw" style="background:var(--up)"></i>Price above</span><span><i class="sw" style="background:#E6F5FA"></i>Inside</span><span><i class="sw" style="background:var(--down)"></i>Below</span><span><i class="sw" style="background:#56656d"></i>Under review</span>`}
+ <p class="note">Wider ranges catch the price more often (right edge of the chart): “inside” is not a verdict.${fl?` ${fl} ranges in grey are not all-cash or not comparable, and are not counted.`:""}${N<MIN?" Too few ranges for percentages.":""}</p>`;
+ $("#pLeg").innerHTML=`<span>Each row: one bank's DCF value range, price paid = 100</span><span><i class="sw" style="background:var(--up)"></i>Price above</span><span><i class="sw" style="background:#E6F5FA"></i>Inside</span><span><i class="sw" style="background:var(--down)"></i>Below</span><span><i class="sw" style="background:#56656d"></i>Not all-cash: shown apart</span>`}
 function ladder(obs,sel){const el=$("#pChart"),card=$("#pCard"),W=el.clientWidth||900,H=Math.max(380,Math.min(560,innerHeight-250)),m={l:58,r:small()?70:120,t:16,b:50};
  const x0=d3.scaleLinear().domain([20,220]).range([m.l,W-m.r]),y0=d3.scaleLinear().domain([0,Math.max(1,obs.length)]).range([m.t,H-m.b]);
  const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("height",H);
@@ -270,7 +272,7 @@ function ladder(obs,sel){const el=$("#pChart"),card=$("#pCard"),W=el.clientWidth
    if(okk.length>=MIN&&bw>30){right.append("rect").attr("x",xr+8).attr("y",(y1+y2)/2+15).attr("width",bw).attr("height",4).attr("rx",2).attr("fill","rgba(255,255,255,.10)");right.append("rect").attr("x",xr+8).attr("y",(y1+y2)/2+15).attr("width",bw*sh).attr("height",4).attr("rx",2).attr("fill","#E6F5FA")}})}
  draw();
  svg.on("mousemove",e=>{const[mx,my]=d3.pointer(e);if(mx<m.l||mx>W-m.r||my<m.t||my>H-m.b){hideTip();return}const i=Math.floor(Y.invert(my)),o=obs[i];if(!o){hideTip();return}
-  showTip(e,`<b>${esc(o.d.n)}</b> · ${o.d.y}<br>${esc(o.b.a)}: DCF $${f2(o.b.v[0])}–${f2(o.b.v[1])} · price $${f2(o.d.of)}<br>Range ${f1(o.wd)}% wide · price ${o.z==="inside"?"inside":o.z==="above"?"above the high":"below the low"}${o.flag?`<br><span class="warn">Under review: ${o.flag==="mixed"?"the price may be only part of the consideration":"price and range far apart"}</span>`:""}`);svg.style("cursor","pointer")})
+  showTip(e,`<b>${esc(o.d.n)}</b> · ${o.d.y}<br>${esc(o.b.a)}: DCF $${f2(o.b.v[0])}–${f2(o.b.v[1])} · price $${f2(o.d.of)}<br>Range ${f1(o.wd)}% wide · price ${o.z==="inside"?"inside":o.z==="above"?"above the high":"below the low"}${o.flag?`<br><span class="warn">Shown apart: ${PCL[o.flag]}</span>`:""}`);svg.style("cursor","pointer")})
   .on("mouseleave",()=>{hideTip();svg.style("cursor","")}).on("click",e=>{const[,my]=d3.pointer(e),o=obs[Math.floor(Y.invert(my))];if(o)Tool.goDeal(o.d.id)});
  zoomable(svg,card,W,H,m,t=>{X=t.rescaleX(x0);Y=t.rescaleY(y0);draw()})}
 
@@ -295,7 +297,7 @@ function sheet(d){const el=$("#sheet"),B=d.B;
   if(vv.length>=2){const vm=vv.map(b=>(b.v[0]+b.v[1])/2),gv=100*(Math.max(...vm)/Math.min(...vm)-1);spread+=`<span><b>${Math.round(gv)}%</b> between their values</span>`}
   if(new Set(r2.map(b=>b.b)).size>1)spread+=`<span class="warn">rates on different bases</span>`}
  const lo=Math.max(...vv.map(b=>b.v[0])),hi=Math.min(...vv.map(b=>b.v[1]));
- el.innerHTML=`${backBtn()}<div class="sheet-h"><div><h2>${esc(d.n)}</h2><div class="meta">${d.dt} · ${esc(d.i)} · revenue ${money(d.r)}</div></div>
+ el.innerHTML=`${backBtn()}<div class="sheet-h"><div><h2>${esc(d.n)}</h2><div class="meta">${d.dt} · ${esc(d.i)} · revenue ${money(d.r)}${d.pc&&PCS[d.pc]?` · ${PCS[d.pc]}`:""}${d.pr!=null?` · premium ${f1(d.pr)}% to the unaffected price`:""}</div></div>
   ${d.of?`<div class="price-chip"><span>Offer</span><b>$${f2(d.of)}</b></div>`:""}
   <div class="sheet-a"><a class="link2" href="${d.u}" target="_blank" rel="noopener">Filing (SEC) ↗</a><button class="link2" id="dcsv">Export CSV</button></div></div>
  ${spread?`<p class="spread">${spread}${vv.length>=2?(lo<=hi?`<span class="mut">shaded: where all ranges overlap</span>`:`<span class="mut">the ranges do not overlap</span>`):""}</p>`:""}
@@ -304,7 +306,7 @@ function sheet(d){const el=$("#sheet"),B=d.B;
  <div class="ctx"><div class="ctx-h"><span>Against other ${esc(d.i)} deals</span><button class="link2" id="asCase">Use as my case in Assumptions →</button></div><div id="ctx"></div></div>
  ${d.ua?`<p class="note" style="padding:0 18px">${d.ua} DCF figure${d.ua>1?"s":""} in this filing could not be tied to a bank and are not shown.</p>`:""}`;
  bindBack();if(vv.length)bindSeg("ffu",k=>{st.ffu=k;sheet(d)});
- $("#dcsv").onclick=()=>csv(`mavi_${d.n.replace(/\W+/g,"_")}_${d.y}.csv`,[["company","date","offer_usd","bank","rate_low","rate_high","rate_basis","growth_low","growth_high","multiple_low","multiple_high","dcf_low_usd","dcf_high_usd","filing"],...B.map(b=>[d.n,d.dt,d.of??"",b.a,...(b.dr||["",""]),b.dr?BASIS[b.b]:"",...(b.g||["",""]),...(b.m||["",""]),...(b.v||["",""]),d.u])]);
+ $("#dcsv").onclick=()=>csv(`mavi_${d.n.replace(/\W+/g,"_")}_${d.y}.csv`,[["company","date","offer_usd","bank","rate_low","rate_high","rate_basis","growth_low","growth_high","multiple_low","multiple_high","dcf_low_usd","dcf_high_usd","opinion_date","treasury_10y_that_day","adviser_to","filing"],...B.map(b=>[d.n,d.dt,d.of??"",b.a,...(b.dr||["",""]),b.dr?BASIS[b.b]:"",...(b.g||["",""]),...(b.m||["",""]),...(b.v||["",""]),b.od||"",b.t??"",b.sd==="t"?"seller":b.sd==="a"?"buyer":"",d.u])]);
  $("#asCase").onclick=()=>{Object.assign(st.cs,{ex:false,ind:d.i,rev:d.r||st.cs.rev});const b=d.B.find(x=>x.dr);if(b)st.cs.rng.dr=[...b.dr];st.v="dr";st.peers="close";st.view="field";MAVI_GO("#/mavi/assumptions")};
  ff(d);ctx(d)}
 // the football field: one row per bank, its assumptions beside its bar, the price as a lit line
@@ -335,7 +337,7 @@ function ff(d){const el=$("#ff"),B=d.B,W=el.clientWidth||800,pct=st.ffu==="pct"&
  src(d)}
 function src(d){const el=$("#src"),i=st.open[d.id];document.querySelectorAll(".ffrow").forEach(r=>r.classList.toggle("on",+r.dataset.i===i));
  if(i==null){el.innerHTML=`<p class="hint">Click a bank to read its sentences in the filing.</p>`;return}const b=d.B[i];
- el.innerHTML=`<div class="srcbox"><b>${esc(b.a)}</b> · from the filing${["drs","gs","ms","vs"].filter(k=>b[k]).map(k=>`<div class="quote">“${esc(b[k])}…”</div>`).join("")||`<p class="nd">No sentence stored for this bank.</p>`}<a class="link2" href="${d.u}" target="_blank" rel="noopener">Open the filing ↗</a></div>`}
+ el.innerHTML=`<div class="srcbox"><b>${esc(b.a)}</b>${b.sd?` · adviser to the ${b.sd==="t"?"seller":"buyer"}`:""}${b.od?` · opinion dated ${b.od} (10-year Treasury that day: ${f2(b.t)}%)`:""} · from the filing${["drs","gs","ms","vs"].filter(k=>b[k]).map(k=>`<div class="quote">“${esc(b[k])}…”</div>`).join("")||`<p class="nd">No sentence stored for this bank.</p>`}<a class="link2" href="${d.u}" target="_blank" rel="noopener">Open the filing ↗</a></div>`}
 function asmTable(d){return `<div style="padding:0 18px 10px"><table class="tbl"><thead><tr><th>Bank</th><th>Discount rate</th><th>Growth</th><th>Exit multiple</th></tr></thead><tbody>${d.B.map((b,i)=>`<tr class="ffrow" data-i="${i}"><td class="w">${esc(b.a)}</td><td>${cell(b,"dr").h}${b.dr?` <span class="bs">${BSHORT[b.b]}</span>`:""}</td><td>${cell(b,"g").h}</td><td>${cell(b,"m").h}</td></tr>`).join("")}</tbody></table></div><div id="src"></div>`}
 function bindRows(d){document.querySelectorAll(".ffrow").forEach(r=>r.onclick=()=>{const i=+r.dataset.i;st.open[d.id]=st.open[d.id]===i?null:i;src(d)});src(d)}
 function ctx(d){const el=$("#ctx"),W=el.clientWidth||700,mob=small(),rows=["dr","g","m"].filter(k=>d.B.some(b=>b[k]));if(!rows.length){el.innerHTML='<p class="nd">No assumptions to place.</p>';return}
