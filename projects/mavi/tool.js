@@ -115,8 +115,8 @@ function A(){const v=st.v,V=VARS[v],c=st.cs,my=c.rng[v],obs=peerSet(),deals=deal
  const LH=Math.round(Math.max(130,Math.min(230,innerHeight*.22)));document.documentElement.style.setProperty("--listH",LH+"px");fitChart("aChart",LH+118);const draw=()=>(st.view==="field"?fieldChart:timeChart)(obs,deals);draw();reading(obs,deals);peerList(obs);
  // measured fit: if the page still overflows, take the difference off the chart (never below 300 px)
  // measured fit: whatever still overflows comes off the list first (down to 96 px), then off the chart (down to 200 px)
- const vw=$("#view");let over=vw.scrollHeight-vw.clientHeight;if(fitH()&&over>0){const cut=Math.min(over,LH-96);if(cut>0){document.documentElement.style.setProperty("--listH",(LH-cut)+"px");over-=cut}
-  if(over>0){window.__fitH=Math.max(200,fitH()-over);$("#aChart").innerHTML="";draw()}}}
+ const vw=$("#view");let over=vw.scrollHeight-vw.clientHeight;if(fitH()&&over>0){const cut=Math.min(over,LH-72);if(cut>0){document.documentElement.style.setProperty("--listH",(LH-cut)+"px");over-=cut}
+  if(over>0){window.__fitH=Math.max(150,fitH()-over);$("#aChart").innerHTML="";draw()}}}
 // desktop: the chart takes the height left in the window, so the page itself does not scroll (lists scroll inside)
 const fitH=()=>window.__fitH||0;
 function fitChart(id,reserve){window.__fitH=0;if(small()||innerWidth<1100)return;const v=$("#view"),el=$("#"+id),top=el.getBoundingClientRect().top-v.getBoundingClientRect().top;
