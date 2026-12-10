@@ -25,8 +25,8 @@ LIVE&&(function intro(){const D=DATA.D,n=D.find(d=>/^Twitter/.test(d.n)&&d.y===2
  $("#scopeLine").innerHTML=`Source: SEC merger proxy statements (DEFM14A), via the open dataset Fairness Ledger 0.1.0 (MIT licence), each figure checked against its filing · 10-year Treasury yields: U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates (CC0 1.0) · Tender offers are not covered yet.`})();
 
 // ---------- CV: only an authorised PDF; if the file is not there, the button stays off and says so
-// set to true only when Marc adds a CV authorised for publication at cv/Marcos_San_Pio_CV.pdf
-const CV_READY=false;
+// Marc authorised his CV for publication on 2026-12-10 (cv/Marcos_San_Pio_CV.pdf; kept out of the private repo, copied by the export)
+const CV_READY=true;
 if(!CV_READY&&$("#cvBtn")){$("#cvBtn").setAttribute("aria-disabled","true");$("#cvBtn").removeAttribute("href");$("#cvPending").hidden=false}
 
 // ---------- routing

@@ -44,7 +44,7 @@ const M=Sculpt(240), Mini=Sculpt(34);
 let cam={x:.5,y:.5,z:1}, fl=null, veil=0, fade=null, at="map";
 let dock=0, dockTw=null, dockRect=null; // 0 = sculpture in the sky, 1 = docked as the tool emblem
 let worldA=1, worldTw=null; // how visible the sky is behind the tool
-let labels={}, onSculpt=null, S={x:0,y:0,r:1};
+let labels={}, onSculpt=null, S={x:0,y:0,r:1}, TS={x:0,y:0,r:0,a:0}, MS={x:0,y:0,r:0,a:0};
 let tool=false, bk=null, bx_=null, bkOK=false, fN=0; // tool open → cheaper sky
 
 // disk of the galaxy: particles in a rotating plane (differential rotation, very slow)
@@ -76,9 +76,11 @@ function targets(){const sx=MG[0]*w,top=sculptTop(),R=sculptR(),small=w<720;
 const sculptR=()=>Math.min(h*.14,w*.10), sculptTop=()=>MG[1]*h-sculptR()*1.75;
 
 Sky.init=(canvas,lab,onS)=>{cv=canvas;labels=lab;onSculpt=onS;size();neb=makeNeb();addEventListener("resize",()=>{size();bkOK=false;if(!fl)cam={...targets()[at==="tool"?"mavi":at]}});
- cv.addEventListener("click",e=>{if(hitS(e)&&at==="map"&&!fl&&onSculpt)onSculpt()});
- cv.addEventListener("mousemove",e=>{cv.style.cursor=hitS(e)&&at==="map"?"pointer":""});
+ // the symbols open their stop, like their labels: the sculpture (MAVI), the miniature (Tutorial) and the star (About me)
+ cv.addEventListener("click",e=>{if(at!=="map"||fl)return;if(hitS(e)){onSculpt&&onSculpt()}else if(hitP(e,TS))labels.tour&&labels.tour.click();else if(hitP(e,MS))labels.me&&labels.me.click()});
+ cv.addEventListener("mousemove",e=>{cv.style.cursor=at==="map"&&(hitS(e)||hitP(e,TS)||hitP(e,MS))?"pointer":""});
  cam={...targets().map};arms=makeArms();requestAnimationFrame(loop)};
+const hitP=(e,P)=>P.a>.3&&Math.hypot(e.clientX-P.x,e.clientY-P.y)<P.r;
 const hitS=e=>Math.hypot((e.clientX-S.x)/1.6,(e.clientY-S.y)/.9)<S.r;
 Sky.state=()=>at;
 // fly the camera; returns a promise. Reduced motion: a short fade through dark.
@@ -153,12 +155,12 @@ function frame(now,dt,t){const T=targets();let bell=0;veil=0;
  {const[x,y,z]=V(ME[0]*w,ME[1]*h,mz(ME[2])),A=WA*(at==="mavi"&&w<720?.12:at==="me"||nearMe?1:.9),r=4*Math.sqrt(z);
   const gl=g.createRadialGradient(x,y,0,x,y,r*7);gl.addColorStop(0,`rgba(255,236,208,${(.35*A).toFixed(3)})`);gl.addColorStop(1,"rgba(255,236,208,0)");g.fillStyle=gl;g.fillRect(x-r*7,y-r*7,r*14,r*14);
   g.fillStyle=`rgba(255,250,240,${A})`;g.beginPath();g.arc(x,y,r*.75,0,7);g.fill();g.strokeStyle=`rgba(241,221,186,${(.5*A).toFixed(3)})`;g.lineWidth=1;g.beginPath();g.arc(x,y,r*2.1,0,7);g.stroke();
-  place(labels.me,x,y+r*3.2,mapA*WA)}
+  MS={x,y,r:Math.max(16,r*3),a:mapA*WA};place(labels.me,x,y+r*3.2,mapA*WA)}
  // 5. the guided case: a miniature of the sculpture, in champagne, with a faint aura
  {const E=SPUR[SPUR.length-1],[x,y,z]=V(E[0]*w,E[1]*h,mz(E[2])),r=Math.max(7,h*.022)*Math.sqrt(z),A=PA;
   if(A>.01){const au=g.createRadialGradient(x,y-r*.6,0,x,y-r*.6,r*3.2);au.addColorStop(0,`rgba(241,221,186,${(.16*A).toFixed(3)})`);au.addColorStop(1,"rgba(241,221,186,0)");g.fillStyle=au;g.fillRect(x-r*3.2,y-r*3.8,r*6.4,r*6.4);
    drawSculpt(g,Mini,t*1.2,dt*1.2,x,y-r*.7,r,A,.75,bell*.3,PAL.gold)}else Mini.rot+=dt*.0001;
-  place(labels.tour,x+r*2.2,y-r*.6,A)}
+  TS={x,y:y-r*.7,r:Math.max(18,r*1.8),a:A};place(labels.tour,x+r*2.2,y-r*.6,A)}
  // 6. MAVI: the light column and the sculpture (it docks into the tool header when the tool opens)
  const R0=sculptR(),[sx0,sy0,sz]=V(Mx,sculptTop(),1);let SX=sx0,SY=sy0,R=R0*sz;
  if(dock>0&&dockRect){const r=dockRect();SX=lerp(sx0,r.x,dock);SY=lerp(sy0,r.y,dock);R=lerp(R,r.r,dock)}
