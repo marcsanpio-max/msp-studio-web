@@ -563,3 +563,5 @@ html,body{background:radial-gradient(ellipse 70% 60% at 46% 38%,#16242F 0%,#0D17
 .seld .row{align-items:center}.seld .row>span{min-width:0}.seld .row b{white-space:nowrap;flex:none}
 .hero b{font-size:46px}
 @media (min-width:1100px) and (max-height:760px){.read{padding:10px 14px 8px}.stats{gap:8px 12px;margin:6px 0 8px;padding-top:8px}.stats b{font-size:18px}.verdict{margin:2px 0 6px}.strip{max-height:46px}.read .note{margin-top:4px}.case{padding:6px 12px}.ctl{margin:6px 0}}
+.sig .made{display:block;margin-top:10px;max-width:300px;color:var(--mut);font:400 11.5px/1.45 var(--f);letter-spacing:.01em;opacity:.85;cursor:help}
+@media (max-width:600px){.sig .made{max-width:220px;font-size:11px;margin-top:6px}}
