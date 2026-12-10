@@ -3,7 +3,7 @@
 <title>MSP Studio — finance, data and AI projects</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=b222de3a">
+<link rel="stylesheet" href="assets/site.css?v=40178d7e">
 </head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
 
@@ -12,7 +12,7 @@
   <div class="sig"><b>MSP STUDIO</b><span>Finance, data and AI projects</span></div>
   <button class="stop stop-me" id="toMe"><b>Marcos San Pío</b><span>About me</span></button>
   <button class="stop stop-mavi" id="toMavi"><b>MAVI</b><span>Merger valuation assumptions</span></button>
-  <button class="stop stop-tour" id="toTour"><b>Tutorial</b><span>optional · 2 min</span></button>
+  <button class="stop stop-tour" id="toTour"><b>Tutorial</b><span>80-second video</span></button>
 </div>
 
 <!-- ============ MARCOS ============ -->
@@ -30,7 +30,7 @@
     <div class="intro-name">MAVI</div>
     <p class="intro-lede">Check a valuation assumption against what banks actually used in real US mergers.</p>
     <p class="intro-sub">Discount rates, growth and value ranges, bank by bank, each one linked to its SEC filing.</p>
-    <div class="cta"><button class="btn" id="openMavi">Open MAVI</button><button class="btn ghost" id="openFilm"><span class="play" aria-hidden="true"></span>Watch the film <small>80 s</small></button></div>
+    <div class="cta"><button class="btn" id="openMavi">Open MAVI</button></div>
     <a class="deal-link" id="openDeal" href="#/mavi/deals">Explore a real deal</a>
     <details class="srcs"><summary>Sources &amp; method</summary><p class="scope" id="scopeLine"></p></details>
   </div>
@@ -46,20 +46,17 @@
       <button role="tab" data-tab="pricing">Pricing</button>
       <button role="tab" data-tab="deals">Deals</button>
     </nav>
-    <div class="bar-r"><button class="link" id="tourBtn" title="Optional guided tour, 2 min">Tutorial</button><button class="link" id="mapBtn">← Map</button></div>
+    <div class="bar-r"><button class="link" id="tourBtn" title="An 80-second video that shows MAVI at work">Tutorial</button><button class="link" id="mapBtn">← Map</button></div>
   </header>
   <main id="view"></main>
 </section>
 
-<!-- tutorial overlay -->
-<div id="spot" hidden></div>
-<div id="coach" role="dialog" aria-live="polite" hidden></div>
 <div id="tip" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="projects/mavi/data/mavi.js?v=b222de3a"></script>
-<script src="assets/sky.js?v=b222de3a"></script>
-<script src="projects/mavi/tool.js?v=b222de3a"></script>
-<script src="projects/mavi/tour.js?v=b222de3a"></script>
-<script src="assets/app.js?v=b222de3a"></script>
+<script src="projects/mavi/data/mavi.js?v=40178d7e"></script>
+<script src="assets/sky.js?v=40178d7e"></script>
+<script src="projects/mavi/xlsx.js?v=40178d7e"></script>
+<script src="projects/mavi/tool.js?v=40178d7e"></script>
+<script src="assets/app.js?v=40178d7e"></script>
 </body></html>

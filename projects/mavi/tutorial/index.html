@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MAVI — Tutorial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05080B;--ink:#EDF2F1;--mut:#8496A0;--gold:#F1DDBA;--blue:#3AB4EC}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:400 14px/1.4 Geist,system-ui,sans-serif;overflow:hidden}
+/* the player: the 16:9 stage fills the window (letterboxed); controls float over it and hide while playing */
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
+#player{position:relative;width:min(100vw,177.78vh);user-select:none;-webkit-user-select:none}
+#player:fullscreen{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#000}
+#player:fullscreen #stage{width:min(100vw,177.78vh)}
+:root:fullscreen #player{width:min(100vw,177.78vh)}
+#stage{position:relative;width:100%;aspect-ratio:16/9;margin:0 auto;background:#000;overflow:hidden;cursor:pointer}
+#player.idle #stage{cursor:none}
+/* AI shots: no CSS transitions on cuts (chained clips share their boundary frame, so a hard cut is invisible) */
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:filter .9s;pointer-events:none}
+video.on{opacity:1}
+/* the real MAVI, driven by the film: it cannot be clicked or typed into while the video plays */
+#cam{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;transition:transform 1.6s cubic-bezier(.45,0,.2,1),opacity .9s,clip-path 1.2s;opacity:0;pointer-events:none}
+#ui{width:1600px;height:900px;border:0;display:block;background:var(--bg);pointer-events:none}
+/* real SEC sentences printed on the pages of the POV shot: a homography maps the text onto the page; the ink sits on the paper
+   (multiply, slight blur, faded paper edges), so it reads as part of the book rather than a card laid on top */
+.page{position:absolute;left:0;top:0;transform-origin:0 0;color:#2b2218;opacity:0;transition:opacity .8s;mix-blend-mode:multiply;
+ font:500 23px/1.36 Newsreader,Georgia,serif;padding:16px 20px;box-sizing:border-box;filter:blur(.3px) contrast(1.05);
+ background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(242,232,210,.78) 0,rgba(242,232,210,.55) 55%,rgba(242,232,210,0) 100%)}
+.page .who{font:600 12px 'Geist Mono';letter-spacing:.08em;text-transform:uppercase;color:#5d4c36;margin-bottom:8px}
+.page .src{font:500 11px 'Geist Mono';color:#6d5c46;margin-top:10px}
+.page em{font-style:normal;background:linear-gradient(transparent 80%,#7a2f18 80%,#7a2f18 90%,transparent 90%);background-size:0 100%;background-repeat:no-repeat;transition:background-size 1s ease-out}
+.page em.ink{background-size:100% 100%}
+.page.on{opacity:.92}
+/* sorted documents leaving the machine */
+.slip{position:absolute;width:30%;padding:1.1% 1.4%;background:#EFE6D2;color:#1d1b17;font:400 clamp(9px,1.12vw,17px)/1.42 Newsreader,Georgia,serif;box-shadow:0 18px 40px #000a,inset 0 0 40px #c9b48a55;opacity:0;
+ transform:translate(var(--fx),var(--fy)) scale(.35) rotate(var(--r));transition:opacity .9s,transform 1.6s cubic-bezier(.2,.7,.2,1),filter .8s;z-index:2}
+.slip.on{opacity:1;transform:translate(0,0) scale(1) rotate(var(--r))}
+.slip .who{font:500 clamp(7px,.72vw,11px) 'Geist Mono';letter-spacing:.06em;text-transform:uppercase;color:#6d604a;margin-bottom:.45em}
+.slip .src{font:400 clamp(6px,.62vw,10px) 'Geist Mono';color:#7d7160;margin-top:.5em;border-top:1px solid #cdbf9f;padding-top:.35em}
+.slip em{font-style:normal;background:linear-gradient(transparent 82%,#5b2b1c 82%,#5b2b1c 92%,transparent 92%)}
+.slip em.lit{background:#fff3d6;box-shadow:0 0 0 3px #fff3d6,0 0 24px #fff6e0;transition:background .6s,box-shadow .6s}
+.slip.dim{filter:brightness(.35) blur(1px)}
+.fig{position:absolute;transition-property:left,top,transform,opacity!important;font:600 clamp(11px,1.5vw,22px) 'Geist Mono';color:#EDF2F1;text-shadow:0 0 14px #fff6;white-space:nowrap;pointer-events:none;transition:all 1.9s cubic-bezier(.6,0,.2,1);z-index:3}
+#plate{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0E1A22 0,#05080B 70%);opacity:0;transition:opacity 1.4s;pointer-events:none;z-index:2}
+#axis{position:absolute;left:12%;right:12%;top:72%;height:1px;background:#3A4B55;opacity:0;transition:opacity .8s;z-index:3}
+#axis span{position:absolute;top:8px;transform:translateX(-50%);font:400 clamp(8px,.8vw,12px) 'Geist Mono';color:#8496A0}
+#axis i{position:absolute;right:0;top:28px;font:normal 400 clamp(8px,.8vw,12px) 'Geist Mono';color:#8496A0}
+.bar{position:absolute;height:clamp(10px,1.3vw,20px);background:#B9C6CC;border-radius:3px;opacity:0;transition:all 1.8s cubic-bezier(.6,0,.2,1);z-index:3}
+.bar b{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);font:500 clamp(8px,.85vw,13px) 'Geist Mono';color:#C9D4D8;white-space:nowrap}
+#spot{position:absolute;inset:0;background:rgba(2,5,8,.2);opacity:0;transition:opacity .7s;pointer-events:none}
+#frame{position:absolute;border-radius:8px;box-shadow:0 0 0 2px rgba(58,180,236,.7),0 0 22px rgba(58,180,236,.22);opacity:0;transition:all .7s;pointer-events:none}
+#cur{position:absolute;left:50%;top:60%;width:18px;height:18px;opacity:0;transition:left .9s cubic-bezier(.4,0,.2,1),top .9s cubic-bezier(.4,0,.2,1),opacity .4s;pointer-events:none}
+#cur::before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,0 100%,28% 74%,48% 100%,62% 92%,44% 68%,80% 68%);background:#fff;filter:drop-shadow(0 1px 2px #000)}
+#cur.click::after{content:"";position:absolute;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;border:2px solid var(--blue);animation:pulse .45s ease-out}
+@keyframes pulse{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+#note{position:absolute;opacity:0;transition:opacity .6s;font:500 clamp(10px,.95vw,14px) Geist;background:#0B141A;color:var(--ink);border:1px solid #2A3A44;padding:6px 10px;border-radius:6px;pointer-events:none;max-width:26%}
+.lb{position:absolute;left:0;right:0;height:9%;background:#000;transition:transform 1.4s cubic-bezier(.6,0,.2,1)}#lbT{top:0}#lbB{bottom:0}
+body.open #lbT{transform:translateY(-100%)}body.open #lbB{transform:translateY(100%)}
+#fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s;pointer-events:none;z-index:20}
+/* subtitles: on the picture, raised while the controls show; under the picture on portrait phones */
+#sub{position:absolute;left:0;right:0;bottom:5%;text-align:center;font:400 clamp(12px,1.75vw,24px)/1.3 Geist;text-shadow:0 1px 6px #000;padding:0 12%;pointer-events:none;transition:bottom .25s,opacity .3s;z-index:12}
+#sub span{background:rgba(0,0,0,.62);padding:.12em .45em;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#player:not(.idle) #sub{bottom:calc(5% + 46px)}
+body.open #sub{opacity:0}
+#desk{position:absolute;inset:0;pointer-events:none;z-index:1}
+#cam{z-index:4}#spot{z-index:5}#frame{z-index:6}#cur,#note{z-index:7}.lb{z-index:8}
+/* controls (YouTube-like): progress bar, play, time; subtitles and full screen on the right */
+#ctl{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 8px;background:linear-gradient(transparent,rgba(0,0,0,.72));transition:opacity .3s;z-index:15}
+#top{position:absolute;left:0;right:0;top:0;padding:12px 16px 26px;background:linear-gradient(rgba(0,0,0,.55),transparent);transition:opacity .3s;z-index:15;display:flex;align-items:center;gap:12px}
+#top a{color:#d8e1e4;font:500 13px Geist;text-decoration:none}#top a:hover{color:#fff}#top b{font:500 13px Geist;color:#fff;opacity:.85}
+#player.idle #ctl,#player.idle #top,body.open #top{opacity:0;pointer-events:none}
+#tl{position:relative;height:16px;cursor:pointer;touch-action:none}
+#tl::before{content:"";position:absolute;left:0;right:0;top:6px;height:4px;background:rgba(255,255,255,.25);border-radius:2px;transition:top .15s,height .15s}
+#tl i{position:absolute;left:0;top:6px;height:4px;border-radius:2px;transition:top .15s,height .15s}
+#tlb{background:rgba(255,255,255,.4)}#tlp{background:var(--blue)}
+#tl b{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--blue);transform:scale(0);transition:transform .15s}
+#tl:hover::before,#tl:hover i{top:5px;height:6px}#tl:hover b,#tl.drag b{transform:scale(1)}
+#row{display:flex;align-items:center;gap:6px;margin-top:2px}
+#row button{background:none;border:0;color:#fff;width:40px;height:36px;display:grid;place-items:center;cursor:pointer;border-radius:6px;padding:0;opacity:.92}
+#row button:hover{opacity:1;background:rgba(255,255,255,.08)}
+#row svg{width:22px;height:22px;fill:#fff}
+#tm{font:500 13px 'Geist Mono';color:#e8eef0;margin-left:6px;font-variant-numeric:tabular-nums}
+#row .sp{flex:1}
+#cc{font:600 12px Geist!important;letter-spacing:.04em}
+#cc span{border:1.6px solid #fff;border-radius:3px;padding:1px 4px}
+#cc[aria-pressed=true]{box-shadow:inset 0 -3px 0 -1px var(--blue)}
+#rev{font:12px 'Geist Mono';color:var(--mut)}#rev select{background:#152028;color:var(--ink);border:1px solid #2A3A44;border-radius:5px;padding:3px 6px;font:12px 'Geist Mono'}
+/* centre: big play before the start, a short flash on play/pause, a spinner while loading or buffering */
+#big{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;background:rgba(10,18,24,.72);box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 30px #0008;display:grid;place-items:center;cursor:pointer;z-index:16;transition:opacity .3s,transform .2s}
+#big svg{width:34px;height:34px;fill:#fff;margin-left:5px}#big:hover{transform:scale(1.06)}
+#big[hidden]{display:none}
+#flash{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(0,0,0,.5);display:grid;place-items:center;opacity:0;pointer-events:none;z-index:16}
+#flash svg{width:28px;height:28px;fill:#fff}#flash.go{animation:flash .6s ease-out}
+@keyframes flash{from{opacity:1;transform:scale(.8)}to{opacity:0;transform:scale(1.35)}}
+#spin{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;animation:spin .8s linear infinite;z-index:16;pointer-events:none}
+#spin[hidden]{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+#load{position:absolute;left:0;right:0;top:calc(50% + 56px);text-align:center;font:12px 'Geist Mono';color:var(--mut);z-index:16;pointer-events:none}
+body.still #ctl,body.still #top,body.still #big,body.still #load{display:none}
+/* portrait phones: the picture is short, so subtitles sit just under it */
+@media (max-aspect-ratio:1/1){#player{width:100vw}#sub{top:calc(100% + 14px);bottom:auto!important;padding:0 6%;font-size:16px;line-height:1.4}#sub span{background:none}
+ #ctl{padding:18px 6px 2px}#row button{width:36px;height:32px}#row svg{width:20px;height:20px}#tm{font-size:12px}#big{width:64px;height:64px;margin:-32px 0 0 -32px}#big svg{width:26px;height:26px}#top{padding:8px 10px 18px}}
+</style></head><body>
+<div id="wrap"><div id="player">
+<div id="stage">
+ <div id="desk"></div><div id="plate"></div><div id="axis"></div>
+ <div id="cam" inert><iframe id="ui" title="MAVI, driven by the tutorial" tabindex="-1"></iframe></div>
+ <div id="spot"></div><div id="frame"></div><div id="note"></div><div id="cur"></div>
+ <div class="lb" id="lbT"></div><div class="lb" id="lbB"></div><div id="fade"></div>
+</div>
+<div id="sub" aria-live="off"></div>
+<div id="top"><a id="home" href="../../../">← MSP Studio</a><b>MAVI · Tutorial</b></div>
+<button id="big" aria-label="Play" disabled><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+<div id="flash"><svg viewBox="0 0 24 24"></svg></div><div id="spin"></div><div id="load">Loading…</div>
+<div id="ctl">
+ <div id="tl" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="80" tabindex="0"><i id="tlb"></i><i id="tlp"></i><b></b></div>
+ <div id="row"><button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></button><span id="tm">0:00 / 1:20</span><span class="sp"></span>
+  <label id="rev" hidden>music <select id="selM"><option value="A">take A</option><option value="B">take B</option></select></label>
+  <button id="cc" aria-pressed="true" aria-label="Subtitles"><span>CC</span></button>
+  <button id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/></svg></button></div>
+</div>
+</div></div>
+<script src="../data/mavi.js"></script><script src="excerpts.js"></script>
+<script>
+/* MAVI — the Tutorial (an 80-second video). AI shots: Higgsfield Kling O3 Pro 1080p (higgs/r5_videos.py, log.jsonl); voice David (ElevenLabs v4); music and
+   effects ElevenLabs. Rigor: the AI shots carry no figures. Every sentence on the pages and sheets is copied from a DEFM14A (excerpts.js,
+   with its URL); every bar uses the bank's real range; the demo is the real tool (p12) in an iframe, driven like a user would. */
+const $=id=>document.getElementById(id),stage=$("stage"),cam=$("cam"),ui=$("ui"),D=DATA.D,P=new URLSearchParams(location.search);
+const TWi=D.findIndex(d=>/^Twitter/.test(d.n)&&d.y===2022);
+const APP="../../../index.html#/mavi/assumptions";ui.src=APP;
+const T=80, AT=[1.3,8.0,20.6,24.6,35.4,48.0,59.2,71.4], LDUR=[5.63,11.89,2.66,9.08,10.35,8.97,5.35,4.44];   // voz/pista7.py
+// subtitles in parts, each shown from the moment the voice says it (offsets in s from the line's start, measured on the voice's pauses)
+const SUBS=[[[0,"Before a company is sold, investment banks value it…"],[3.6,"often with a discounted cash flow (DCF)."]],
+ [[0,"Behind many acquisitions lies a trail of assumptions… discount rates, growth rates, multiples."],[6.3,"Much of it is public. But it's scattered… across thousands of SEC filings."]],
+ [[0,"So how do you know whether yours are reasonable?"]],
+ [[0,"MAVI brings them together: the valuation assumptions that investment banks disclosed in US acquisitions…"],[7.0,"drawn from the filings themselves."]],
+ [[0,"Enter your own range… and see how it compares with similar deals."],[4.45,"Then refine the comparison: for example, keep only WACC rates."]],
+ [[0,"Pick a deal: see what the buyer paid per share…"],[3.25,"and each bank's value range."],[5.55,"Same deal, different banks… different ranges."]],
+ [[0,"Open a deal to see each bank's assumptions…"],[2.9,"and check them in the original filing."]],
+ [[0,"Real transactions. Publicly documented. Now it's your turn."]]];
+const TXT=["Before a company is sold, investment banks value it… often with a discounted cash flow (DCF).",
+ "Behind many acquisitions lies a trail of assumptions… discount rates, growth rates, multiples. Much of it is public. But it's scattered… across thousands of SEC filings.",
+ "So how do you know whether yours are reasonable?",
+ "MAVI brings them together: the valuation assumptions that investment banks disclosed in US acquisitions… drawn from the filings themselves.",
+ "Enter your own range… and see how it compares with similar deals. Then refine the comparison: for example, keep only WACC rates.",
+ "Pick a deal: see what the buyer paid per share… and each bank's value range. Same deal, different banks… different ranges.",
+ "Open a deal to see each bank's assumptions… and check them in the original filing.",
+ "Real transactions. Publicly documented. Now it's your turn."];
+// ---- AI shots: [name, film time it starts, clip time it starts from, playback rate]. Each runs until the next one starts.
+const SHOTS=window.SHOTS||[["R5K1",0,0,1.2],["R5K2",4.2,0,1.2],["R5K3",7.55,0,1.2],["R5K4",10.9,0,1.2],["R5B1",14.25,0.4,1],["R5C",16.8,0,1],["R5P2",20.4,0,1,1.25],["R5M",24.4,0,.72],["R5Z",70.4,0,.85]];
+const SHOT_END={R5M:31.2,R5Z:76.2};   // a shot that is not followed by another ends here
+const VN=[...new Set(SHOTS.map(s=>s[0]))],V={};
+VN.forEach(n=>{const v=document.createElement("video");v.muted=true;v.preload="auto";v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("aria-hidden","true");stage.insertBefore(v,$("desk"));V[n]=v});
+// a zoom anchored at the top keeps the desk and leaves the lower edge of a shot out of frame
+SHOTS.forEach(x=>{if(x[4]){V[x[0]].style.transformOrigin="50% 0";V[x[0]].style.transform=`scale(${x[4]})`}});
+const NAR=new Audio(),MUS={A:new Audio(),B:new Audio()};
+const FXN=["ext_lluvia","ext_cascos","ext_relincho","ext_trueno","ventana","int_nave","int_dedo","int_libro","int_pluma","int_papeles","maq_brazos","maq_orden","transforma","tecla_a","tecla_b","clic","calma"],FXA={};
+// media: streamed, so the Tutorial starts at once; phones get 720p. Then the clips are fetched in the background, in film order,
+// so later cuts never wait. If a clip is still short of data, the film holds on a spinner instead of freezing out of sync.
+const M="media/",Q=matchMedia("(max-width:900px),(max-height:500px)").matches?"720/":"";
+VN.forEach(n=>{V[n].src=`${M}${Q}${n}.mp4`});NAR.preload="auto";NAR.src=M+"vo.mp3";
+Object.entries(MUS).forEach(([k,a])=>{a.preload="auto";a.src=`${M}musica_${k}.mp3`});
+FXN.forEach(n=>{const a=new Audio();a.preload="auto";a.src=`${M}fx/${n}.mp3`;FXA[n]=a});
+const canPlay=a=>new Promise(ok=>{if(a.readyState>=3)return ok();a.addEventListener("canplaythrough",()=>ok(),{once:true});a.addEventListener("canplay",()=>ok(),{once:true});a.load()});
+// the voice is the master clock: it is fetched whole (1.9 MB) so any jump in the timeline lands exactly
+const asBlob=(a,u)=>fetch(u).then(r=>r.blob()).then(b=>{a.src=URL.createObjectURL(b);a.dataset.b=1});
+const essentials=Promise.race([Promise.all([asBlob(NAR,M+"vo.mp3").then(()=>canPlay(NAR)),canPlay(MUS.A),canPlay(V[SHOTS[0][0]])]),new Promise(r=>setTimeout(r,6000))]);
+// background: both music takes, every clip in film order, the effects; an element playing right now is swapped at its next pause
+function prefetch(){(async()=>{for(const a of[...Object.values(MUS),...Object.values(FXA)])try{const u=a.src,b=await(await fetch(u)).blob();const sw=()=>{if(!a.paused)return setTimeout(sw,500);const ct=a.currentTime;a.src=URL.createObjectURL(b);a.dataset.b=1;a.load();if(ct)a.currentTime=ct};sw()}catch(e){}})();
+ (async()=>{for(const x of SHOTS.slice(1)){const v=V[x[0]];if(v.dataset.b)continue;
+ try{const b=await(await fetch(v.src)).blob();if(!v.classList.contains("on")&&!(playing&&x[1]-t<4&&x[1]+(v.duration||9)>t)){   // never swap a clip that is about to play or playing: it would reload and stall
+ const ct=v.currentTime;v.src=URL.createObjectURL(b);v.dataset.b=1;v.load();if(ct)v.currentTime=ct}}catch(e){}}})()}
+const mus=()=>MUS[$("selM").value];
+// long ambiences follow the film clock with short fades: exterior is open air, interior is stone and reverb
+const AMB=[["ext_lluvia",0,9.4,.5],["int_nave",8.8,24.6,.38],["maq_brazos",24.4,31.2,.42],["calma",70.4,78,.4]];
+const ONE=[[0.6,"ext_trueno",.55],[1.0,"ext_cascos",.2],[2.8,"ext_relincho",.1],[8.2,"ventana",.45],[16.9,"int_dedo",.55],[20.1,"int_papeles",.4],[21.0,"int_papeles",.35],[22.8,"int_pluma",.4],[26.8,"maq_orden",.5],[70.5,"int_pluma",.25]];
+function fx(n,v=.5,rate=1){const a=FXA[n];if(!a)return;a.volume=v;a.playbackRate=rate;a.currentTime=0;a.play().catch(()=>{})}
+// ---- the real tool
+let C={s:1,tx:0,ty:0};const K=()=>stage.clientWidth/1600;
+const Wn=()=>ui.contentWindow,ready=()=>Wn()&&Wn().Tool&&Wn().MAVI_GO,q=s=>ready()&&Wn().document.querySelector(s);
+function inView(e){const r=e.getBoundingClientRect();if(r.top<40||r.bottom>860)e.scrollIntoView({block:"center"})}
+function camTo(z=1){const k=K(),Wd=stage.clientWidth,H=stage.clientHeight,base=document.body.classList.contains("open")?1:.82,s=k*base,fw=1600*s,fh=900*s;
+ C={s,tx:(Wd-fw)/2,ty:(H-fh)/2};cam.style.transform=`translate(${C.tx}px,${C.ty}px) scale(${s})`}
+const toStage=r=>({l:r.left*C.s+C.tx,t:r.top*C.s+C.ty,w:r.width*C.s,h:r.height*C.s});
+function spot(sel,pad=10){const sp=$("spot"),fr=$("frame"),e=sel&&(typeof sel==="string"?q(sel):sel);if(!e||!e.getBoundingClientRect().width){sp.style.opacity=0;fr.style.opacity=0;return}inView(e);
+ const r=toStage(e.getBoundingClientRect()),Wd=stage.clientWidth,H=stage.clientHeight,l=r.l-pad,t=r.t-pad,w=r.w+2*pad,h=r.h+2*pad;
+ sp.style.clipPath=`path(evenodd,"M0 0H${Wd}V${H}H0Z M${l} ${t}h${w}v${h}h${-w}Z")`;sp.style.opacity=1;Object.assign(fr.style,{left:l+"px",top:t+"px",width:w+"px",height:h+"px",opacity:1})}
+// one short note at most per view, kept above the subtitle band
+function note(txt,sel){const n=$("note");if(!txt){n.style.opacity=0;return}const e=typeof sel==="string"?q(sel):sel;n.textContent=txt;n.style.opacity=1;
+ if(e){const r=toStage(e.getBoundingClientRect()),Wd=stage.clientWidth,H=stage.clientHeight,nw=n.offsetWidth,nh=n.offsetHeight;
+  let l=Math.min(Wd-nw-10,Math.max(10,r.l)),t=r.t-nh-12;if(t<H*.1)t=r.t+r.h+12;n.style.left=l+"px";n.style.top=Math.min(t,H*.8-nh)+"px"}}
+const showUI=on=>{cam.style.opacity=on?1:0;try{Wn().Sky.paused=!on}catch(e){}};
+ui.addEventListener("load",()=>{try{Wn().Sky.paused=cam.style.opacity!=="1"}catch(e){}});
+let CS0=null;
+function go(r){if(!ready())return;const st=Wn().Tool.st;
+ if(r==="assumptions"){CS0=CS0||JSON.stringify(st.cs);st.cs=JSON.parse(CS0);Object.assign(st,{v:"dr",peers:"close",yr:[2012,2025],basis:"wn",view:"field",xax:"rev",list:false});st.cs.ex=true}
+ if(r==="pricing"){st.plink=false;st.pind="all";st.pyr=[2012,2025];st.deal=-1}
+ if(r.startsWith("deals")){st.cmpOn=false;st.sel=[];st.open={}}
+ const W=Wn(),same=W.location.hash==="#/mavi/"+r;W.MAVI_GO("#/mavi/"+r);if(same)W.Tool.render()}   // same route: redraw, so the inputs work on the reset state
+const route=r=>ready()&&Wn().MAVI_GO("#/mavi/"+r);   // navigate WITHOUT touching the viewer's state
+// typing: one key sound per character, at the moment the character appears
+function type(id,val,gap=.26,search=false){const e=q("#"+id);if(!e)return;e.focus();e.value="";
+ [...val].forEach((c,i)=>later(i*gap,()=>{e.value+=c;if(search)e.dispatchEvent(new Event("input",{bubbles:true}));fx(i%2?"tecla_b":"tecla_a",.55,.96+.08*Math.random())}));
+ if(!search)later(val.length*gap+.25,()=>{e.dispatchEvent(new Event("change",{bubbles:true}));e.blur()})}
+const twItem=()=>ready()?[...Wn().document.querySelectorAll("#pDL li[data-i]")].find(l=>/^Twitter/.test(l.textContent)):null;
+const pickTw=()=>{const l=twItem();cursorTo(l);const c=$("cur");c.classList.remove("click");void c.offsetWidth;c.classList.add("click");fx("clic",.6);l&&l.dispatchEvent(new MouseEvent("mousedown",{bubbles:true}))};
+function cursorTo(sel){const e=typeof sel==="string"?q(sel):sel,c=$("cur");if(!e)return;inView(e);const r=toStage(e.getBoundingClientRect());c.style.opacity=1;c.style.left=(r.l+Math.min(r.w*.5,50))+"px";c.style.top=(r.t+r.h*.6)+"px"}
+const cursorOff=()=>$("cur").style.opacity=0;
+function press(sel){const e=typeof sel==="string"?q(sel):sel;const c=$("cur");c.classList.remove("click");void c.offsetWidth;c.classList.add("click");fx("clic",.6);e&&e.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
+const gsRow=()=>{if(!ready())return null;return [...Wn().document.querySelectorAll(".ffrow")].find(r=>/Goldman/.test(r.textContent))};
+// timers that follow the film clock (paused with it, cleared on seek)
+let LATER=[],sub0=null;const later=(dt,f)=>LATER.push([t+dt,f]);
+// ---- AI shots: preroll + hard cut + drift correction
+function shotAt(tt){let s=null;SHOTS.forEach(x=>{if(tt>=x[1])s=x});if(s&&!SHOTS.some(x=>x[1]>s[1]&&tt>=x[1])){const end=SHOT_END[s[0]];if(end&&tt>=end)return null}return s}
+function videos(play){const s=shotAt(t);
+ SHOTS.forEach(x=>{const v=V[x[0]],act=s&&s[0]===x[0]&&s[1]===x[1];if(!act)return;
+  const want=x[2]+(t-x[1])*x[3],d=want-v.currentTime;if(!play){if(Math.abs(d)>.04&&want<v.duration)v.currentTime=want}else if(Math.abs(d)>.6&&want<v.duration)v.currentTime=want;else{const r=Math.abs(d)<.1?x[3]:+(x[3]*(1+(d>0?.04:-.04))).toFixed(3);if(v.playbackRate!==r)v.playbackRate=r}   // small drift is left alone; larger drift is closed at a fixed, gentle 4 %
+   if(play&&v.paused&&want<v.duration-.04)v.play().catch(()=>{});if(!play&&!v.paused)v.pause()});
+ VN.forEach(n=>{const on=s&&s[0]===n;V[n].classList.toggle("on",!!on);if(!on&&!V[n].paused)V[n].pause()});
+ // preroll the next shot: seek it to its first frame half a second early so the cut has a decoded frame ready
+ const nx=SHOTS.find(x=>x[1]>t&&x[1]-t<.6);if(nx){const v=V[nx[0]];if(!v.classList.contains("on")&&Math.abs(v.currentTime-nx[2])>.02)v.currentTime=nx[2]}}
+// ---- real SEC sentences on the POV pages: a homography maps the text box onto the page quad (stage %, measured on the clip)
+function quad(el,w,h,pts){const W=stage.clientWidth,H=stage.clientHeight,p=pts.map(([x,y])=>[x*W/100,y*H/100]);
+ const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=p,dx1=x1-x2,dx2=x3-x2,dy1=y1-y2,dy2=y3-y2,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;
+ const g=(sx*dy2-dx2*sy)/den,hh=(dx1*sy-sx*dy1)/den,a=x1-x0+g*x1,b=x3-x0+hh*x3,d=y1-y0+g*y1,e=y3-y0+hh*y3;
+ el.style.width=w+"px";el.style.height=h+"px";el.style.transform=`matrix3d(${a/w},${d/w},0,${g/w},${b/h},${e/h},0,${hh/h},0,0,1,0,${x0},${y0},0,1)`}
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const dealName=e=>e.deal.replace(/ Inc.*| Technologies.*| &.*|,.*/,"");
+function exHTML(e,pre=150,post=90){const a=Math.max(0,e.hl[0]-pre),b=Math.min(e.text.length,e.hl[1]+post),p0=e.text.slice(a,e.hl[0]).replace(/^\S*\s/,""),p1=e.text.slice(e.hl[1],b).replace(/\s\S*$/,"");
+ return `<div class="who">${esc(e.bank)} · ${esc(dealName(e))} · ${e.year}</div>“…${esc(p0)}<em>${esc(e.text.slice(e.hl[0],e.hl[1]))}</em>${esc(p1)}…”<div class="src">DEFM14A · sec.gov/Archives/edgar/data/${e.url.split("/data/")[1].split("/")[0]}/…</div>`}
+// page quads in stage % (top-left, top-right, bottom-right, bottom-left), measured on the POV clip
+// page quads measured on R5P2 at 3 s, in % of the clip frame (TL, TR, BR, BL); sub() takes a part of a page; S() applies the shot zoom
+const PQ={L:[[34,34.4],[50,32],[50.5,77],[31,76]],R:[[50.5,32],[67,35],[73,78],[51,77]],TC:[[39,18.5],[49,17],[49.5,29],[38.5,30.5]],TR:[[59,19],[67,19.5],[67.5,31],[59,30.5]]};
+const lerp=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
+const sub=(q,u0,v0,u1,v1)=>{const at=(u,v)=>lerp(lerp(q[0],q[1],u),lerp(q[3],q[2],u),v);return [at(u0,v0),at(u1,v0),at(u1,v1),at(u0,v1)]};
+const S=pts=>pts.map(([x,y])=>[50+(x-50)*1.25,y*1.25]);
+// [excerpt, quad on stage, text box w, h]: the three discount rates and one growth rate, each on its own page
+const PAGES=[[0,S(sub(PQ.L,.08,.10,.94,.52)),440,250],[2,S(sub(PQ.R,.06,.10,.92,.52)),440,250],[1,S(sub(PQ.TC,.04,.08,.96,.92)),440,250],[3,S(sub(PQ.TR,.04,.08,.96,.92)),440,250]];
+function pageOn(k){const [i,pts,w,h]=PAGES[k];const d=document.createElement("div");d.className="page";d.dataset.k=k;d.innerHTML=exHTML(EXC[i],70,40);$("desk").appendChild(d);quad(d,w,h,pts);requestAnimationFrame(()=>d.classList.add("on"))}
+const pageInk=k=>{const e=document.querySelector(`.page[data-k="${k}"] em`);e&&e.classList.add("ink")};
+// ---- sorted documents leave the machine; their highlighted figures become the bank's real range on a real axis
+const DRS=[0,2,1];   // Aetna·Lazard 7–8%, Slack·Qatalyst 8.25–9.75%, Twitter·Goldman Sachs 10–12% (all stated as WACC)
+const SLOT=[[8,14,-3],[36,22,1.5],[64,12,3]];
+let slips={};
+function sheets(){DRS.forEach((i,k)=>later(k*.45,()=>{const [l,tp,r]=SLOT[k],d=document.createElement("div");d.className="slip";d.innerHTML=exHTML(EXC[i]);
+ Object.assign(d.style,{left:l+"%",top:tp+"%"});d.style.setProperty("--r",r+"deg");d.style.setProperty("--fx",(78-l)+"vw");d.style.setProperty("--fy","10vh");$("desk").appendChild(d);slips[i]=d;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add("on")));fx("int_papeles",.35,1+.1*k)}))}
+const AX=[4,16],xp=v=>12+76*(v-AX[0])/(AX[1]-AX[0]);
+function axis(){const a=$("axis");a.innerHTML=[4,6,8,10,12,14,16].map(v=>`<span style="left:${(v-4)/12*100}%">${v}%</span>`).join("")+"<i>discount rate stated by the bank (WACC)</i>";a.style.opacity=1}
+function transform(){fx("transforma",.5);const st=stage.getBoundingClientRect();
+ DRS.forEach((i,k)=>{const e=EXC[i],s=slips[i],em=s&&s.querySelector("em");if(!em)return;em.classList.add("lit");
+  later(.6,()=>{const r=em.getBoundingClientRect(),f=document.createElement("div");f.className="fig";f.textContent=`${e.dr[0]}–${e.dr[1]}%`;f.style.left=(r.left-st.left)+"px";f.style.top=(r.top-st.top+r.height*.1)+"px";f.style.opacity=0;stage.appendChild(f);
+   const b=document.createElement("div");b.className="bar";b.innerHTML=`<b>${esc(dealName(e))} ${e.year} · ${esc(e.bank)}</b>`;const top=40+k*9;
+   Object.assign(b.style,{left:xp((e.dr[0]+e.dr[1])/2)+"%",width:"0%",top:top+"%"});stage.appendChild(b);
+   later(.2+k*.3,()=>{f.style.opacity=1;f.style.left=(xp(e.dr[1])/100*st.width+12)+"px";f.style.top=(top/100*st.height-4)+"px";f.style.transform="scale(.8)"});
+   later(.7+k*.3,()=>{Object.assign(b.style,{opacity:1,left:xp(e.dr[0])+"%",width:(xp(e.dr[1])-xp(e.dr[0]))+"%"})})})});
+ later(1.0,()=>{Object.values(slips).forEach(s=>s.classList.add("dim"));$("plate").style.opacity=1});later(1.6,()=>{Object.values(slips).forEach(s=>s.style.opacity=0);axis()})}
+function fromNotebook(){const W=stage.clientWidth,H=stage.clientHeight,s0=K()*.18;cam.style.transition="none";cam.style.opacity=0;
+ cam.style.transform=`translate(${W*.52-800*s0}px,${H*.66-450*s0}px) scale(${s0})`;void cam.offsetWidth;cam.style.transition="";requestAnimationFrame(()=>{showUI(1);camTo()})}
+function plateOff(){$("plate").style.opacity=0;$("axis").style.opacity=0;document.querySelectorAll(".bar,.fig").forEach(e=>{e.style.opacity=0;setTimeout(()=>e.remove(),900)})}
+function deskOff(){$("desk").innerHTML="";slips={}}
+// ---- the cut (times in film seconds)
+const CUES=window.CUES||[
+ // POV: the real sentences sit on his pages, each a different deal, bank and metric
+ [20.9,()=>pageOn(0)],[21.5,()=>pageInk(0)],[21.6,()=>pageOn(1)],[22.2,()=>pageInk(1)],[22.3,()=>pageOn(2)],[22.9,()=>pageInk(2)],[23.0,()=>pageOn(3)],[23.6,()=>pageInk(3)],
+ [24.4,()=>deskOff()],
+ // the machine sorts; three sorted sheets (all discount rates stated as WACC) come out
+ [27.0,()=>{V.R5M.style.filter="brightness(.55)";sheets()}],
+ [28.2,()=>transform()],
+ [34.6,()=>{go("assumptions");showUI(1);camTo()}],[35.3,()=>{plateOff();deskOff()}],
+  // Assumptions (N4 35.4): your own range against similar deals; then WACC only, like with like
+  [35.0,()=>cursorTo("#cLo")],[35.6,()=>press("#cLo")],[35.75,()=>type("cLo","8")],[36.3,()=>cursorTo("#cHi")],[36.85,()=>press("#cHi")],[37.0,()=>type("cHi","9.5")],
+  [38.3,()=>{cursorOff();spot("#aRead",8)}],
+  [39.85,()=>spot(q("#sP")&&q("#sP").closest(".ctl"),6)],
+  [42.3,()=>{spot("#sRate",8);cursorTo("#sUn")}],[43.6,()=>press("#sUn")],
+  [45.6,()=>{spot("#aRead",8)}],
+  [46.6,()=>{spot();cursorOff();go("pricing")}],
+  // Pricing (N5 48.0): pick Twitter in the tab itself, the price paid, each bank's range, why these banks
+  [47.6,()=>{camTo();cursorTo("#pDeal")}],[48.1,()=>press("#pDeal")],[48.3,()=>type("pDeal","Twit",.14,true)],
+  [49.1,()=>pickTw()],
+  [49.6,()=>{cursorOff();spot(".paid",8)}],
+  [51.3,()=>spot(".banks",8)],
+  [53.8,()=>spot("#selG",12)],
+  [56.3,()=>spot(".why",6)],
+  [57.8,()=>{note();spot();go("deals/"+TWi)}],
+  // Deals (N6 59.2): how each bank valued the company; then a bank's own sentence and the filing
+  [59.4,()=>spot("#ffCard",6)],
+  [62.5,()=>{spot();cursorTo(gsRow())}],[63.2,()=>press(gsRow())],[63.7,()=>{spot("#src .quotes",8);cursorOff()}],
+  [65.6,()=>{spot("#src .src-f",6);cursorTo("#src .src-f a")}],
+  [69.6,()=>{spot();cursorOff();showUI(0)}],
+  // back to the investigator: calm, organised; then MAVI opens from his notebook, and at the end it opens for real (handover)
+  [70.2,()=>{route("assumptions")}],
+  [74.3,()=>{fromNotebook()}],
+  [75.95,()=>{document.body.classList.add("open");camTo()}]];
+// ---- playback (narration = master clock). playing = the viewer's intent; t0 = the clock runs (it holds while a clip buffers)
+let t0=null,t=0,fired=new Set(),playing=false,starting=false,bad=0,handed=false,ready0=false;
+const PL=$("player"),fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+const ICON={play:'<path d="M7 4.5v15l12.5-7.5z"/>',pause:'<path d="M6.5 4.5h4v15h-4zm7 0h4v15h-4z"/>'};
+function allAudio(){return [NAR,...Object.values(MUS),...Object.values(FXA)]}
+function stopAll(){allAudio().forEach(a=>a.pause());VN.forEach(k=>V[k].pause())}
+function reset(){fired=new Set();LATER=[];showUI(0);camTo();spot();note();cursorOff();deskOff();plateOff();document.body.classList.remove("open");$("sub").innerHTML="";VN.forEach(n=>V[n].style.filter="")}
+// the clip on screen and the voice must have data before the clock runs; a short stall shows the spinner and holds the film
+const canRun=()=>{const s=shotAt(t),v=s&&V[s[0]];if(v&&v.readyState<3&&!v.ended&&s[2]+(t-s[1])*s[3]<(v.duration||99)-.1)return false;if(!NAR.dataset.b&&t<(NAR.duration||T)-.2&&NAR.readyState<3)return false;return true};   // the voice is held in memory once loaded: no buffering to wait for
+function hold(){t0=null;stopAll();$("spin").hidden=false}
+function start(){starting=true;$("spin").hidden=true;const s=shotAt(t),v=s&&V[s[0]];
+ const nar=t<(NAR.duration||T)-.1;
+ const go=()=>{if(!starting)return;starting=false;if(!playing)return;fired.delete("mu");
+  if(nar&&!NAR.paused){fired.add("nar");t=NAR.currentTime}else fired.delete("nar");t0=performance.now()-t*1000;videos(true)};
+ // the clock starts once the first frames AND the voice really play together: no jump at the start (the castle approach)
+ const ps=[];if(v){const want=s[2]+(t-s[1])*s[3];v.playbackRate=s[3];if(Math.abs(v.currentTime-want)>.04)v.currentTime=want;ps.push(v.play())}
+ if(nar){NAR.currentTime=t;ps.push(NAR.play())}
+ Promise.all(ps).then(go,go);setTimeout(go,900)}
+function setIcon(){$("play").innerHTML=`<svg viewBox="0 0 24 24">${playing?ICON.pause:ICON.play}</svg>`;$("play").setAttribute("aria-label",playing?"Pause":"Play")}
+function flash(k){const f=$("flash");f.querySelector("svg").innerHTML=ICON[k];f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
+// mobile browsers let a page play sound only from a tap: the first tap unlocks every audio element at once
+let unlocked=false;function unlock(){if(unlocked)return;unlocked=true;allAudio().forEach(a=>{if(a===NAR)return;a.muted=true;a.play().then(()=>{a.pause();a.muted=false},()=>{a.muted=false})})}
+function toggle(){if(!ready0)return;unlock();$("big").hidden=true;
+ if(playing){playing=false;starting=false;t0=null;stopAll();flash("pause")}
+ else{if(t>=T-.05){t=0;reset();handed=false}playing=true;flash("play")}
+ setIcon();poke()}
+function frame(now){
+ if(playing&&t0===null&&!starting&&canRun())start();
+ if(t0!==null){if(!canRun()){bad=bad||now;if(now-bad>300){hold();bad=0}}else bad=0}
+ if(t0!==null&&!NAR.paused&&!NAR.ended&&NAR.currentTime>0)t0=now-NAR.currentTime*1000;
+ if(t0!==null){t=Math.min(T,(now-t0)/1000);
+  CUES.forEach((c,i)=>{if(t>=c[0]&&!fired.has(i)){fired.add(i);try{c[1]()}catch(e){console.warn(e)}}});
+  ONE.forEach(([a,n,v],i)=>{if(t>=a&&!fired.has("o"+i)){fired.add("o"+i);if(t-a<.3)fx(n,v)}});
+  {const due=LATER.filter(([at])=>t>=at);LATER=LATER.filter(([at])=>t<at);due.forEach(([at,f])=>{try{f()}catch(e){console.warn(e)}})}   // timers made inside a timer survive
+  if(!fired.has("nar")&&t<NAR.duration){fired.add("nar");NAR.currentTime=t;NAR.play().catch(()=>{})}
+  const m=mus();if(!fired.has("mu")&&t<m.duration){fired.add("mu");m.currentTime=t;m.play().catch(()=>{})}
+  // music sits well under the voice: lower while the narrator speaks
+  const speaking=AT.some((a,i)=>t>=a-.3&&t<a+LDUR[i]+.3);m.volume=t<8?0:speaking?.16:.34;
+  AMB.forEach(([k,a,b,v])=>{const s=FXA[k];const on=t>=a&&t<b;if(on&&s.paused){s.currentTime=Math.min(t-a,(s.duration||1)-.1);s.play().catch(()=>{})}
+   if(on){const fade=Math.min(1,(t-a)/.8,(b-t)/1.2);s.volume=Math.max(0,v*fade)}if(!on&&!s.paused)s.pause()});
+  videos(true)}
+ const li=AT.findIndex((a,i)=>t>=a&&t<a+LDUR[i]+.4),pt=li>=0?SUBS[li].filter(x=>t>=AT[li]+x[0]).pop():null,sx=CC&&pt?pt[1]:"";if(sub0!==sx){sub0=sx;$("sub").innerHTML=sx?`<span>${sx}</span>`:""}
+ if(!drag){$("tm").textContent=`${fmt(t)} / ${fmt(T)}`;$("tlp").style.width=(100*t/T)+"%";$("tl").querySelector("b").style.left=(100*t/T)+"%"}
+ const bu=VN.reduce((s,n)=>s+(V[n].buffered.length?1:0),0)/VN.length;$("tlb").style.width=Math.max(100*t/T,100*bu)+"%";
+ if(t0!==null&&t>=T){t0=null;playing=false;stopAll();setIcon();handover()}
+ requestAnimationFrame(frame)}
+// the end: the real MAVI opens full screen in this tab, with the state the demo left (case, filters, view)
+function handover(){if(handed||document.body.classList.contains("still"))return;handed=true;
+ try{const st=Wn().Tool.st;sessionStorage.setItem("mavi.handover",JSON.stringify({cs:st.cs,v:st.v,peers:st.peers,yr:st.yr,basis:st.basis,view:st.view,xax:st.xax,deal:TWi}))}catch(e){}
+ $("fade").style.opacity=1;setTimeout(()=>{location.href=APP},650)}
+// seek: replays every cue up to that time (state of the real tool included), then continues
+// runs pending timers at once, in order, so each cue's end state lands before the next cue (timers made inside timers included)
+function flushLater(){for(let n=0;n<5&&LATER.length;n++){const q=LATER;LATER=[];q.forEach(([at,f])=>{try{f()}catch(e){}})}LATER=[]}
+function seek(to){const was=playing;playing=false;starting=false;t0=null;stopAll();reset();handed=false;let lg=-1;
+ CUES.forEach((c,i)=>{if(c[0]<=to){fired.add(i);t=c[0];if(/go\(|route\(/.test(String(c[1])))lg=i;try{c[1]()}catch(e){}flushLater()}});
+ ONE.forEach(([a],i)=>{if(a<=to)fired.add("o"+i)});
+ t=to;flushLater();stopAll();
+ // the router ignores a route while it is still animating the previous one: re-route, restore the demo state, re-run the later cues
+ if(lg>=0)setTimeout(()=>{try{CUES[lg][1]()}catch(e){}},1200);
+ setTimeout(()=>{if(!ready())return;const h=Wn().location.hash,st=Wn().Tool.st;
+  if(to>=38.4&&/assumptions/.test(h)){st.cs.rng.dr=[8,9.5];st.cs.ex=false;if(to>=43.6)st.basis="w";Wn().Tool.render()}
+  if(to>=49.1&&/pricing/.test(h)){st.deal=TWi;Wn().Tool.render()}},1700);
+ setTimeout(()=>CUES.forEach((c,i)=>{if(i>lg&&c[0]<=to&&!/type\(|press\(|sheets\(|transform\(|pageOn\(|pageInk\(/.test(String(c[1])))try{c[1]()}catch(e){}}),2400);
+ videos(false);if(was)playing=true;setIcon()}
+// ---- controls
+let CC=true;try{CC=localStorage.getItem("mavi.cc")!=="off"}catch(e){}
+const setCC=v=>{CC=v;$("cc").setAttribute("aria-pressed",v);try{localStorage.setItem("mavi.cc",v?"on":"off")}catch(e){}};setCC(CC);
+$("cc").onclick=e=>{e.stopPropagation();setCC(!CC);poke()};
+$("play").onclick=e=>{e.stopPropagation();toggle()};$("big").onclick=e=>{e.stopPropagation();toggle()};
+$("stage").onclick=()=>toggle();
+const fsOK=document.fullscreenEnabled||document.webkitFullscreenEnabled;if(!fsOK)$("fs").hidden=true;
+const fsToggle=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+ const req=el=>{const f=el.requestFullscreen||el.webkitRequestFullscreen;try{return Promise.resolve(f.call(el))}catch(e){return Promise.reject(e)}};
+ req(PL).catch(()=>req(document.documentElement)).catch(()=>{})};
+$("fs").onclick=e=>{e.stopPropagation();fsToggle()};$("stage").ondblclick=e=>{e.preventDefault();if(fsOK)fsToggle()};
+// controls hide after a moment of stillness while playing; any movement or tap brings them back
+let idleT=null;function poke(){PL.classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{if(playing&&!drag)PL.classList.add("idle")},2600)}
+PL.addEventListener("mousemove",poke);PL.addEventListener("touchstart",poke,{passive:true});PL.addEventListener("mouseleave",()=>{if(playing)PL.classList.add("idle")});
+// progress bar: drag to preview, release to jump (the demo state is rebuilt for that moment)
+let drag=false;const tl=$("tl"),at=e=>{const r=tl.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*T};
+tl.onpointerdown=e=>{e.stopPropagation();drag=true;tl.classList.add("drag");tl.setPointerCapture(e.pointerId);const v=at(e);$("tlp").style.width=(100*v/T)+"%";tl.querySelector("b").style.left=(100*v/T)+"%";$("tm").textContent=`${fmt(v)} / ${fmt(T)}`};
+tl.onpointermove=e=>{if(!drag)return;const v=at(e);$("tlp").style.width=(100*v/T)+"%";tl.querySelector("b").style.left=(100*v/T)+"%";$("tm").textContent=`${fmt(v)} / ${fmt(T)}`;poke()};
+tl.onpointerup=e=>{if(!drag)return;drag=false;tl.classList.remove("drag");if(ready0){unlock();seek(at(e))}};
+tl.onclick=e=>e.stopPropagation();$("ctl").onclick=e=>e.stopPropagation();$("top").onclick=e=>e.stopPropagation();
+addEventListener("keydown",e=>{if(!ready0||e.target.tagName==="SELECT")return;const k=e.key.toLowerCase();
+ if(k===" "||k==="k"){e.preventDefault();toggle()}else if(k==="f"&&fsOK)fsToggle();else if(k==="c")setCC(!CC);
+ else if(k==="arrowright"||k==="arrowleft"){e.preventDefault();seek(Math.max(0,Math.min(T-.1,t+(k==="arrowright"?5:-5))))}});
+// music takes: a private review choice only (?review), until the final take is chosen
+if(P.has("review"))$("rev").hidden=false;
+$("selM").onchange=()=>{MUS.A.pause();MUS.B.pause();fired.delete("mu")};
+addEventListener("resize",()=>{camTo();document.querySelectorAll(".page").forEach(d=>{const [i,pts,w,h]=PAGES[d.dataset.k];quad(d,w,h,pts)})});
+setIcon();
+essentials.then(()=>{ready0=true;$("big").disabled=false;$("spin").hidden=true;$("load").remove();videos(false);prefetch();
+ const a=parseFloat(P.get("at"));if(a>=0){seek(a);setTimeout(()=>document.body.classList.add("still"),50)}
+ if(P.has("auto"))setTimeout(()=>toggle(),1200)});
+camTo();requestAnimationFrame(frame);
+</script></body></html>

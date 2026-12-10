@@ -93,7 +93,8 @@ Sky.dock=(k,rectFn,D=900)=>new Promise(res=>{dockRect=rectFn||dockRect;if(REDUCE
 Sky.world=(k,D=900)=>{worldTw={a:worldA,b:k,t0:performance.now(),D:REDUCE?1:D}};
 Sky.setTool=v=>{tool=v;if(v)at="tool"};
 
-function loop(now){const dt=(last?Math.min(50,now-last):16)*SLOW;last=now;clock+=dt;
+function loop(now){if(Sky.paused){last=0;requestAnimationFrame(loop);return}   // paused by the Tutorial while MAVI is off screen
+ const dt=(last?Math.min(50,now-last):16)*SLOW;last=now;clock+=dt;
  // tool open and docked: draw every other frame (the sky is a backdrop there)
  if(tool&&dock>=1&&!dockTw&&!worldTw&&(Math.floor(now/16.7)%2)){requestAnimationFrame(loop);return}
  const c0=performance.now();frame(now,dt,clock);const c1=performance.now()-c0;Sky.cost=(Sky.cost||c1)*.95+c1*.05;Sky.costMax=Math.max(Sky.costMax||0,c1);requestAnimationFrame(loop)}
