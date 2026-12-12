@@ -27,7 +27,7 @@ LIVE&&(function intro(){const D=DATA.D,n=D.find(d=>/^Twitter/.test(d.n)&&d.y===2
 // ---------- CV: only an authorised PDF; if the file is not there, the button stays off and says so
 // Marc authorised his CV for publication on 2026-12-10 (cv/Marcos_San_Pio_CV.pdf; kept out of the private repo, copied by the export)
 const CV_READY=true;
-if(!CV_READY&&$("#cvBtn")){$("#cvBtn").setAttribute("aria-disabled","true");$("#cvBtn").removeAttribute("href");$("#cvPending").hidden=false}
+if(!CV_READY&&$("#cvBtn")){$("#cvBtn").setAttribute("aria-disabled","true");$("#cvBtn").removeAttribute("href")}
 
 // ---------- routing
 let cur={k:"map"}, busy=false, pending=null;

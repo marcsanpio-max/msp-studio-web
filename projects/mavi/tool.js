@@ -38,7 +38,7 @@ function cell(b,k){if(b&&b[k])return{t:"v",h:k==="v"?`$${f2(b[k][0])}–${f2(b[k
 // ---------- state (the example case is Twitter 2022, clearly marked; any edit makes it the user's own)
 const st={tab:"assumptions",v:"dr",peers:"close",yr:[Y0,Y1],basis:"wn",view:"field",xax:"rev",t10:false,list:false,
  cs:{ex:true,ind:NORD?NORD.i:"Software & IT",rev:NORD?NORD.r:5000,rng:{dr:EXB?[...EXB.dr]:[10,12],g:[1.5,2.5],m:EXM?[...EXM.m]:[10,15]}},
- plink:false,pind:"all",pyr:[Y0,Y1],deal:NORD?NORD.id:D.length-1,sel:[],cmpOn:false,ffu:"usd",open:{},dq:""};
+ pind:"all",pyr:[Y0,Y1],deal:NORD?NORD.id:D.length-1,sel:[],cmpOn:false,ffu:"usd",open:{},dq:""};
 const CS0=JSON.stringify(st.cs); // the starting case, to come back to it
 try{const h=JSON.parse(sessionStorage.getItem("mavi.handover")||"null");sessionStorage.removeItem("mavi.handover");
  if(h){for(const k of["cs","v","peers","yr","basis","view","xax"])if(h[k]!=null)st[k]=h[k];if(D[h.deal])st.deal=h.deal}}catch(e){} // after the Tutorial
@@ -96,9 +96,8 @@ function A(){const v=st.v,V=VARS[v],c=st.cs,my=c.rng[v],obs=peerSet(),deals=deal
  <div class="ctl">
   <span class="ctl-l">Compare with</span>${seg("sP",lv.map(([k,l,t])=>[k,`${l} <b>${cnt(k)}</b>`,t]),st.peers)}
   ${yrSel("sT",st.yr)}
-  ${v==="dr"?`<span class="rate" id="sRate"><span class="ctl-l">Rate</span>${seg("sB",[["w","WACC","Weighted average cost of capital: the rate for the whole company (debt and equity). Used by most banks"],["c","Cost of equity","The rate for shareholders only. Used mostly for banks and insurers"]],st.basis==="c"?"c":"w")}<label class="chk" title="Rates the filing gives without a type label. In a DCF of a non-financial company the discount rate is normally a WACC" ${st.basis==="c"?'style="visibility:hidden"':""}><input type="checkbox" id="sUn" ${st.basis==="wn"?"checked":""}> include unlabelled rates (usually WACC)</label></span>`:""}
-</div>
- <div class="crit"><span id="crit">${st.peers==="all"?"All deals in MAVI":`<b>${esc(lv.find(l=>l[0]===st.peers)[2])}</b>`} · ${st.yr[0]}–${st.yr[1]} · one value per deal: the median of its banks</span><span style="margin-left:auto">${seg("sW",[["field","By size"],["time","Over time"]],st.view)}</span></div>
+  ${v==="dr"?`<span class="rate" id="sRate"><span class="ctl-l">Rate</span>${seg("sB",[["w","WACC","Weighted average cost of capital: the rate for the whole company (debt and equity). Used by most banks"],["c","Cost of equity","The rate for shareholders only. Used mostly for banks and insurers"]],st.basis==="c"?"c":"w")}<label class="chk" title="Rates the filing gives without a type label. In a DCF of a non-financial company the discount rate is normally a WACC" ${st.basis==="c"?'style="visibility:hidden"':""}><input type="checkbox" id="sUn" ${st.basis==="wn"?"checked":""}> incl. unlabelled</label></span>`:""}
+  <span class="vw">${seg("sW",[["field","By size"],["time","Over time"]],st.view)}</span></div>
  <div class="lay"><div class="lcol"><div class="card lit-card" id="aCard"><div class="chart" id="aChart"></div><div class="legend" id="aLeg"></div></div>
   <div class="card peers" id="aList"></div></div>
   <div class="card read" id="aRead"></div></div>`;
@@ -112,7 +111,7 @@ function A(){const v=st.v,V=VARS[v],c=st.cs,my=c.rng[v],obs=peerSet(),deals=deal
  for(const[id,k]of[["cLo",0],["cHi",1]]){const el=$("#"+id);el.onchange=()=>{const x=num(el.value);if(!isNaN(x)){mine();c.rng[v][k]=x;if(c.rng[v][0]>c.rng[v][1])c.rng[v].reverse()}A()}}
  if($("#cClear"))$("#cClear").onclick=()=>{c.ex=false;A();$("#cRev").focus();$("#cRev").select()};
  if($("#cReset"))$("#cReset").onclick=()=>{st.cs=JSON.parse(CS0);A()};
- const LH=Math.round(Math.max(130,Math.min(230,innerHeight*.22)));document.documentElement.style.setProperty("--listH",LH+"px");fitChart("aChart",LH+118);const draw=()=>(st.view==="field"?fieldChart:timeChart)(obs,deals);draw();reading(obs,deals);peerList(obs);
+ const LH=Math.round(Math.max(130,Math.min(230,innerHeight*.22)));document.documentElement.style.setProperty("--listH",LH+"px");fitChart("aChart",LH+118);const draw=()=>(st.view==="field"?fieldChart:timeChart)(obs,deals);draw();reading(obs,deals);peerList(obs,`${st.peers==="all"?"All deals in MAVI":lv.find(l=>l[0]===st.peers)[2]} · ${st.yr[0]}–${st.yr[1]}`);
  // measured fit: if the page still overflows, take the difference off the chart (never below 300 px)
  // measured fit: whatever still overflows comes off the list first (down to 96 px), then off the chart (down to 200 px)
  const vw=$("#view");let over=vw.scrollHeight-vw.clientHeight;if(fitH()&&over>0){const cut=Math.min(over,LH-72);if(cut>0){document.documentElement.style.setProperty("--listH",(LH-cut)+"px");over-=cut}
@@ -168,7 +167,7 @@ function fieldChart(obs){const v=st.v,V=VARS[v],c=st.cs,my=c.rng[v],el=$("#aChar
    names.attr("x",o=>pos.get(o).x+6).attr("y",o=>pos.get(o).y).attr("text-anchor",o=>pos.get(o).x>W-160?"end":"start").attr("dx",o=>pos.get(o).x>W-160?-12:0)}}
  draw();
  zoomable(svg,card,W,H,m,t=>{X=t.rescaleX(x0);Y=t.rescaleY(y0);draw()});
- $("#aLeg").innerHTML=`<span><i class="k-lit"></i><b>Bright line</b>: one bank's range in a comparable deal</span><span><i class="k-dim"></i>Faint: deals outside your comparison</span><span><i class="k-blue"></i><b>Blue</b>: ${c.ex?"the starting case":"your range"}${st.xax==="rev"&&st.peers!=="industry"&&st.peers!=="all"?" · shaded column: half to double your revenue":""}</span><span class="mut" style="margin-left:auto">Scroll: zoom · drag: move</span>`}
+ $("#aLeg").innerHTML=`<span><i class="k-lit"></i>One bank's range in a comparable deal</span><span><i class="k-dim"></i>Other deals</span><span><i class="k-blue"></i>${c.ex?"Starting case":"Your range"}</span>`}
 
 function timeChart(obs,deals){const v=st.v,V=VARS[v],my=st.cs.rng[v],el=$("#aChart"),card=$("#aCard"),W=el.clientWidth||900,H=fitH()||Math.max(340,Math.min(500,innerHeight-300)),m={l:58,r:16,t:16,b:60};
  const yrs=d3.range(st.yr[0],st.yr[1]+1),by=new Map(yrs.map(y=>[y,[]]));deals.forEach(o=>by.get(o.d.y)?.push(o));
@@ -200,38 +199,36 @@ function timeChart(obs,deals){const v=st.v,V=VARS[v],my=st.cs.rng[v],el=$("#aCha
  if($("#t10"))$("#t10").onchange=e=>{st.t10=e.target.checked;A()}}
 
 function reading(obs,deals){const v=st.v,V=VARS[v],c=st.cs,my=c.rng[v],n=deals.length,el=$("#aRead"),who=c.ex?"Starting case":"Your range",yours=c.ex?"the starting case":"yours";
- const head=`<div class="rd-k">Result<br><span>${n} comparable deal${n===1?"":"s"} · ${obs.length} bank range${obs.length===1?"":"s"}</span></div>`;
+ const head=`<div class="rd-k">Result<br><span>${n} comparable deal${n===1?"":"s"}</span></div>`;
  if(n===0){const alt=["industry","size","all"].filter(k=>k!==st.peers).map(k=>[k,new Set(peerSet(v,k).map(o=>o.d)).size]).filter(a=>a[1]>0);
   el.innerHTML=head+`<p class="concl">No comparable deal with these filters.</p><p>MAVI does not widen the comparison on its own. You can compare with:</p>${alt.map(([k,m])=>`<button class="chip" data-k="${k}">${{industry:"Same industry",size:"Same size",all:"All deals"}[k]} · ${m}</button>`).join(" ")}`;
   el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{st.peers=b.dataset.k;A()});return}
- const vals=deals.map(o=>o.v),mm=(my[0]+my[1])/2,wd=my[1]-my[0],above=vals.filter(x=>x>mm).length,below=vals.filter(x=>x<mm).length;
- const mine=`<div class="mine-l"><i class="k-blue"></i>${who} <b>${V.fmtR(my)}</b> · midpoint ${V.fmt(mm)}</div>`;
+ const vals=deals.map(o=>o.v),mm=(my[0]+my[1])/2,above=vals.filter(x=>x>mm).length,below=vals.filter(x=>x<mm).length;
+ const mine=`<div class="mine-l"><i class="k-blue"></i>${who} <b>${V.fmtR(my)}</b></div>`;
  if(n<MIN){el.innerHTML=head+`<div class="verdict few">Too few deals for a typical range (${MIN} needed)</div>${mine}
   ${strip(vals,mm,V)}<div class="stats"><div><b>${above} <small>of ${n}</small></b><span>deals used a higher ${V.short} than your midpoint</span></div><div><b>${below} <small>of ${n}</small></b><span>used a lower one</span></div></div>
   <p class="note">Each deal is named on the chart and listed below: read them one by one.</p>`;return}
- const widths=obs.map(o=>o.hi-o.lo),mw=med(widths),p25=q(vals,.25),p75=q(vals,.75);
+ const p25=q(vals,.25),p75=q(vals,.75);
  const pk=mm<p25?"below":mm>p75?"above":"inside",pos={below:`Lower than most comparable deals`,above:`Higher than most comparable deals`,inside:`In line with comparable deals`}[pk];
- const bas=v==="dr"?d3.rollup(obs,a=>a.length,o=>o.b.b):null;
  el.innerHTML=head+`<div class="verdict ${pk}">${pos}</div>${mine}
  ${strip(vals,mm,V,p25,p75)}
- <div class="stats"><div><b>${V.fmtR([p25,p75])}</b><span>typical range: the middle 50% of deals</span></div><div><b>${V.fmt(med(vals))}</b><span>median deal</span></div>
-  <div><b>${above} <small>of ${n}</small></b><span>deals used a higher ${V.short} than your midpoint</span></div><div><b>${f1(wd)} <small>vs ${f1(mw)} ${V.w}</small></b><span>width of ${yours} vs a typical bank range</span></div></div>
- ${bas?`<div class="row"><span>Rate type in these filings</span><b class="sm2">${["w","n","c","b"].filter(k=>bas.get(k)).map(k=>`${{w:"WACC",n:"unlabelled",c:"cost of equity",b:"both"}[k]} ${bas.get(k)}`).join(" · ")}</b></div>`:""}
- <p class="note">Each deal counts once (the median of its banks). This shows what banks used; it is not a recommended ${V.short}.</p>`}
+ <div class="keyn"><div title="Each deal counts once: the median of its banks"><b>${V.fmt(med(vals))}</b><span>median deal</span></div><div><b>${V.fmtR([p25,p75])}</b><span>middle 50% of deals</span></div>
+  <div><b>${above} <small>of ${n}</small></b><span>used a higher ${V.short} than the midpoint of ${yours} (${V.fmt(mm)})</span></div></div>
+ <p class="note">What banks used, not a recommendation.</p>`}
 // one tick per deal, the middle half shaded, the user's midpoint in blue, labelled
 function strip(vals,mm,V,p25,p75){const lo=Math.min(...vals,mm),hi=Math.max(...vals,mm),sx=v=>8+(v-lo)/((hi-lo)||1)*252,ux=sx(mm);
  return `<svg viewBox="0 0 268 58" class="strip" aria-label="One tick per comparable deal; blue: ${esc(st.cs.ex?"the starting case":"yours")}">${p25!=null?`<rect x="${sx(p25)}" y="14" width="${Math.max(1,sx(p75)-sx(p25))}" height="22" rx="2" fill="rgba(220,239,245,.12)"/><text x="${(sx(p25)+sx(p75))/2}" y="10" fill="#9fb0b8" font-size="9" text-anchor="middle">middle 50%</text>`:""}${vals.map(v=>`<line x1="${sx(v)}" x2="${sx(v)}" y1="17" y2="33" stroke="#E6F5FA" stroke-opacity=".7"/>`).join("")}<line x1="${ux}" x2="${ux}" y1="8" y2="42" stroke="var(--blue)" stroke-width="2.4"/><circle cx="${ux}" cy="42" r="3" fill="var(--blue)"/><text x="8" y="55" fill="#7A8B94" font-size="9.5">${V.fmt(lo)}</text><text x="260" y="55" fill="#7A8B94" font-size="9.5" text-anchor="end">${V.fmt(hi)}</text></svg>`}
 // the evidence, always visible under the chart: each comparable bank range, drawn on one shared scale next to the user's band
-function peerList(obs){const v=st.v,V=VARS[v],my=st.cs.rng[v],rows=[...obs].sort((a,b)=>b.d.dt.localeCompare(a.d.dt)),el=$("#aList");
+function peerList(obs,crit){const v=st.v,V=VARS[v],my=st.cs.rng[v],rows=[...obs].sort((a,b)=>b.d.dt.localeCompare(a.d.dt)),el=$("#aList");
  if(!rows.length){el.innerHTML="";el.hidden=true;return}el.hidden=false;
  const lo=Math.min(my[0],...rows.map(o=>o.lo)),hi=Math.max(my[1],...rows.map(o=>o.hi)),rx=x=>4+(x-lo)/((hi-lo)||1)*132;
  const bar=o=>`<svg viewBox="0 0 140 14" class="mini" aria-hidden="true"><rect x="${rx(my[0])}" y="1" width="${Math.max(1.5,rx(my[1])-rx(my[0]))}" height="12" fill="rgba(58,180,236,.22)"/><line x1="${rx(o.lo)}" x2="${Math.max(rx(o.lo)+1.5,rx(o.hi))}" y1="7" y2="7" stroke="#E6F5FA" stroke-width="3" stroke-linecap="round"/></svg>`;
- el.innerHTML=`<div class="peers-h"><b>Comparable deals · ${rows.length} bank range${rows.length===1?"":"s"}</b><span class="mut">Click a row to open the deal · Ctrl/Shift-click to compare several</span><span id="selBar"></span><button class="link2" id="csv">Export to Excel</button></div>
- <div class="peers-b"><table class="tbl" id="pt"><thead><tr><th>Date</th><th>Company</th><th>Bank</th><th>${V.name}</th><th class="mini-h">vs <i class="k-blue"></i>${st.cs.ex?"starting case":"yours"}</th>${v==="dr"?"<th>Rate type</th>":""}<th>Revenue</th><th>Filing</th></tr></thead><tbody>
- ${rows.map(o=>`<tr tabindex="-1" data-id="${o.d.id}"><td>${o.d.dt}</td><td class="w">${esc(o.d.n)}</td><td>${esc(o.b.a)}</td><td>${V.fmtR([o.lo,o.hi])}</td><td>${bar(o)}</td>${v==="dr"?`<td>${RT[o.b.b]}</td>`:""}<td>${money(o.d.r)}</td><td><a href="${o.d.u}" target="_blank" rel="noopener">SEC ↗</a></td></tr>`).join("")}</tbody></table></div>`;
+ el.innerHTML=`<div class="peers-h"><b>Comparable deals</b><span class="mut" title="Ctrl/Shift-click to compare several">Click a row to open the deal</span><span id="selBar"></span><button class="link2" id="csv">Export to Excel</button></div>
+ <div class="peers-b"><table class="tbl" id="pt"><thead><tr><th>Year</th><th>Company</th><th>Bank</th><th>${V.name}</th><th class="mini-h">vs <i class="k-blue"></i>${st.cs.ex?"starting case":"yours"}</th><th>Revenue</th></tr></thead><tbody>
+ ${rows.map(o=>`<tr tabindex="-1" data-id="${o.d.id}"><td>${o.d.y}</td><td class="w">${esc(o.d.n)}</td><td>${esc(o.b.a)}</td><td>${V.fmtR([o.lo,o.hi])}${v==="dr"&&o.b.b==="n"?` <span class="bs">unlabelled</span>`:""}</td><td>${bar(o)}</td><td>${money(o.d.r)}</td></tr>`).join("")}</tbody></table></div>`;
  excelSelect($("#pt tbody"),"tr",id=>Tool.goDeal(id),ids=>{$("#selBar").innerHTML=ids.length>=2?`<button class="chip on" id="cmpSel">Compare ${Math.min(6,ids.length)} deals →</button>`:"";if($("#cmpSel"))$("#cmpSel").onclick=()=>{st.sel=ids.slice(0,6);st.cmpOn=true;MAVI_GO("#/mavi/deals")}});
  $("#csv").onclick=()=>{const c=st.cs,f=v==="m"?"x":"pct";xl(`MAVI_${fileName(V.name)}_${fileName(c.ind)}.xlsx`,[{name:"Comparable deals",title:`MAVI · ${V.name}: comparable bank ranges`,
-  sub:`${c.ex?"Starting case (Twitter 2022)":"Your case"}: ${c.ind}, revenue $${Math.round(c.rev).toLocaleString("en-US")} m, ${V.name.toLowerCase()} ${V.fmtR(my)} · compared with: ${$("#crit").textContent}`,
+  sub:`${c.ex?"Starting case (Twitter 2022)":"Your case"}: ${c.ind}, revenue $${Math.round(c.rev).toLocaleString("en-US")} m, ${V.name.toLowerCase()} ${V.fmtR(my)} · compared with: ${crit}`,
   cols:[{h:"Proxy date",w:12,f:"date"},{h:"Company",w:34},{h:"Industry",w:24},{h:"Bank",w:26},{h:`${V.name} low`,w:12,f},{h:`${V.name} high`,w:12,f},...(v==="dr"?[{h:"Rate type",w:16}]:[]),{h:"Revenue, year before",w:14,f:"musd"},{h:"Filing",w:12,f:"link"}],
   rows:rows.map(o=>[o.d.dt,o.d.n,o.d.i,o.b.a,o.lo,o.hi,...(v==="dr"?[RT[o.b.b]]:[]),o.d.r??null,o.d.u])}])}}
 // Excel-like selection: click opens (or selects with Ctrl/Shift), double click / Enter opens, arrows move
@@ -252,45 +249,40 @@ const PO=[];for(const d of D)if(d.of)for(const b of d.B)if(b.v){const mid=(b.v[0
 {const rel=new Map();for(const o of PO){if(!rel.has(o.d))rel.set(o.d,[]);rel.get(o.d).push(o.d.of/((o.b.v[0]+o.b.v[1])/2))}for(const o of PO){const r=med(rel.get(o.d));o.flag=o.d.px?"x":o.d.pc==="c"?null:(o.d.pc||"u")}}
 const BANDS=[[0,20,"Narrow","under 20%"],[20,40,"Medium","20–40%"],[40,1e9,"Wide","over 40%"]];
 const ZC={above:"var(--up)",inside:"#E6F5FA",below:"var(--down)"};
-// the deals shown: the same comparison as Assumptions, or the user's own industry and years
-function pricingSet(){if(st.plink){const c=st.cs,r=c.rev,inSize=d=>d.r&&r&&d.r>=r/2&&d.r<=r*2,f={close:d=>d.i===c.ind&&inSize(d),industry:d=>d.i===c.ind,size:inSize,all:()=>true}[st.peers];return PO.filter(o=>f(o.d)&&perOK(o.d,st.yr))}
- return PO.filter(o=>(st.pind==="all"||o.d.i===st.pind)&&perOK(o.d,st.pyr))}
+// the deals shown: one industry (or all) and a range of years
+function pricingSet(){return PO.filter(o=>(st.pind==="all"||o.d.i===st.pind)&&perOK(o.d,st.pyr))}
 const short=n=>n.replace(/,? (Inc|Corp|Corporation|Co|Ltd|plc|L\.P|LP|N\.V|S\.A)\.?$/i,"");
 const ZT={inside:"price inside",above:"price above",below:"price below"};
-function P(){const obs=pricingSet().sort((a,b)=>a.wd-b.wd),ok=obs.filter(o=>!o.flag),fl=obs.length-ok.length;
+// the chart shows what the results count (all-cash deals); the selected deal is always drawn, counted or not
+function P(){const obs=pricingSet().sort((a,b)=>a.wd-b.wd),ok=obs.filter(o=>!o.flag),shown=obs.filter(o=>!o.flag||o.d.id===st.deal);
  const inSet=new Set(obs.map(o=>o.d)),nD=inSet.size,sel=D[st.deal],selIn=sel&&inSet.has(sel);
- const c=st.cs,crit=st.plink?`${st.peers==="all"?"All deals":st.peers==="industry"?c.ind:st.peers==="size"?`Any industry, ${sizeTxt(c.rev)}`:`${c.ind}, ${sizeTxt(c.rev)}`} · ${st.yr[0]}–${st.yr[1]}`:"";
  const deals=[...inSet].sort((a,b)=>b.dt.localeCompare(a.dt));
- $("#view").innerHTML=`<div class="ctl"><span class="ctl-l">Deals shown</span>${seg("pSrc",[["own","Choose filters"],["link","Same as Assumptions","Use the comparison chosen in Assumptions: industry, size and years"]],st.plink?"link":"own")}
-  ${st.plink?`<span class="crit-in">${esc(crit)}</span>`:`<select class="in plain" id="pInd" aria-label="Industry"><option value="all">All industries</option>${INDS.map(i=>`<option ${i===st.pind?"selected":""}>${esc(i)}</option>`).join("")}</select>${yrSel("pT",st.pyr)}`}
-  <span class="mut">${nD} deals · ${obs.length} bank ranges</span><button class="link2" id="pcsv" style="margin-left:auto">Export to Excel</button></div>
+ $("#view").innerHTML=`<div class="ctl"><select class="in plain" id="pInd" aria-label="Industry"><option value="all">All industries</option>${INDS.map(i=>`<option ${i===st.pind?"selected":""}>${esc(i)}</option>`).join("")}</select>${yrSel("pT",st.pyr)}
+  <button class="link2" id="pcsv" style="margin-left:auto">Export to Excel</button></div>
  <div class="lay"><div class="card lit-card" id="pCard"><div class="chart" id="pChart"></div><div class="legend" id="pLeg"></div></div><div class="card read" id="pRead"></div></div>`;
- bindSeg("pSrc",k=>{st.plink=k==="link";P()});if(!st.plink){$("#pInd").onchange=e=>{st.pind=e.target.value;P()};bindYr("pT",st.pyr,P)}
- $("#pcsv").onclick=()=>xl(`MAVI_Pricing_${fileName(st.plink?crit:(st.pind==="all"?"All_industries":st.pind)+"_"+st.pyr.join("_"))}.xlsx`,[{name:"Price vs bank ranges",title:"MAVI · Pricing: price paid against each bank's DCF range",
-  sub:`Deals shown: ${st.plink?crit+" (same as Assumptions)":`${st.pind==="all"?"All industries":st.pind} · ${st.pyr[0]}–${st.pyr[1]}`} · ${nD} deals, ${obs.length} bank ranges`,
+ $("#pInd").onchange=e=>{st.pind=e.target.value;P()};bindYr("pT",st.pyr,P);
+ $("#pcsv").onclick=()=>xl(`MAVI_Pricing_${fileName((st.pind==="all"?"All_industries":st.pind)+"_"+st.pyr.join("_"))}.xlsx`,[{name:"Price vs bank ranges",title:"MAVI · Pricing: price paid against each bank's DCF range",
+  sub:`Deals shown: ${st.pind==="all"?"All industries":st.pind} · ${st.pyr[0]}–${st.pyr[1]} · ${nD} deals, ${obs.length} bank ranges`,
   cols:[{h:"Proxy date",w:12,f:"date"},{h:"Company",w:34},{h:"Industry",w:24},{h:"Bank",w:26},{h:"DCF value low ($/share)",w:14,f:"usd"},{h:"DCF value high ($/share)",w:14,f:"usd"},{h:"Price paid ($/share)",w:14,f:"usd"},{h:"Low, % of price",w:12,f:"num1"},{h:"High, % of price",w:12,f:"num1"},{h:"Range width (% of midpoint)",w:14,f:"num1"},{h:"Price vs range",w:14},{h:"Payment",w:22},{h:"Counted in results",w:12},{h:"Filing",w:12,f:"link"}],
   rows:obs.map(o=>[o.d.dt,o.d.n,o.d.i,o.b.a,o.b.v[0],o.b.v[1],o.d.of,+o.lo.toFixed(1),+o.hi.toFixed(1),+o.wd.toFixed(1),{inside:"Inside",above:"Above the range",below:"Below the range"}[o.z],PCS[o.d.pc]||"not verified",o.flag?"No":"Yes",o.d.u]),
   notes:["Counted in results: only all-cash offers with the full price per share. Other structures (stock, mixed, partial) are listed but not counted."]}]);
- window.__pCut=0;ladder(obs,selIn?sel:null);
- {const vw=$("#view"),over=vw.scrollHeight-vw.clientHeight;if(!small()&&innerWidth>=1100&&over>0){window.__pCut=over;$("#pChart").innerHTML="";ladder(obs,selIn?sel:null);window.__pCut=0}}
+ window.__pCut=0;ladder(shown,selIn?sel:null);
  const z=k=>ok.filter(o=>o.z===k).length,N=ok.length,nOk=new Set(ok.map(o=>o.d)).size,pc=k=>N?Math.round(100*z(k)/N):0;
- const ZL={above:"Price above the bank's whole range",inside:"Price inside the range",below:"Price below the whole range"};
+ const ZL={above:"Price above the range",inside:"Price inside the range",below:"Price below the range"};
  const selR=selIn?obs.filter(o=>o.d===sel):[];
- const why=selR.length?[...new Set(selR.map(o=>o.b.sd))]:[];
  const pick=`<div class="pick"><input class="in" id="pDeal" placeholder="Select a deal: click or type a company" aria-label="Select a deal" autocomplete="off" role="combobox" aria-expanded="false"><ul class="dd" id="pDL" role="listbox" hidden></ul></div>`;
  $("#pRead").innerHTML=`<div class="seld"><div class="rd-k">Selected deal</div>${pick}
   ${selR.length?`<b>${esc(short(sel.n))} · ${sel.y}</b>
-   <div class="paid"><span>Price paid per share</span><b>$${f2(sel.of)}</b><small>${PCS[sel.pc]||"payment not verified"}</small></div>
-   <div class="banks"><div class="rd-s">Each bank's DCF value per share</div>
+   <div class="paid"><span>Price paid per share</span><b>$${f2(sel.of)}</b></div>
+   <div class="banks"><div class="rd-s" title="Banks advising on the deal. Their ranges are published in the merger proxy filed with the SEC">Each bank's DCF value per share</div>
    ${selR.map(o=>`<div class="row"><span>${esc(o.b.a)}</span><b><small>$${f2(o.b.v[0])}–${f2(o.b.v[1])}</small> <i class="zt ${o.flag?"fl":o.z}">${o.flag?"not counted":ZT[o.z]}</i></b></div>`).join("")}</div>
-   <p class="why">Why these banks: they advised ${why.includes("t")&&why.includes("a")?"the seller and the buyer":why.includes("t")?"the company being sold":why.includes("a")?"the buyer":"one of the parties"} and gave a fairness opinion on the price. Their DCF ranges are published in the merger proxy filed with the SEC.${selR.some(o=>o.flag)?` <span class="warn">Not counted: ${PCL[selR.find(o=>o.flag).flag]}.</span>`:""}</p>
-   <button class="link2" id="pOpen">Open the deal in Deals →</button>`
-  :`<p class="why">${sel&&!selIn?`${esc(short(sel.n))} is not among the deals shown. `:""}Select a deal above, or click any bar on the chart.</p>`}</div>
- <div class="rd-k" style="margin-top:16px">All deals shown<br><span>${N} bank ranges from ${nOk} all-cash deals</span></div>
- ${N>=MIN?`<div class="hero"><b>${pc("inside")}%</b><span>of bank ranges contained the price paid</span></div>`:`<p class="concl">Too few ranges for percentages.</p>`}
- <div class="zbar big">${["above","inside","below"].map(k=>`<span style="flex:${z(k)||.0001};background:${ZC[k]}" title="${ZL[k]}: ${z(k)}"></span>`).join("")}</div>
- ${["above","inside","below"].map(k=>`<div class="row"><span><i class="sw" style="background:${ZC[k]}"></i>${ZL[k]}</span><b>${z(k)}${N>=MIN?` <small>${pc(k)}%</small>`:""}</b></div>`).join("")}
- <p class="note">Counted per bank range, not per deal. Wider ranges contain the price more often, and a price inside a range does not mean it was fair.${fl?` ${fl} ranges from deals not paid fully in cash are shown in grey and not counted.`:""}</p>`;
+   ${selR.some(o=>o.flag)?`<p class="why"><span class="warn">Not counted: ${PCL[selR.find(o=>o.flag).flag]}.</span></p>`:""}
+   <button class="link2" id="pOpen">See each bank's assumptions →</button>`
+  :`<p class="why">${sel&&!selIn?`${esc(short(sel.n))} is not among the deals shown. `:""}Pick one above, or click a bar.</p>`}</div>
+ <div class="rd-k" style="margin-top:20px">All deals<br><span>${N} bank ranges · ${nOk} all-cash deals</span></div>
+ ${N>=MIN?`<div class="hero"><b>${pc("inside")}%</b><span>of bank ranges contain the price paid</span></div>`:`<p class="concl">Too few ranges for percentages.</p>`}
+ ${["above","inside","below"].map(k=>`<div class="row"><span><i class="sw" style="background:${ZC[k]}"></i>${ZL[k]}</span><b title="${z(k)} bank ranges">${N>=MIN?pc(k)+"%":z(k)}</b></div>`).join("")}
+ <p class="note">Inside a range does not mean the price was fair.</p>`;
  if($("#pOpen"))$("#pOpen").onclick=()=>Tool.goDeal(sel.id);
  {const inp=$("#pDeal"),ul=$("#pDL"),pickD=d=>{st.deal=d.id;P()};let hi=0,L=[];
   const fill=()=>{const t=inp.value.trim().toLowerCase();L=deals.filter(d=>!t||d.n.toLowerCase().includes(t)).slice(0,300);hi=0;
@@ -301,14 +293,16 @@ function P(){const obs=pricingSet().sort((a,b)=>a.wd-b.wd),ok=obs.filter(o=>!o.f
   inp.onkeydown=e=>{const it=ul.querySelectorAll("li[data-i]");if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();hi=Math.max(0,Math.min(it.length-1,hi+(e.key==="ArrowDown"?1:-1)));it.forEach((x,i)=>x.classList.toggle("hi",i===hi));it[hi]&&it[hi].scrollIntoView({block:"nearest"})}
    else if(e.key==="Enter"&&L[hi]){e.preventDefault();pickD(L[hi])}else if(e.key==="Escape"){ul.hidden=true;inp.blur()}};
   inp.onchange=()=>{const t=inp.value.trim().toLowerCase(),d=t&&deals.find(d=>d.n.toLowerCase().startsWith(t));if(d&&ul.hidden)pickD(d)}}
- $("#pLeg").innerHTML=`<span title="Dividing by the price puts deals of any size on one scale">Each bar: one bank's DCF range ÷ the price paid in that deal · <b>100 = price paid</b></span><span><i class="sw" style="background:var(--up)"></i>Price above</span><span><i class="sw" style="background:#E6F5FA"></i>Inside</span><span><i class="sw" style="background:var(--down)"></i>Below</span><span><i class="sw" style="background:#56656d"></i>Not all-cash</span><span class="mut" style="margin-left:auto">Click a bar to select its deal</span>`}
+ $("#pLeg").innerHTML=`<span title="Dividing by the price puts deals of any size on one scale">Each bar is one bank's range. Click one to see its deal.</span>`;
+ // measured last, with the legend and the panel in place: whatever overflows comes off the chart
+ {const vw=$("#view"),over=vw.scrollHeight-vw.clientHeight;if(!small()&&innerWidth>=1100&&over>0){window.__pCut=over;$("#pChart").innerHTML="";ladder(shown,selIn?sel:null);window.__pCut=0}}}
 function ladder(obs,sel){const el=$("#pChart"),card=$("#pCard"),W=el.clientWidth||900,H=small()?Math.max(380,innerHeight-250):Math.max(300,$("#view").clientHeight-($("#pChart").getBoundingClientRect().top-$("#view").getBoundingClientRect().top)-56-(window.__pCut||0)),m={l:58,r:small()?70:178,t:16,b:50};
  const x0=d3.scaleLinear().domain([20,220]).range([m.l,W-m.r]),y0=d3.scaleLinear().domain([0,Math.max(1,obs.length)]).range([m.t,H-m.b]);
  const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("height",H);
  const dfs=svg.append("defs"),lg=dfs.append("linearGradient").attr("id","pGlow");[[0,0],[.5,.13],[1,0]].forEach(([o,a])=>lg.append("stop").attr("offset",o).attr("stop-color","#E9D3A8").attr("stop-opacity",a));
  dfs.append("clipPath").attr("id","clP").append("rect").attr("x",m.l).attr("y",m.t).attr("width",W-m.l-m.r).attr("height",H-m.t-m.b);
  const gX=svg.append("g").attr("class","ax").attr("transform",`translate(0,${H-m.b})`),gG=svg.append("g").attr("class","gridl");
- axisT(svg,(m.l+W-m.r)/2,H-10,small()?"DCF range, % of price paid":"Bank's DCF value range, as % of the price paid (100 = price paid per share)");axisT(svg,18,(m.t+H-m.b)/2,small()?"Narrow ranges top · wide bottom":"Rows by range width: narrow at the top, wide at the bottom",1);
+ axisT(svg,(m.l+W-m.r)/2,H-10,small()?"DCF range, % of price paid":"Bank's DCF value, % of the price paid");axisT(svg,18,(m.t+H-m.b)/2,small()?"Narrow ranges top · wide bottom":"Narrow ranges at the top, wide at the bottom",1);
  const P=svg.append("g").attr("clip-path","url(#clP)");
  const bandBg=P.append("g"),glow=P.append("rect").attr("fill","url(#pGlow)"),pl=P.append("line").attr("stroke","var(--gold)").attr("stroke-width",1.8);
  const col=o=>o.flag?"#56656d":ZC[o.z];
@@ -318,12 +312,11 @@ function ladder(obs,sel){const el=$("#pChart"),card=$("#pCard"),W=el.clientWidth
  const right=svg.append("g");
  const slT=svg.append("g").attr("id","selG");
  const lab=svg.append("text").attr("fill","var(--gold)").style("font-size","11.5px").style("font-weight",500).attr("text-anchor","middle").text(sel?`price paid = 100 · ${short(sel.n)} $${f2(sel.of)}`:"price paid = 100");
- const zl=svg.append("text").attr("class","zone-l").attr("fill","var(--up)").text("← range entirely below: price above it"),zr=svg.append("text").attr("class","zone-l").attr("text-anchor","end").attr("fill","var(--down)").text("range entirely above: price below it →");
  let X=x0,Y=y0;
  function draw(){gX.call(d3.axisBottom(X).ticks(8).tickSizeOuter(0));gG.selectAll("line").data(X.ticks(8)).join("line").attr("y1",m.t).attr("y2",H-m.b).attr("x1",d=>X(d)).attr("x2",d=>X(d));
   const bh=Math.max(.8,Y(1)-Y(0)-(Y(1)-Y(0)>4?1:0));
   bars.attr("x",o=>X(o.lo)).attr("width",o=>Math.max(1,X(o.hi)-X(o.lo))).attr("y",(o,i)=>Y(i)).attr("height",bh);
-  glow.attr("x",X(100)-36).attr("width",72).attr("y",m.t).attr("height",H-m.b-m.t);pl.attr("x1",X(100)).attr("x2",X(100)).attr("y1",m.t).attr("y2",H-m.b);lab.attr("x",X(100)).attr("y",m.t-4);zl.attr("x",m.l+8).attr("y",m.t+12).attr("opacity",small()?0:1);zr.attr("x",W-m.r-8).attr("y",m.t+12).attr("opacity",small()?0:1);
+  glow.attr("x",X(100)-36).attr("width",72).attr("y",m.t).attr("height",H-m.b-m.t);pl.attr("x1",X(100)).attr("x2",X(100)).attr("y1",m.t).attr("y2",H-m.b);lab.attr("x",X(100)).attr("y",m.t-4);
   // highlighted deal: its own bars redrawn on top (same colour, full opacity, a little taller), a fine outline and a
   // label with the bank and its $ range; labels sit right of the bar (left if no room) and never overlap each other
   // a range beyond the 20–220 scale is drawn to the edge and its label ends with an arrow, so it never leaves the chart
@@ -339,10 +332,9 @@ function ladder(obs,sel){const el=$("#pChart"),card=$("#pCard"),W=el.clientWidth
   right.selectAll("*").remove();bandBg.selectAll("*").remove();let i0=0,bk=0;BANDS.forEach(([a,b,l,t])=>{const s=obs.filter(o=>o.wd>=a&&o.wd<b),n=s.length;if(!n)return;const i1=i0+n,ya=Y(i0),yb=Y(i1),okk=s.filter(o=>!o.flag),ins=okk.filter(o=>o.z==="inside").length;i0=i1;
    if(yb<m.t||ya>H-m.b)return;const y1=Math.max(m.t,ya),y2=Math.min(H-m.b,yb),xr=W-m.r+10;if(bk++%2===1)bandBg.append("rect").attr("x",m.l).attr("width",W-m.r-m.l).attr("y",y1).attr("height",y2-y1).attr("fill","rgba(154,168,179,.045)");
    right.append("line").attr("x1",xr).attr("x2",xr).attr("y1",y1+1).attr("y2",y2-1).attr("stroke","#6f828c");
-   right.append("text").attr("x",xr+8).attr("y",(y1+y2)/2-6).attr("fill","#B9C6C7").style("font-size","11px").text(small()?l:`${l} (${t} wide)`);
-   const sh=okk.length?ins/okk.length:0,bw=Math.min(70,m.r-24);
-   right.append("text").attr("x",xr+8).attr("y",(y1+y2)/2+9).attr("fill","#fff").style("font-size","12px").style("font-weight",500).text(okk.length>=MIN?`${Math.round(100*sh)}%${small()?"":" contain the price"}`:`${ins} of ${okk.length} contain it`);
-   if(okk.length>=MIN&&bw>30){right.append("rect").attr("x",xr+8).attr("y",(y1+y2)/2+15).attr("width",bw).attr("height",4).attr("rx",2).attr("fill","rgba(255,255,255,.10)");right.append("rect").attr("x",xr+8).attr("y",(y1+y2)/2+15).attr("width",bw*sh).attr("height",4).attr("rx",2).attr("fill","#E6F5FA")}})}
+   right.append("text").attr("x",xr+8).attr("y",(y1+y2)/2-6).attr("fill","#B9C6C7").style("font-size","11px").text(small()?l:`${l} ranges`).append("title").text(`Width ${t} of the midpoint`);
+   const sh=okk.length?ins/okk.length:0;
+   right.append("text").attr("x",xr+8).attr("y",(y1+y2)/2+9).attr("fill","#fff").style("font-size","12px").style("font-weight",500).text(okk.length>=MIN?`${Math.round(100*sh)}%${small()?"":" contain the price"}`:`${ins} of ${okk.length} contain it`)})}
  draw();
  const at=e=>{const[mx,my]=d3.pointer(e);if(mx<m.l||mx>W-m.r||my<m.t||my>H-m.b)return null;const i=Math.floor(Y.invert(my)),o=obs[i];if(!o)return null;const a=Math.max(m.l,X(o.lo)),b=Math.min(W-m.r,X(o.hi));return mx>=a-3&&mx<=Math.max(a+1,b)+3?o:null};
  svg.on("mousemove",e=>{const o=at(e);if(!o){hideTip();svg.style("cursor","");return}
@@ -371,14 +363,13 @@ function dealSheet(d){const pair=(b,k)=>b[k]?[b[k][0],b[k][1],"Used by the bank"
   cols:[{h:"Bank",w:26},{h:"Adviser to",w:11},{h:"Opinion date",w:12,f:"date"},{h:"Discount rate low",w:11,f:"pct"},{h:"Discount rate high",w:11,f:"pct"},{h:"Rate type",w:15},{h:"Terminal growth low",w:11,f:"pct"},{h:"Terminal growth high",w:11,f:"pct"},{h:"Growth: used or implied",w:24},{h:"Exit multiple low",w:11,f:"x"},{h:"Exit multiple high",w:11,f:"x"},{h:"Multiple: used or implied",w:24},{h:"DCF value low ($/share)",w:13,f:"usd"},{h:"DCF value high ($/share)",w:13,f:"usd"},{h:"Price paid ($/share)",w:12,f:"usd"},{h:"10-year Treasury on opinion date",w:13,f:"pct"},{h:"Filing",w:12,f:"link"}],
   rows:d.B.map(b=>[b.a,b.sd==="t"?"Seller":b.sd==="a"?"Buyer":"",b.od||null,...(b.dr||[null,null]),b.dr?RT[b.b]:"",...pair(b,"g"),...pair(b,"m"),...(b.v||[null,null]),d.of??null,b.t??null,d.u]),
   notes:["Implied: not an input of the bank. A bank that values the end of its forecast with an exit multiple sometimes also reports the growth rate that multiple implies (and the reverse)."]}}
-function sheet(d){const el=$("#sheet"),B=d.B,vv=B.filter(b=>b.v),imp=B.some(b=>(!b.g&&b.ig)||(!b.m&&b.im));
+function sheet(d){const el=$("#sheet"),B=d.B;
  el.innerHTML=`${backBtn()}<div class="sheet-h"><div><h2>${esc(d.n)}</h2><div class="meta">${d.dt} · ${esc(d.i)} · revenue ${money(d.r)}${d.pc&&PCS[d.pc]?` · ${PCS[d.pc]}`:""}${d.pr!=null?` · premium ${f1(d.pr)}% to the unaffected price`:""}</div></div>
   ${d.of?`<div class="price-chip"><span>Price paid</span><b>$${f2(d.of)}</b></div>`:""}
   <div class="sheet-a"><a class="link2" href="${d.u}" target="_blank" rel="noopener">Filing (SEC) ↗</a><button class="link2" id="dcsv">Export to Excel</button></div></div>
- <div class="zone ff-zone" id="ffCard"><div class="ff-top"><span class="sec-t">How each bank valued ${esc(short(d.n))}</span><span class="mut">Each bar: the bank's DCF value per share, drawn to scale${vv.length>=2?" · shaded: where the ranges overlap":""}</span></div><div id="ff"></div>
- ${imp&&!small()?`<p class="note ff-note"><span class="st na">implied</span> not an input: the bank valued the end of its forecast with the other method (an exit multiple or a growth rate), and the filing also reports the figure that result implies.</p>`:""}</div>
+ <div class="zone ff-zone" id="ffCard"><div class="ff-top"><span class="sec-t">How each bank valued ${esc(short(d.n))}</span><span class="mut">Click a bank to read its sentences in the filing</span></div><div id="ff"></div></div>
  <div id="src"></div>
- <div class="ctx"><div class="ctx-h"><span>Other companies: ${esc(d.i)} deals in MAVI</span><button class="link2" id="asCase">Use as my case in Assumptions →</button></div><div id="ctx"></div></div>
+ <div class="ctx"><div class="ctx-h"><span>Compared with other ${esc(d.i)} deals</span><button class="link2" id="asCase">Use as my case in Assumptions →</button></div><div id="ctx"></div></div>
  ${d.ua?`<p class="note" style="padding:0 18px">${d.ua} DCF figure${d.ua>1?"s":""} in this filing could not be tied to a bank and are not shown.</p>`:""}`;
  bindBack();
  $("#dcsv").onclick=()=>xl(`MAVI_${fileName(short(d.n))}_${d.y}.xlsx`,[dealSheet(d)]);
@@ -416,7 +407,7 @@ const QL={drs:"Discount rate",gs:"Terminal growth",ms:"Exit multiple",vs:"Value 
 // mark the ranges quoted in a sentence: "10.0 to 12.0 percent", "$36.50 to $57.60", "6.0x–8.0x"
 const figs=t=>t.replace(/\$?\d[\d,]*(?:\.\d+)?\s*(?:%|percent|x)?\s*(?:to|–|-)\s*\$?\d[\d,]*(?:\.\d+)?\s*(?:%|percent|x)?/g,m=>/\d.*(to|–|-).*\d/.test(m)?`<mark>${m}</mark>`:m);
 function src(d){const el=$("#src"),i=st.open[d.id];document.querySelectorAll(".ffrow").forEach(r=>r.classList.toggle("on",+r.dataset.i===i));
- if(i==null){el.innerHTML=`<p class="hint">Click a bank to read its sentences in the filing.</p>`;return}const b=d.B[i];
+ if(i==null){el.innerHTML="";return}const b=d.B[i];
  el.innerHTML=`<div class="srcbox"><button class="x" aria-label="Close">×</button><b>${esc(b.a)}</b>${b.sd?` · adviser to the ${b.sd==="t"?"seller":"buyer"}`:""}${b.od?` · opinion dated ${b.od} (10-year Treasury that day: ${f2(b.t)}%)`:""}<div class="quotes">${["drs","gs","ms","vs"].filter(k=>b[k]).map(k=>`<figure class="quote"><figcaption>${QL[k]}</figcaption><blockquote>“…${figs(esc(b[k]))}…”</blockquote></figure>`).join("")||`<p class="nd">No sentence stored for this bank.</p>`}</div><div class="src-f">Merger proxy statement (DEFM14A), filed with the SEC · <a class="link2" href="${d.u}" target="_blank" rel="noopener">Open the filing ↗</a></div></div>`;$("#src .x").onclick=()=>{st.open[d.id]=null;src(d)}}
 function asmTable(d){return `<div style="padding:0 18px 10px"><table class="tbl"><thead><tr><th>Bank</th><th>Discount rate</th><th>Growth</th><th>Exit multiple</th></tr></thead><tbody>${d.B.map((b,i)=>`<tr class="ffrow" data-i="${i}"><td class="w">${esc(b.a)}</td><td>${cell(b,"dr").h}${b.dr?` <span class="bs">${BSHORT[b.b]}</span>`:""}</td><td>${cell(b,"g").h}</td><td>${cell(b,"m").h}</td></tr>`).join("")}</tbody></table></div><div id="src"></div>`}
 function bindRows(d){document.querySelectorAll(".ffrow").forEach(r=>r.onclick=()=>{const i=+r.dataset.i;st.open[d.id]=st.open[d.id]===i?null:i;src(d)});src(d)}
@@ -436,8 +427,8 @@ function ctx(d){const el=$("#ctx"),W=el.clientWidth||700,mob=small(),rows=["dr",
   if(mob)svg.append("text").attr("x",W-m.r).attr("y",y-20).attr("text-anchor","end").attr("fill","#F1DDBA").style("font-size","11px").text(mv);
   const t=svg.append("text").attr("x",mob?m.l:W-m.r+16).attr("y",mob?y+34:y-2).attr("fill","#B9C6C7").style("font-size","11.5px");
   t.text(ok?`median ${V.fmt(med(vals))} · middle 50% ${f1(q(vals,.25))}–${V.fmt(q(vals,.75))}`:`${vals.length} deals: too few for a median`);
-  if(!mob)svg.append("text").attr("x",W-m.r+16).attr("y",y+14).attr("fill","#7A8B94").style("font-size","10.5px").text(`${vals.length} deals · axis ${V.fmt(x.domain()[0])}–${V.fmt(x.domain()[1])}`)});
- const lg=document.createElement("div");lg.className="legend ctx-leg";lg.innerHTML=`<span><i class="sw" style="background:#8fa6b0"></i>one ${esc(d.i)} deal (median of its banks)</span><span><i class="sw" style="background:rgba(220,239,245,.25)"></i>middle 50%</span><span><i class="sw" style="background:#fff;width:2px"></i>median</span><span><i class="sw" style="background:#F1DDBA"></i>${esc(short(d.n))}: one line per bank</span>`;el.appendChild(lg)}
+  if(!mob)svg.append("text").attr("x",W-m.r+16).attr("y",y+14).attr("fill","#7A8B94").style("font-size","10.5px").text(`${vals.length} deals`)});
+ const lg=document.createElement("div");lg.className="legend ctx-leg";lg.innerHTML=`<span><i class="sw" style="background:#8fa6b0"></i>one deal</span><span><i class="sw" style="background:rgba(220,239,245,.25)"></i>middle 50%</span><span><i class="sw" style="background:#fff;width:2px"></i>median</span><span><i class="sw" style="background:#F1DDBA"></i>${esc(short(d.n))}, one line per bank</span>`;el.appendChild(lg)}
 function compare(){const ids=st.sel.slice(0,6),ds=ids.map(i=>D[i]),el=$("#sheet"),mob=small();
  el.innerHTML=`${backBtn()}<div class="sheet-h"><div><h2>${ds.length} deals, price = 100</h2><div class="meta">Each bar: one bank's DCF range relative to its deal's price. Banks are compared within a deal; across deals, positions and widths.</div></div>
   <div class="sheet-a"><button class="link2" id="ccsv">Export to Excel</button><button class="link2" id="cmpX">Close</button></div></div><div class="zone ff-zone" id="cff"></div><div class="legend" style="padding:8px 18px"><span><i class="sw" style="background:#E6F5FA"></i>Price inside the bank's range</span><span><i class="sw" style="background:var(--up)"></i>Price above the whole range</span><span><i class="sw" style="background:var(--down)"></i>Price below it</span><span class="mut">Click a bar to open its deal</span></div><div id="cmpNo"></div>`;

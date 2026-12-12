@@ -192,7 +192,7 @@ ui.addEventListener("load",()=>{try{Wn().Sky.paused=cam.style.opacity!=="1"}catc
 let CS0=null;
 function go(r){if(!ready())return;const st=Wn().Tool.st;
  if(r==="assumptions"){CS0=CS0||JSON.stringify(st.cs);st.cs=JSON.parse(CS0);Object.assign(st,{v:"dr",peers:"close",yr:[2012,2025],basis:"wn",view:"field",xax:"rev",list:false});st.cs.ex=true}
- if(r==="pricing"){st.plink=false;st.pind="all";st.pyr=[2012,2025];st.deal=-1}
+ if(r==="pricing"){st.pind="all";st.pyr=[2012,2025];st.deal=-1}
  if(r.startsWith("deals")){st.cmpOn=false;st.sel=[];st.open={}}
  const W=Wn(),same=W.location.hash==="#/mavi/"+r;W.MAVI_GO("#/mavi/"+r);if(same)W.Tool.render()}   // same route: redraw, so the inputs work on the reset state
 const route=r=>ready()&&Wn().MAVI_GO("#/mavi/"+r);   // navigate WITHOUT touching the viewer's state
@@ -279,7 +279,6 @@ const CUES=window.CUES||[
   [49.6,()=>{cursorOff();spot(".paid",8)}],
   [51.3,()=>spot(".banks",8)],
   [53.8,()=>spot("#selG",12)],
-  [56.3,()=>spot(".why",6)],
   [57.8,()=>{note();spot();go("deals/"+TWi)}],
   // Deals (N6 59.2): how each bank valued the company; then a bank's own sentence and the filing
   [59.4,()=>spot("#ffCard",6)],
