@@ -126,14 +126,14 @@ body.still #ctl,body.still #top,body.still #big,body.still #load{display:none}
 const $=id=>document.getElementById(id),stage=$("stage"),cam=$("cam"),ui=$("ui"),D=DATA.D,P=new URLSearchParams(location.search);
 const TWi=D.findIndex(d=>/^Twitter/.test(d.n)&&d.y===2022);
 const APP="../../../index.html#/mavi/assumptions";ui.src=APP;
-const T=80, AT=[1.0,8.1,20.75,25.0,35.4,48.3,58.7,71.4], LDUR=[6.7,12.22,3.7,9.55,11.67,9.46,7.93,4.05];   // voz/pista11.py
+const T=80, AT=[1.0,6.77,20.9,23.63,35.4,48.3,58.7,71.4], LDUR=[5.25,13.65,2.23,9.37,11.67,9.1,7.93,4.05];   // voz/pista12.py
 // subtitles in parts, each shown from the moment the voice says it (offsets in s from the line's start, measured on the voice's pauses)
-const SUBS=[[[0,"Before a company is sold, investment banks estimate what it's worth…"],[4.72,"often with a discounted cash flow (DCF)."]],
- [[0,"Behind that estimate, there are assumptions"],[2.76,"such as the discount rate, the growth rate or the exit multiple."],[7.56,"Many of them are public… but scattered across thousands of SEC filings."]],
- [[0,"So when you choose your own… how do you know they're reasonable?"]],
- [[0,"MAVI brings together the rates, multiples and valuation ranges investment banks disclosed in US acquisitions…"],[7.37,"drawn from the filings themselves."]],
+const SUBS=[[[0,"Imagine you need to value a company… and you're not sure which assumptions to use."]],
+ [[0,"A good place to start is what investment banks did in similar deals:"],[4.5,"the discount rates, growth rates and multiples they chose."],[8.37,"It's all public, in SEC filings… but buried across thousands of pages."]],
+ [[0,"Finding it by hand would take forever…"]],
+ [[0,"…unless something does the reading for you."],[3.4,"MAVI brings together what banks disclosed in US acquisitions… straight from the filings."]],
  [[0,"Start with your own case… and see where your range stands against similar deals."],[5.45,"Then try different scenarios: by industry, by size, by type of rate… and more."]],
- [[0,"Pick a deal… and see what the buyer paid per share,"],[3.55,"next to the range each bank gave."],[6.2,"Same deal, different banks… different ranges."]],
+ [[0,"Pick a deal…"],[1.24,"and see whether the price paid fell inside each bank's range."],[5.7,"Same deal, different banks… different ranges."]],
  [[0,"Want to know how each bank got there?"],[2.3,"Open the deal. You'll see the rates and multiples it used…"],[6.05,"and where the filing says so."]],
  [[0,"Real deals. Real assumptions. Now it's your turn."]]];
 // ---- AI shots: [name, film time it starts, clip time it starts from, playback rate]. Each runs until the next one starts.
