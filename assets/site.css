@@ -462,6 +462,7 @@ html,body{background:radial-gradient(ellipse 70% 60% at 46% 38%,#16242F 0%,#0D17
 .seld{margin-top:16px;padding:12px 12px 10px;border-radius:8px;background:rgba(241,221,186,.05);border:1px solid rgba(241,221,186,.16)}
 .seld .rd-k{margin-bottom:4px}
 .seld>b{display:block;font:400 17px var(--d);color:var(--gold)}
+.seln{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.seln>b{font:400 17px var(--d);color:var(--gold)}.seln .link2{font-size:11.5px;opacity:.7;white-space:nowrap}.seln .link2:hover{opacity:1}
 .seld>.mut{font-size:12px;display:block;margin-bottom:4px}
 .seld .row{font-size:13px}
 .seld .row>span{color:#E8EEF0}

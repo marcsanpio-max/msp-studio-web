@@ -272,7 +272,7 @@ function P(){const obs=pricingSet().sort((a,b)=>a.wd-b.wd),ok=obs.filter(o=>!o.f
  const selR=selIn?obs.filter(o=>o.d===sel):[];
  const pick=`<div class="pick"><input class="in" id="pDeal" placeholder="Select a deal: click or type a company" aria-label="Select a deal" autocomplete="off" role="combobox" aria-expanded="false"><ul class="dd" id="pDL" role="listbox" hidden></ul></div>`;
  $("#pRead").innerHTML=`<div class="seld"><div class="rd-k">Selected deal</div>${pick}
-  ${selR.length?`<b>${esc(short(sel.n))} · ${sel.y}</b>
+  ${selR.length?`<div class="seln"><b>${esc(short(sel.n))} · ${sel.y}</b><button class="link2" id="pClr" title="Clear the selected deal" aria-label="Clear the selected deal">✕ Clear</button></div>
    <div class="paid"><span>Price paid per share</span><b>$${f2(sel.of)}</b></div>
    <div class="banks"><div class="rd-s" title="Banks advising on the deal. Their ranges are published in the merger proxy filed with the SEC">Each bank's DCF value per share</div>
    ${selR.map(o=>`<div class="row"><span>${esc(o.b.a)}</span><b><small>$${f2(o.b.v[0])}–${f2(o.b.v[1])}</small> <i class="zt ${o.flag?"fl":o.z}">${o.flag?"not counted":ZT[o.z]}</i></b></div>`).join("")}</div>
@@ -284,6 +284,7 @@ function P(){const obs=pricingSet().sort((a,b)=>a.wd-b.wd),ok=obs.filter(o=>!o.f
  ${["above","inside","below"].map(k=>`<div class="row"><span><i class="sw" style="background:${ZC[k]}"></i>${ZL[k]}</span><b title="${z(k)} bank ranges">${N>=MIN?pc(k)+"%":z(k)}</b></div>`).join("")}
  <p class="note">Inside a range does not mean the price was fair.</p>`;
  if($("#pOpen"))$("#pOpen").onclick=()=>Tool.goDeal(sel.id);
+ if($("#pClr"))$("#pClr").onclick=()=>{st.deal=-1;P()};
  {const inp=$("#pDeal"),ul=$("#pDL"),pickD=d=>{st.deal=d.id;P()};let hi=0,L=[];
   const fill=()=>{const t=inp.value.trim().toLowerCase();L=deals.filter(d=>!t||d.n.toLowerCase().includes(t)).slice(0,300);hi=0;
    ul.innerHTML=L.map((d,i)=>`<li role="option" data-i="${i}" class="${d===sel?"cur":""}"><span>${esc(short(d.n))}</span><small>${d.y} · $${f2(d.of)}</small></li>`).join("")||`<li class="nd">No deal with that name here</li>`;ul.hidden=false;inp.setAttribute("aria-expanded","true")};
@@ -336,7 +337,10 @@ function ladder(obs,sel){const el=$("#pChart"),card=$("#pCard"),W=el.clientWidth
    const sh=okk.length?ins/okk.length:0;
    right.append("text").attr("x",xr+8).attr("y",(y1+y2)/2+9).attr("fill","#fff").style("font-size","12px").style("font-weight",500).text(okk.length>=MIN?`${Math.round(100*sh)}%${small()?"":" contain the price"}`:`${ins} of ${okk.length} contain it`)})}
  draw();
- const at=e=>{const[mx,my]=d3.pointer(e);if(mx<m.l||mx>W-m.r||my<m.t||my>H-m.b)return null;const i=Math.floor(Y.invert(my)),o=obs[i];if(!o)return null;const a=Math.max(m.l,X(o.lo)),b=Math.min(W-m.r,X(o.hi));return mx>=a-3&&mx<=Math.max(a+1,b)+3?o:null};
+ // bars can be under a pixel tall: the pointer takes the bar under it, or else the nearest one within 6 px up or down that spans it
+ const at=e=>{const[mx,my]=d3.pointer(e);if(mx<m.l||mx>W-m.r||my<m.t||my>H-m.b)return null;const hit=o=>{const a=Math.max(m.l,X(o.lo)),b=Math.min(W-m.r,X(o.hi));return mx>=a-3&&mx<=Math.max(a+1,b)+3};
+  const i0=Math.max(0,Math.floor(Y.invert(my-6))),i1=Math.min(obs.length-1,Math.floor(Y.invert(my+6)));let best=null,bd=1e9;
+  for(let i=i0;i<=i1;i++){const o=obs[i];if(!o||!hit(o))continue;const dd=Math.abs(Y(i+.5)-my);if(dd<bd){bd=dd;best=o}}return best};
  svg.on("mousemove",e=>{const o=at(e);if(!o){hideTip();svg.style("cursor","");return}
   showTip(e,`<b>${esc(o.d.n)}</b> · ${o.d.y}<br>${esc(o.b.a)}: DCF value $${f2(o.b.v[0])}–${f2(o.b.v[1])} per share<br>Price paid $${f2(o.d.of)} · ${o.z==="inside"?"inside the range":o.z==="above"?"above the range":"below the range"} · range ${Math.round(o.wd)}% wide${o.flag?`<br><span class="warn">Not counted: ${PCL[o.flag]}</span>`:""}<br><span class="mut">Click to select this deal</span>`);svg.style("cursor","pointer")})
   .on("mouseleave",()=>{hideTip();svg.style("cursor","")}).on("click",e=>{const o=at(e);if(o){st.deal=o.d.id;hideTip();P()}});

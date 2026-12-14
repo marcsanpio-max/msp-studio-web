@@ -126,26 +126,18 @@ body.still #ctl,body.still #top,body.still #big,body.still #load{display:none}
 const $=id=>document.getElementById(id),stage=$("stage"),cam=$("cam"),ui=$("ui"),D=DATA.D,P=new URLSearchParams(location.search);
 const TWi=D.findIndex(d=>/^Twitter/.test(d.n)&&d.y===2022);
 const APP="../../../index.html#/mavi/assumptions";ui.src=APP;
-const T=80, AT=[1.3,8.0,20.6,24.6,35.4,48.0,59.2,71.4], LDUR=[5.63,11.89,2.66,9.08,10.35,8.97,5.35,4.44];   // voz/pista7.py
+const T=80, AT=[1.0,8.1,20.75,25.0,35.4,48.3,58.7,71.4], LDUR=[6.7,12.22,3.7,9.55,11.67,9.46,7.93,4.05];   // voz/pista11.py
 // subtitles in parts, each shown from the moment the voice says it (offsets in s from the line's start, measured on the voice's pauses)
-const SUBS=[[[0,"Before a company is sold, investment banks value it…"],[3.6,"often with a discounted cash flow (DCF)."]],
- [[0,"Behind many acquisitions lies a trail of assumptions… discount rates, growth rates, multiples."],[6.3,"Much of it is public. But it's scattered… across thousands of SEC filings."]],
- [[0,"So how do you know whether yours are reasonable?"]],
- [[0,"MAVI brings them together: the valuation assumptions that investment banks disclosed in US acquisitions…"],[7.0,"drawn from the filings themselves."]],
- [[0,"Enter your own range… and see how it compares with similar deals."],[4.45,"Then refine the comparison: for example, keep only WACC rates."]],
- [[0,"Pick a deal: see what the buyer paid per share…"],[3.25,"and each bank's value range."],[5.55,"Same deal, different banks… different ranges."]],
- [[0,"Open a deal to see each bank's assumptions…"],[2.9,"and check them in the original filing."]],
- [[0,"Real transactions. Publicly documented. Now it's your turn."]]];
-const TXT=["Before a company is sold, investment banks value it… often with a discounted cash flow (DCF).",
- "Behind many acquisitions lies a trail of assumptions… discount rates, growth rates, multiples. Much of it is public. But it's scattered… across thousands of SEC filings.",
- "So how do you know whether yours are reasonable?",
- "MAVI brings them together: the valuation assumptions that investment banks disclosed in US acquisitions… drawn from the filings themselves.",
- "Enter your own range… and see how it compares with similar deals. Then refine the comparison: for example, keep only WACC rates.",
- "Pick a deal: see what the buyer paid per share… and each bank's value range. Same deal, different banks… different ranges.",
- "Open a deal to see each bank's assumptions… and check them in the original filing.",
- "Real transactions. Publicly documented. Now it's your turn."];
+const SUBS=[[[0,"Before a company is sold, investment banks estimate what it's worth…"],[4.72,"often with a discounted cash flow (DCF)."]],
+ [[0,"Behind that estimate, there are assumptions"],[2.76,"such as the discount rate, the growth rate or the exit multiple."],[7.56,"Many of them are public… but scattered across thousands of SEC filings."]],
+ [[0,"So when you choose your own… how do you know they're reasonable?"]],
+ [[0,"MAVI brings together the rates, multiples and valuation ranges investment banks disclosed in US acquisitions…"],[7.37,"drawn from the filings themselves."]],
+ [[0,"Start with your own case… and see where your range stands against similar deals."],[5.45,"Then try different scenarios: by industry, by size, by type of rate… and more."]],
+ [[0,"Pick a deal… and see what the buyer paid per share,"],[3.55,"next to the range each bank gave."],[6.2,"Same deal, different banks… different ranges."]],
+ [[0,"Want to know how each bank got there?"],[2.3,"Open the deal. You'll see the rates and multiples it used…"],[6.05,"and where the filing says so."]],
+ [[0,"Real deals. Real assumptions. Now it's your turn."]]];
 // ---- AI shots: [name, film time it starts, clip time it starts from, playback rate]. Each runs until the next one starts.
-const SHOTS=window.SHOTS||[["R5K1",0,0,1.2],["R5K2",4.2,0,1.2],["R5K3",7.55,0,1.2],["R5K4",10.9,0,1.2],["R5B1",14.25,0.4,1],["R5C",16.8,0,1],["R5P2",20.4,0,1,1.25],["R5M",24.4,0,.72],["R5Z",70.4,0,.85]];
+const SHOTS=window.SHOTS||[["R5A",0,0,1],["R5P2",20.4,0,1,1.25],["R5M",24.4,0,.72],["R5Z",70.4,0,.85]];   // R5A: castle, library, desk and reader as one file (montaje/montar_arranque.py)
 const SHOT_END={R5M:31.2,R5Z:76.2};   // a shot that is not followed by another ends here
 const VN=[...new Set(SHOTS.map(s=>s[0]))],V={};
 VN.forEach(n=>{const v=document.createElement("video");v.muted=true;v.preload="auto";v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("aria-hidden","true");stage.insertBefore(v,$("desk"));V[n]=v});
@@ -170,8 +162,8 @@ function prefetch(){(async()=>{for(const a of[...Object.values(MUS),...Object.va
  const ct=v.currentTime;v.src=URL.createObjectURL(b);v.dataset.b=1;v.load();if(ct)v.currentTime=ct}}catch(e){}}})()}
 const mus=()=>MUS[$("selM").value];
 // long ambiences follow the film clock with short fades: exterior is open air, interior is stone and reverb
-const AMB=[["ext_lluvia",0,9.4,.5],["int_nave",8.8,24.6,.38],["maq_brazos",24.4,31.2,.42],["calma",70.4,78,.4]];
-const ONE=[[0.6,"ext_trueno",.55],[1.0,"ext_cascos",.2],[2.8,"ext_relincho",.1],[8.2,"ventana",.45],[16.9,"int_dedo",.55],[20.1,"int_papeles",.4],[21.0,"int_papeles",.35],[22.8,"int_pluma",.4],[26.8,"maq_orden",.5],[70.5,"int_pluma",.25]];
+const AMB=[["ext_lluvia",0,6,.5],["int_nave",5.2,24.6,.38],["maq_brazos",24.4,31.2,.42],["calma",70.4,78,.4]];
+const ONE=[[0.6,"ext_trueno",.55],[1.0,"ext_cascos",.2],[1.9,"ext_relincho",.1],[4.9,"ventana",.45],[10.8,"int_papeles",.4],[15.6,"int_dedo",.55],[20.1,"int_papeles",.4],[21.0,"int_papeles",.35],[22.8,"int_pluma",.4],[26.8,"maq_orden",.5],[70.5,"int_pluma",.25]];
 function fx(n,v=.5,rate=1){const a=FXA[n];if(!a)return;a.volume=v;a.playbackRate=rate;a.currentTime=0;a.play().catch(()=>{})}
 // ---- the real tool
 let C={s:1,tx:0,ty:0};const K=()=>stage.clientWidth/1600;
@@ -192,7 +184,7 @@ ui.addEventListener("load",()=>{try{Wn().Sky.paused=cam.style.opacity!=="1"}catc
 let CS0=null;
 function go(r){if(!ready())return;const st=Wn().Tool.st;
  if(r==="assumptions"){CS0=CS0||JSON.stringify(st.cs);st.cs=JSON.parse(CS0);Object.assign(st,{v:"dr",peers:"close",yr:[2012,2025],basis:"wn",view:"field",xax:"rev",list:false});st.cs.ex=true}
- if(r==="pricing"){st.pind="all";st.pyr=[2012,2025];st.deal=-1}
+ if(r==="pricing"){st.peers="close";st.pind="all";st.pyr=[2012,2025];st.deal=-1}
  if(r.startsWith("deals")){st.cmpOn=false;st.sel=[];st.open={}}
  const W=Wn(),same=W.location.hash==="#/mavi/"+r;W.MAVI_GO("#/mavi/"+r);if(same)W.Tool.render()}   // same route: redraw, so the inputs work on the reset state
 const route=r=>ready()&&Wn().MAVI_GO("#/mavi/"+r);   // navigate WITHOUT touching the viewer's state
@@ -205,6 +197,7 @@ const pickTw=()=>{const l=twItem();cursorTo(l);const c=$("cur");c.classList.remo
 function cursorTo(sel){const e=typeof sel==="string"?q(sel):sel,c=$("cur");if(!e)return;inView(e);const r=toStage(e.getBoundingClientRect());c.style.opacity=1;c.style.left=(r.l+Math.min(r.w*.5,50))+"px";c.style.top=(r.t+r.h*.6)+"px"}
 const cursorOff=()=>$("cur").style.opacity=0;
 function press(sel){const e=typeof sel==="string"?q(sel):sel;const c=$("cur");c.classList.remove("click");void c.offsetWidth;c.classList.add("click");fx("clic",.6);e&&e.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
+const peer=k=>q(`#sP button[data-k="${k}"]`);   // a "compare with" filter in Assumptions
 const gsRow=()=>{if(!ready())return null;return [...Wn().document.querySelectorAll(".ffrow")].find(r=>/Goldman/.test(r.textContent))};
 // timers that follow the film clock (paused with it, cleared on seek)
 let LATER=[],sub0=null;const later=(dt,f)=>LATER.push([t+dt,f]);
@@ -266,24 +259,24 @@ const CUES=window.CUES||[
  [27.0,()=>{V.R5M.style.filter="brightness(.55)";sheets()}],
  [28.2,()=>transform()],
  [34.6,()=>{go("assumptions");showUI(1);camTo()}],[35.3,()=>{plateOff();deskOff()}],
-  // Assumptions (N4 35.4): your own range against similar deals; then WACC only, like with like
+  // Assumptions (N4 35.4): your own range against similar deals; then each scenario is pressed as the voice names it
   [35.0,()=>cursorTo("#cLo")],[35.6,()=>press("#cLo")],[35.75,()=>type("cLo","8")],[36.3,()=>cursorTo("#cHi")],[36.85,()=>press("#cHi")],[37.0,()=>type("cHi","9.5")],
-  [38.3,()=>{cursorOff();spot("#aRead",8)}],
-  [39.85,()=>spot(q("#sP")&&q("#sP").closest(".ctl"),6)],
-  [42.3,()=>{spot("#sRate",8);cursorTo("#sUn")}],[43.6,()=>press("#sUn")],
-  [45.6,()=>{spot("#aRead",8)}],
-  [46.6,()=>{spot();cursorOff();go("pricing")}],
-  // Pricing (N5 48.0): pick Twitter in the tab itself, the price paid, each bank's range, why these banks
-  [47.6,()=>{camTo();cursorTo("#pDeal")}],[48.1,()=>press("#pDeal")],[48.3,()=>type("pDeal","Twit",.14,true)],
-  [49.1,()=>pickTw()],
-  [49.6,()=>{cursorOff();spot(".paid",8)}],
-  [51.3,()=>spot(".banks",8)],
-  [53.8,()=>spot("#selG",12)],
-  [57.8,()=>{note();spot();go("deals/"+TWi)}],
-  // Deals (N6 59.2): how each bank valued the company; then a bank's own sentence and the filing
-  [59.4,()=>spot("#ffCard",6)],
-  [62.5,()=>{spot();cursorTo(gsRow())}],[63.2,()=>press(gsRow())],[63.7,()=>{spot("#src .quotes",8);cursorOff()}],
-  [65.6,()=>{spot("#src .src-f",6);cursorTo("#src .src-f a")}],
+  [38.0,()=>{cursorOff();spot("#aRead",8)}],
+  [40.85,()=>spot(q("#sP")&&q("#sP").closest(".ctl"),6)],[42.3,()=>cursorTo(peer("industry"))],[43.1,()=>press(peer("industry"))],
+  [43.6,()=>cursorTo(peer("size"))],[44.2,()=>press(peer("size"))],[44.7,()=>cursorTo("#sUn")],[45.4,()=>press("#sUn")],
+  [46.1,()=>{spot("#aRead",8);cursorOff()}],
+  [47.4,()=>{spot();cursorOff();go("pricing")}],
+  // Pricing (N5 48.3): pick Twitter in the tab itself, the price paid, then each bank's range
+  [48.0,()=>{camTo();cursorTo("#pDeal")}],[48.4,()=>press("#pDeal")],[48.55,()=>type("pDeal","Twit",.14,true)],
+  [49.25,()=>pickTw()],
+  [49.7,()=>{cursorOff();spot(".paid",8)}],
+  [51.85,()=>spot(".banks",8)],
+  [54.5,()=>spot("#selG",12)],
+  // Deals (N6 58.7): from the ranges to how each bank got there; then a bank's own sentence and the filing
+  [58.3,()=>{note();spot()}],[59.6,()=>cursorTo("#pOpen")],[60.95,()=>press(null)],[61.1,()=>{cursorOff();go("deals/"+TWi)}],
+  [62.0,()=>spot("#ffCard",6)],
+  [64.0,()=>{spot();cursorTo(gsRow())}],[64.6,()=>press(gsRow())],[65.0,()=>{spot("#src .quotes",8);cursorOff()}],
+  [66.9,()=>{spot("#src .src-f",6);cursorTo("#src .src-f a")}],
   [69.6,()=>{spot();cursorOff();showUI(0)}],
   // back to the investigator: calm, organised; then MAVI opens from his notebook, and at the end it opens for real (handover)
   [70.2,()=>{route("assumptions")}],
@@ -326,7 +319,7 @@ function frame(now){
   if(!fired.has("nar")&&t<NAR.duration){fired.add("nar");NAR.currentTime=t;NAR.play().catch(()=>{})}
   const m=mus();if(!fired.has("mu")&&t<m.duration){fired.add("mu");m.currentTime=t;m.play().catch(()=>{})}
   // music sits well under the voice: lower while the narrator speaks
-  const speaking=AT.some((a,i)=>t>=a-.3&&t<a+LDUR[i]+.3);m.volume=t<8?0:speaking?.16:.34;
+  const speaking=AT.some((a,i)=>t>=a-.3&&t<a+LDUR[i]+.3);m.volume=t<5.2?0:speaking?.16:.34;
   AMB.forEach(([k,a,b,v])=>{const s=FXA[k];const on=t>=a&&t<b;if(on&&s.paused){s.currentTime=Math.min(t-a,(s.duration||1)-.1);s.play().catch(()=>{})}
    if(on){const fade=Math.min(1,(t-a)/.8,(b-t)/1.2);s.volume=Math.max(0,v*fade)}if(!on&&!s.paused)s.pause()});
   videos(true)}
@@ -349,8 +342,9 @@ function seek(to){const was=playing;playing=false;starting=false;t0=null;stopAll
  // the router ignores a route while it is still animating the previous one: re-route, restore the demo state, re-run the later cues
  if(lg>=0)setTimeout(()=>{try{CUES[lg][1]()}catch(e){}},1200);
  setTimeout(()=>{if(!ready())return;const h=Wn().location.hash,st=Wn().Tool.st;
-  if(to>=38.4&&/assumptions/.test(h)){st.cs.rng.dr=[8,9.5];st.cs.ex=false;if(to>=43.6)st.basis="w";Wn().Tool.render()}
-  if(to>=49.1&&/pricing/.test(h)){st.deal=TWi;Wn().Tool.render()}},1700);
+  if(to>=38.4){st.cs.rng.dr=[8,9.5];st.cs.ex=false;if(to>=45.4)st.basis="w";st.peers=to>=47.4||to<43.1?"close":to<44.2?"industry":"size";if(/assumptions/.test(h))Wn().Tool.render()}
+  if(to>=64.6&&/deals/.test(h)){const r=gsRow();r&&!r.classList.contains("on")&&r.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
+  if(to>=49.25&&/pricing/.test(h)){st.deal=TWi;Wn().Tool.render()}},1700);
  setTimeout(()=>CUES.forEach((c,i)=>{if(i>lg&&c[0]<=to&&!/type\(|press\(|sheets\(|transform\(|pageOn\(|pageInk\(/.test(String(c[1])))try{c[1]()}catch(e){}}),2400);
  videos(false);if(was)playing=true;setIcon()}
 // ---- controls
