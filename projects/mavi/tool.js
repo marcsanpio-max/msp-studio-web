@@ -304,11 +304,11 @@ function ladder(obs,sel){const el=$("#pChart"),card=$("#pCard"),W=el.clientWidth
  dfs.append("clipPath").attr("id","clP").append("rect").attr("x",m.l).attr("y",m.t).attr("width",W-m.l-m.r).attr("height",H-m.t-m.b);
  const gX=svg.append("g").attr("class","ax").attr("transform",`translate(0,${H-m.b})`),gG=svg.append("g").attr("class","gridl");
  axisT(svg,(m.l+W-m.r)/2,H-10,small()?"DCF range, % of price paid":"Bank's DCF value, % of the price paid");axisT(svg,18,(m.t+H-m.b)/2,small()?"Narrow ranges top · wide bottom":"Narrow ranges at the top, wide at the bottom",1);
- const P=svg.append("g").attr("clip-path","url(#clP)");
- const bandBg=P.append("g"),glow=P.append("rect").attr("fill","url(#pGlow)"),pl=P.append("line").attr("stroke","var(--gold)").attr("stroke-width",1.8);
+ const plot=svg.append("g").attr("clip-path","url(#clP)");   // not "P": that name is the Pricing view, which a bar click re-renders
+ const bandBg=plot.append("g"),glow=plot.append("rect").attr("fill","url(#pGlow)"),pl=plot.append("line").attr("stroke","var(--gold)").attr("stroke-width",1.8);
  const col=o=>o.flag?"#56656d":ZC[o.z];
- const bars=P.append("g").selectAll("rect").data(obs).join("rect").attr("fill",col).attr("fill-opacity",o=>(o.flag?.35:.75)*(sel?.72:1));
- const sl=P.append("g");
+ const bars=plot.append("g").selectAll("rect").data(obs).join("rect").attr("fill",col).attr("fill-opacity",o=>(o.flag?.35:.75)*(sel?.72:1));
+ const sl=plot.append("g");
  // right edge: share inside by width band, placed next to the rows it describes
  const right=svg.append("g");
  const slT=svg.append("g").attr("id","selG");
