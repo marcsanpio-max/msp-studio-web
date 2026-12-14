@@ -70,5 +70,5 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go("#/mavi/"+
  if(to.k==="me"){Sky.jump("me");show("map",false);show("me",true)}
  else if(to.k==="intro"){Sky.jump("mavi");show("map",false);show("intro",true)}
  else{Sky.jump("mavi");show("map",false);Tool.open(to.tab,to.arg);show("tool",true);Sky.world(.42,1);await Sky.dock(1,emblem,1);Sky.setTool(true)}
- cur=to;busy=false})();
+ cur=to;busy=false;if(pending){pending=null;route()}})();   // a click made while the first page was still docking is not lost
 })();
