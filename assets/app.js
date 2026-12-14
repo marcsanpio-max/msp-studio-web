@@ -22,7 +22,10 @@ if(!LIVE){$(".cta").innerHTML='<p class="soon">MAVI opens once its data review i
 LIVE&&(function intro(){const D=DATA.D,n=D.find(d=>/^Twitter/.test(d.n)&&d.y===2022);
  if(n){$("#openDeal").href="#/mavi/deals/"+D.indexOf(n);$("#openDeal").innerHTML=`Explore a real deal: <b>${n.n.replace(/,? Inc\.?$/,"")}, ${n.y}</b> →`}else $("#openDeal").hidden=true;
  // the cover only presents the site: no figures here, the data is read inside the tool
- $("#scopeLine").innerHTML=`Source: SEC merger proxy statements (DEFM14A), via the open dataset Fairness Ledger 0.1.0 (MIT licence), each figure checked against its filing · 10-year Treasury yields: U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates (CC0 1.0) · Tender offers are not covered yet.`})();
+ $("#scopeLine").innerHTML=`<span class="src-i"><b>SEC merger proxy statements</b> (DEFM14A, EDGAR): public filings the SEC lets anyone copy and redistribute.</span>`+
+  `<span class="src-i"><b>Fairness Ledger 0.1.0</b>: an open dataset of the figures in those filings (MIT licence). MAVI checks each figure against its filing and links to it.</span>`+
+  `<span class="src-i"><b>10-year Treasury yields</b>: U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates (CC0 1.0, public domain).</span>`+
+  `<span class="src-i">No paid or private data. Tender offers are not covered yet.</span>`})();
 
 // ---------- CV: only an authorised PDF; if the file is not there, the button stays off and says so
 // Marc authorised his CV for publication on 2026-12-10 (cv/Marcos_San_Pio_CV.pdf; kept out of the private repo, copied by the export)

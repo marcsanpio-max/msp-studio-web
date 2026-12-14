@@ -524,6 +524,7 @@ html,body{background:radial-gradient(ellipse 70% 60% at 46% 38%,#16242F 0%,#0D17
 .srcs summary::-webkit-details-marker{display:none}
 .srcs summary:hover,.srcs[open] summary{color:var(--ink2)}
 .srcs #scopeLine{margin-top:10px}
+.src-i{display:block;margin-top:6px}.src-i b{color:var(--ink2);font-weight:500}
 #intro .srcs .scope{margin-top:10px}
 /* cover without figures: name, one sentence, a short description, three ways in */
 #intro .intro-sub{margin:0 0 40px;font-size:16px;color:var(--ink2);max-width:470px}
