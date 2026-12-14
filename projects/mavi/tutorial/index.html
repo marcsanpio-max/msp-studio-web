@@ -129,7 +129,7 @@ const APP="../../../index.html#/mavi/assumptions";ui.src=APP;
 const T=80, AT=[1.0,6.77,20.9,23.63,35.4,48.3,58.7,71.4], LDUR=[5.25,13.65,2.23,9.37,11.67,9.1,7.93,4.05];   // voz/pista12.py
 // subtitles in parts, each shown from the moment the voice says it (offsets in s from the line's start, measured on the voice's pauses)
 const SUBS=[[[0,"Imagine you need to value a company… and you're not sure which assumptions to use."]],
- [[0,"A good place to start is what investment banks did in similar deals:"],[4.5,"the discount rates, growth rates and multiples they chose."],[8.37,"It's all public, in SEC filings… but buried across thousands of pages."]],
+ [[0,"A good place to start is what investment banks did in similar deals:"],[4.4,"the discount rates, growth rates and multiples they chose."],[8.37,"It's all public, in SEC filings… but buried across thousands of pages."]],
  [[0,"Finding it by hand would take forever…"]],
  [[0,"…unless something does the reading for you."],[3.4,"MAVI brings together what banks disclosed in US acquisitions… straight from the filings."]],
  [[0,"Start with your own case… and see where your range stands against similar deals."],[5.45,"Then try different scenarios: by industry, by size, by type of rate… and more."]],
@@ -147,14 +147,14 @@ const NAR=new Audio(),MUS={A:new Audio(),B:new Audio()};
 const FXN=["ext_lluvia","ext_cascos","ext_relincho","ext_trueno","ventana","int_nave","int_dedo","int_libro","int_pluma","int_papeles","maq_brazos","maq_orden","transforma","tecla_a","tecla_b","clic","calma"],FXA={};
 // media: streamed, so the Tutorial starts at once; phones get 720p. Then the clips are fetched in the background, in film order,
 // so later cuts never wait. If a clip is still short of data, the film holds on a spinner instead of freezing out of sync.
-const M="media/",Q=matchMedia("(max-width:900px),(max-height:500px)").matches?"720/":"";
-VN.forEach(n=>{V[n].src=`${M}${Q}${n}.mp4`});NAR.preload="auto";NAR.src=M+"vo.mp3";
-Object.entries(MUS).forEach(([k,a])=>{a.preload="auto";a.src=`${M}musica_${k}.mp3`});
-FXN.forEach(n=>{const a=new Audio();a.preload="auto";a.src=`${M}fx/${n}.mp3`;FXA[n]=a});
+const M="media/",MV="?v=fe0da6d7",Q=matchMedia("(max-width:900px),(max-height:500px)").matches?"720/":"";
+VN.forEach(n=>{V[n].src=`${M}${Q}${n}.mp4${MV}`});NAR.preload="auto";NAR.src=M+"vo.mp3"+MV;
+Object.entries(MUS).forEach(([k,a])=>{a.preload="auto";a.src=`${M}musica_${k}.mp3${MV}`});
+FXN.forEach(n=>{const a=new Audio();a.preload="auto";a.src=`${M}fx/${n}.mp3${MV}`;FXA[n]=a});
 const canPlay=a=>new Promise(ok=>{if(a.readyState>=3)return ok();a.addEventListener("canplaythrough",()=>ok(),{once:true});a.addEventListener("canplay",()=>ok(),{once:true});a.load()});
 // the voice is the master clock: it is fetched whole (1.9 MB) so any jump in the timeline lands exactly
 const asBlob=(a,u)=>fetch(u).then(r=>r.blob()).then(b=>{a.src=URL.createObjectURL(b);a.dataset.b=1});
-const essentials=Promise.race([Promise.all([asBlob(NAR,M+"vo.mp3").then(()=>canPlay(NAR)),canPlay(MUS.A),canPlay(V[SHOTS[0][0]])]),new Promise(r=>setTimeout(r,6000))]);
+const essentials=Promise.race([Promise.all([asBlob(NAR,M+"vo.mp3"+MV).then(()=>canPlay(NAR)),canPlay(MUS.A),canPlay(V[SHOTS[0][0]])]),new Promise(r=>setTimeout(r,6000))]);
 // background: both music takes, every clip in film order, the effects; an element playing right now is swapped at its next pause
 function prefetch(){(async()=>{for(const a of[...Object.values(MUS),...Object.values(FXA)])try{const u=a.src,b=await(await fetch(u)).blob();const sw=()=>{if(!a.paused)return setTimeout(sw,500);const ct=a.currentTime;a.src=URL.createObjectURL(b);a.dataset.b=1;a.load();if(ct)a.currentTime=ct};sw()}catch(e){}})();
  (async()=>{for(const x of SHOTS.slice(1)){const v=V[x[0]];if(v.dataset.b)continue;
@@ -162,8 +162,8 @@ function prefetch(){(async()=>{for(const a of[...Object.values(MUS),...Object.va
  const ct=v.currentTime;v.src=URL.createObjectURL(b);v.dataset.b=1;v.load();if(ct)v.currentTime=ct}}catch(e){}}})()}
 const mus=()=>MUS[$("selM").value];
 // long ambiences follow the film clock with short fades: exterior is open air, interior is stone and reverb
-const AMB=[["ext_lluvia",0,6,.5],["int_nave",5.2,24.6,.38],["maq_brazos",24.4,31.2,.42],["calma",70.4,78,.4]];
-const ONE=[[0.6,"ext_trueno",.55],[1.0,"ext_cascos",.2],[1.9,"ext_relincho",.1],[4.9,"ventana",.45],[10.8,"int_papeles",.4],[15.6,"int_dedo",.55],[20.1,"int_papeles",.4],[21.0,"int_papeles",.35],[22.8,"int_pluma",.4],[26.8,"maq_orden",.5],[70.5,"int_pluma",.25]];
+const AMB=[["ext_lluvia",0,6,.14],["int_nave",5.2,24.6,.38],["maq_brazos",24.4,31.2,.42],["calma",70.4,78,.4]];
+const ONE=[[0.6,"ext_trueno",.3],[1.0,"ext_cascos",.2],[1.9,"ext_relincho",.1],[4.9,"ventana",.45],[10.8,"int_papeles",.4],[15.6,"int_dedo",.55],[20.1,"int_papeles",.4],[21.0,"int_papeles",.35],[22.8,"int_pluma",.4],[26.8,"maq_orden",.5],[70.5,"int_pluma",.25]];
 function fx(n,v=.5,rate=1){const a=FXA[n];if(!a)return;a.volume=v;a.playbackRate=rate;a.currentTime=0;a.play().catch(()=>{})}
 // ---- the real tool
 let C={s:1,tx:0,ty:0};const K=()=>stage.clientWidth/1600;
