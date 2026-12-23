@@ -1,7 +1,7 @@
 /* MAVI — a small .xlsx writer (no library). One workbook, one or more sheets, MAVI colours,
    real number formats (%, x, $, dates) and SEC links as HYPERLINK formulas. Stored zip, no compression.
    sheet = {name, title, sub, cols:[{h, w, f}], rows:[[...]], notes:[...]}
-   f: text · bold · pct (value given in %, e.g. 10.5) · x (multiple) · usd ($ per share) · musd ($ m) · date (yyyy-mm-dd) · link (url) · num1 */
+   f: text · bold · pct (value given in %, e.g. 10.5) · x (multiple) · usd ($ per share) · musd ($M) · date (from yyyy-mm-dd, shown as Jul 2, 2015) · link (url) · num1 */
 (() => {
 const enc = new TextEncoder();
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0 } return t })();
@@ -26,7 +26,7 @@ const col = i => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = Stri
 const S = { text: 4, bold: 12, pct: 5, x: 6, usd: 7, musd: 8, date: 9, link: 10, num1: 11 };
 const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<numFmts count="6"><numFmt numFmtId="164" formatCode="0.00%"/><numFmt numFmtId="165" formatCode="0.0&quot;x&quot;"/><numFmt numFmtId="166" formatCode="&quot;$&quot;#,##0.00"/><numFmt numFmtId="167" formatCode="&quot;$&quot;#,##0&quot; m&quot;"/><numFmt numFmtId="168" formatCode="yyyy-mm-dd"/><numFmt numFmtId="169" formatCode="0.0"/></numFmts>
+<numFmts count="6"><numFmt numFmtId="164" formatCode="0.0#%"/><numFmt numFmtId="165" formatCode="0.0#&quot;x&quot;"/><numFmt numFmtId="166" formatCode="&quot;$&quot;#,##0.00"/><numFmt numFmtId="167" formatCode="&quot;$&quot;#,##0&quot;M&quot;"/><numFmt numFmtId="168" formatCode="mmm d, yyyy"/><numFmt numFmtId="169" formatCode="#,##0.0"/></numFmts>
 <fonts count="6"><font><sz val="10"/><color rgb="FF1B2A33"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="15"/><color rgb="FF14232E"/><name val="Calibri"/><family val="2"/></font><font><u/><sz val="10"/><color rgb="FF1F6FA8"/><name val="Calibri"/><family val="2"/></font><font><i/><sz val="9"/><color rgb="FF6B7C85"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="10"/><color rgb="FF14232E"/><name val="Calibri"/><family val="2"/></font></fonts>
 <fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF14232E"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF6F0E4"/><bgColor indexed="64"/></patternFill></fill></fills>
 <borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="medium"><color rgb="FFC9A86A"/></bottom><diagonal/></border><border><left/><right/><top/><bottom style="hair"><color rgb="FFD5DCE0"/></bottom><diagonal/></border></borders>

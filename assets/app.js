@@ -19,7 +19,7 @@ const LIVE=!!window.DATA;
 // Every Tutorial entry leads there. The old step-by-step tour (tour.js) is kept only as an internal backup.
 const TUTORIAL_URL="projects/mavi/tutorial/",tutorial=()=>{location.href=TUTORIAL_URL};
 if(!LIVE){$(".cta").innerHTML='<p class="soon">MAVI opens once its data review is complete.</p>';$("#openDeal").hidden=true;$(".intro-sub").textContent="Discount rates, growth and value ranges, bank by bank, each one linked to its SEC filing. Source: SEC merger proxy statements (DEFM14A), via the open dataset Fairness Ledger (MIT licence).";$("#toTour").hidden=true}
-const longDate=s=>new Date(s+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+const longDate=s=>new Date(s+"T12:00:00Z").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
 // method and limits: one short panel, the same in the three views
 LIVE&&(()=>{const m=$("#method"),D=DATA.D.filter(d=>d.same==null),y=D.map(d=>d.y);
  $("#mData").textContent=`${D.length.toLocaleString("en-US")} US mergers, ${Math.min(...y)} to ${Math.max(...y)}, from the merger proxies (DEFM14A) filed with the SEC up to ${longDate(DATA.A.hasta)}. Every deal links to its filing.`;

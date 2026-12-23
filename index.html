@@ -11,7 +11,7 @@ f();L.addEventListener?L.addEventListener('change',f):L.addListener(f);addEventL
 <meta property="og:image" content="https://msanpiostudio.com/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=0d1b01ed">
+<link rel="stylesheet" href="assets/site.css?v=6937441a">
 </head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
 
@@ -67,20 +67,20 @@ f();L.addEventListener?L.addEventListener('change',f):L.addListener(f);addEventL
   <h2 id="mTitle">Method and limits</h2>
   <dl>
     <dt>Data</dt><dd id="mData"></dd>
-    <dt>Bank ranges</dt><dd>Each range is one bank’s own analysis for its client, the seller or the buyer. It is an estimate, not an offer or the final price.</dd>
-    <dt>Counting</dt><dd>In Assumptions and in Deals, each deal counts once: the median of its banks. A median needs 10 deals, and a deal is never compared with itself. In Pricing, percentages count bank ranges, so a deal with two banks counts twice.</dd>
+    <dt>Bank ranges</dt><dd>Each range is one bank’s own analysis for its client, the seller or the buyer. It is an estimate, not an offer or the final price. When a bank shows several cases, MAVI takes its base case. Ranges that count the savings expected from the merger, or come from another method, are set aside.</dd>
+    <dt>Counting</dt><dd>In Assumptions and in Deals, each deal counts once: the median of its banks. A median needs 10 deals. A past deal is never compared with itself; your own case is compared with every deal. In Pricing, percentages count bank ranges, so a deal with two banks counts twice.</dd>
     <dt>Comparables</dt><dd>“In line” means inside the middle 50% of deals. The answer can change with the group, so MAVI shows four: by industry, by size, both, or all deals. None is the right one by default.</dd>
     <dt>Rates</dt><dd>WACC, cost of equity and rates whose type the filing does not state are shown apart and never mixed.</dd>
     <dt>Filters</dt><dd>Year is the year of the proxy. “Same size” means half to double your revenue. Revenue and margin are those of the last annual report filed before the proxy.</dd>
-    <dt>Pricing</dt><dd>Only all-cash deals and ranges from a discounted cash flow analysis. “Price paid” is the price agreed in the filing; some deals later changed or did not close.</dd>
+    <dt>Pricing</dt><dd>Results count only all-cash deals and ranges from a discounted cash flow analysis. When part of the price is paid in shares, MAVI shows the total value stated in the filing, with its date, and leaves it out of the results: that total moves with the buyer’s share price. “Price paid” is the price agreed in the filing; some deals later changed or did not close.</dd>
     <dt>Limits</dt><dd>Only US deals with a shareholder vote and a published analysis. Tender offers are not covered. Software reads the filings and checks every figure against its sentence; figures we could not confirm are set aside and marked. This is context, not investment advice.</dd>
   </dl>
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script src="projects/mavi/data/mavi.js?v=0d1b01ed"></script>
-<script src="assets/sky.js?v=0d1b01ed"></script>
-<script src="projects/mavi/xlsx.js?v=0d1b01ed"></script>
-<script src="projects/mavi/tool.js?v=0d1b01ed"></script>
-<script src="assets/app.js?v=0d1b01ed"></script>
+<script src="projects/mavi/data/mavi.js?v=895fbbe7"></script>
+<script src="assets/sky.js?v=6937441a"></script>
+<script src="projects/mavi/xlsx.js?v=6937441a"></script>
+<script src="projects/mavi/tool.js?v=6937441a"></script>
+<script src="assets/app.js?v=6937441a"></script>
 </body></html>

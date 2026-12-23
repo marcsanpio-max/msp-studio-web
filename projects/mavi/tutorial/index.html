@@ -211,7 +211,7 @@ const skyRes=()=>{try{const S=Wn().Sky,m=Math.max(.5,Math.min(2,K()*(devicePixel
 ui.addEventListener("load",()=>{try{Wn().Sky.paused=cam.style.opacity!=="1"}catch(e){}skyRes()});
 let CS0=null;
 function go(r){if(!ready())return;const st=Wn().Tool.st;
- if(r==="assumptions"){CS0=CS0||JSON.stringify(st.cs);st.cs=JSON.parse(CS0);Object.assign(st,{v:"dr",peers:"close",yr:YRS.slice(),basis:"w",view:"field",xax:"rev",list:false});st.cs.ex=true}
+ if(r==="assumptions"){CS0=CS0||JSON.stringify(st.cs);st.cs=JSON.parse(CS0);Object.assign(st,{v:"dr",peers:"close",yr:YRS.slice(),basis:"w",view:"field",xax:"rev",list:false})}
  if(r==="pricing"){st.peers="close";st.pind="all";st.pyr=YRS.slice();st.deal=-1}
  if(r.startsWith("deals")){st.cmpOn=false;st.sel=[];st.open={}}
  const W=Wn(),same=W.location.hash==="#/mavi/"+r;W.MAVI_GO("#/mavi/"+r);if(same)W.Tool.render()}   // same route: redraw, so the inputs work on the reset state
@@ -381,7 +381,7 @@ function seek(to){const was=playing;playing=false;starting=false;t0=null;stopAll
  // the router ignores a route while it is still animating the previous one: re-route, restore the demo state, re-run the later cues
  if(lg>=0)setTimeout(()=>{try{CUES[lg][1]()}catch(e){}},1200);
  setTimeout(()=>{if(!ready())return;const h=Wn().location.hash,st=Wn().Tool.st;
-  if(to>=38.4){st.cs.rng.dr=[8,9.5];st.cs.ex=false;st.peers=to>=47.4||to<43.1?"close":to<44.2?"industry":"size";if(/assumptions/.test(h))Wn().Tool.render()}
+  if(to>=38.4){st.cs.rng.dr=[8,9.5];st.cs.self=st.cs.src=null;st.peers=to>=47.4||to<43.1?"close":to<44.2?"industry":"size";if(/assumptions/.test(h))Wn().Tool.render()}
   if(to>=64.6&&/deals/.test(h)){const r=gsRow();r&&!r.classList.contains("on")&&r.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
   if(to>=49.25&&/pricing/.test(h)){st.deal=TWi;Wn().Tool.render()}},1700);
  setTimeout(()=>CUES.forEach((c,i)=>{if(lg>=0&&i>lg&&c[0]<=to&&!/type\(|press\(|sheets\(|transform\(|pageOn\(|pageInk\(/.test(String(c[1])))try{c[1]()}catch(e){}}),2400);
