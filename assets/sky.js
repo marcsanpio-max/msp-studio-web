@@ -65,7 +65,7 @@ function makeNeb(){const W=200,H=120,c=document.createElement("canvas");c.width=
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const X=i/W,Y=j/H,v=fb(X*5+2,Y*4+9),band=Math.exp(-((Y-(.5-.35*(X-.6)))**2)/.03),a=cl((v-.45)*1.6,0,1)*(.25+.75*band)*Math.sin(Math.PI*X)*Math.sin(Math.PI*Y),c=mx3([22,52,64],[120,104,92],cl((v-.5)*2.2,0,1));
   im.data.set([c[0],c[1],c[2],255*a],(j*W+i)*4)}x.putImageData(im,0,0);return c}
 
-function size(){dpr=Math.min(2,devicePixelRatio||1);w=innerWidth;h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);bk=document.createElement("canvas");bk.width=w*dpr;bk.height=h*dpr;bx_=bk.getContext("2d");bx_.setTransform(dpr,0,0,dpr,0,0);bkOK=false}
+function size(){dpr=Math.min(Sky.maxDpr||2,devicePixelRatio||1);w=innerWidth;h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);bk=document.createElement("canvas");bk.width=w*dpr;bk.height=h*dpr;bx_=bk.getContext("2d");bx_.setTransform(dpr,0,0,dpr,0,0);bkOK=false}
 // camera targets
 function targets(){const sx=MG[0]*w,top=sculptTop(),R=sculptR(),small=w<720;
  const hr=Math.min(.07*w,90)+Math.min(520,.86*w)+70;let zM=small?1.2:cl((h*.21)/R,1.3,1.9);

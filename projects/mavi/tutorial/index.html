@@ -1,5 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MAVI — Tutorial</title>
+<meta name="description" content="An 80-second video that shows MAVI at work: how two banks valued Twitter in 2022, read from the SEC filing.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:site_name" content="MSP Studio"><meta property="og:url" content="https://msanpiostudio.com/projects/mavi/tutorial/">
+<meta property="og:title" content="MAVI: the 80-second tutorial"><meta property="og:description" content="An 80-second video that shows MAVI at work: how two banks valued Twitter in 2022, read from the SEC filing.">
+<meta property="og:image" content="https://msanpiostudio.com/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <style>
@@ -7,9 +12,9 @@
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:400 14px/1.4 Geist,system-ui,sans-serif;overflow:hidden}
 /* the player: the 16:9 stage fills the window (letterboxed); controls float over it and hide while playing */
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
-#player{position:relative;width:min(100vw,177.78vh);user-select:none;-webkit-user-select:none}
+#player{position:relative;width:min(100vw,177.78vh);width:min(100vw,177.78dvh);user-select:none;-webkit-user-select:none}
 #player:fullscreen{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#000}
-#player:fullscreen #stage{width:min(100vw,177.78vh)}
+#player:fullscreen #stage{width:min(100vw,177.78vh)}#player:-webkit-full-screen{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#000}
 :root:fullscreen #player{width:min(100vw,177.78vh)}
 #stage{position:relative;width:100%;aspect-ratio:16/9;margin:0 auto;background:#000;overflow:hidden;cursor:pointer}
 #player.idle #stage{cursor:none}
@@ -30,14 +35,28 @@ video.on{opacity:1}
 .page em.ink{background-size:100% 100%}
 .page.on{opacity:.92}
 /* sorted documents leaving the machine */
-.slip{position:absolute;width:30%;padding:1.1% 1.4%;background:#EFE6D2;color:#1d1b17;font:400 clamp(9px,1.12vw,17px)/1.42 Newsreader,Georgia,serif;box-shadow:0 18px 40px #000a,inset 0 0 40px #c9b48a55;opacity:0;
- transform:translate(var(--fx),var(--fy)) scale(.35) rotate(var(--r));transition:opacity .9s,transform 1.6s cubic-bezier(.2,.7,.2,1),filter .8s;z-index:2}
+.slip{position:absolute;width:42%;box-sizing:border-box;padding:1% 1.4%;background:#EFE6D2;color:#1d1b17;font:400 clamp(6px,1.3cqw,19px)/1.38 Newsreader,Georgia,serif;box-shadow:0 18px 40px #000a,inset 0 0 40px #c9b48a55;opacity:0;
+ transform:translate(var(--fx),var(--fy)) scale(.35) rotate(var(--r));transition:opacity .7s,transform 1.1s cubic-bezier(.2,.7,.2,1),filter .8s;z-index:2}
 .slip.on{opacity:1;transform:translate(0,0) scale(1) rotate(var(--r))}
-.slip .who{font:500 clamp(7px,.72vw,11px) 'Geist Mono';letter-spacing:.06em;text-transform:uppercase;color:#6d604a;margin-bottom:.45em}
-.slip .src{font:400 clamp(6px,.62vw,10px) 'Geist Mono';color:#7d7160;margin-top:.5em;border-top:1px solid #cdbf9f;padding-top:.35em}
+.slip .who{font:500 clamp(5px,.85cqw,12px) 'Geist Mono';letter-spacing:.06em;text-transform:uppercase;color:#6d604a;margin-bottom:.45em}
+.slip .src{font:400 clamp(5px,.72cqw,10px) 'Geist Mono';color:#7d7160;margin-top:.5em;border-top:1px solid #cdbf9f;padding-top:.35em}
 .slip em{font-style:normal;background:linear-gradient(transparent 82%,#5b2b1c 82%,#5b2b1c 92%,transparent 92%)}
 .slip em.lit{background:#fff3d6;box-shadow:0 0 0 3px #fff3d6,0 0 24px #fff6e0;transition:background .6s,box-shadow .6s}
 .slip.dim{filter:brightness(.35) blur(1px)}
+/* the Goldman Sachs sheet is the one to read: larger, gold edge, its rate spelled out above the sentence */
+.slip.hero{width:56%;font-size:clamp(7px,1.6cqw,23px);box-shadow:0 0 0 3px var(--gold),0 0 34px #f1ddba55,0 18px 40px #000a}
+.slip.hero .big{font:600 clamp(14px,3.4cqw,48px)/1.15 'Geist Mono';color:#5b2b1c;margin:0 0 .2em}
+.slip.hero em{background:#ffd978}
+.fig.hero{color:var(--gold)}
+/* the Twitter 2022 reading card over Pricing (0:54): price paid and both ranges, large, drawn from the data */
+#tw{position:absolute;left:11%;top:15%;width:47%;box-sizing:border-box;padding:1.8cqw 2.2cqw;border-radius:8px;background:rgba(8,15,20,.97);border:1px solid #3A4B55;box-shadow:0 18px 50px #000c;font:400 clamp(8px,1.35cqw,19px)/1.3 Geist;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;pointer-events:none;z-index:7}
+#tw.on{opacity:1;visibility:visible}
+#tw .h{color:var(--mut)}#tw .p{font:400 clamp(16px,3.6cqw,50px)/1.15 'Geist Mono';color:var(--gold);margin:.1em 0 .35em}
+#tw .r{display:flex;justify-content:space-between;gap:1em;margin-top:.55em;white-space:nowrap}#tw .r b{font:500 1.12em 'Geist Mono'}
+#tw .t{position:relative;height:.6em;margin-top:.25em;background:#1b2830;border-radius:2px}
+#tw .t i{position:absolute;top:0;bottom:0;background:#B9C6CC;border-radius:2px}#tw .t u{position:absolute;top:-.25em;bottom:-.25em;width:2px;margin-left:-1px;background:var(--gold)}
+#tw .f{margin-top:.8em;font-size:.82em;color:var(--mut)}
+@media (max-aspect-ratio:1/1){#tw{left:6%;top:6%;width:88%;font-size:3.2cqw}#tw .p{font-size:7cqw}}
 .fig{position:absolute;transition-property:left,top,transform,opacity!important;font:600 clamp(11px,1.5vw,22px) 'Geist Mono';color:#EDF2F1;text-shadow:0 0 14px #fff6;white-space:nowrap;pointer-events:none;transition:all 1.9s cubic-bezier(.6,0,.2,1);z-index:3}
 #plate{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0E1A22 0,#05080B 70%);opacity:0;transition:opacity 1.4s;pointer-events:none;z-index:2}
 #axis{position:absolute;left:12%;right:12%;top:72%;height:1px;background:#3A4B55;opacity:0;transition:opacity .8s;z-index:3}
@@ -60,7 +79,8 @@ body.open #lbT{transform:translateY(-100%)}body.open #lbB{transform:translateY(1
 #sub span{background:rgba(0,0,0,.62);padding:.12em .45em;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #player:not(.idle) #sub{bottom:calc(5% + 46px)}
 body.open #sub{opacity:0}
-#desk{position:absolute;inset:0;pointer-events:none;z-index:1}
+#desk{position:absolute;inset:0;pointer-events:none;z-index:1;container-type:inline-size}
+#stage{container-type:inline-size}
 #cam{z-index:4}#spot{z-index:5}#frame{z-index:6}#cur,#note{z-index:7}.lb{z-index:8}
 /* controls (YouTube-like): progress bar, play, time; subtitles and full screen on the right */
 #ctl{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 8px;background:linear-gradient(transparent,rgba(0,0,0,.72));transition:opacity .3s;z-index:15}
@@ -96,7 +116,7 @@ body.open #sub{opacity:0}
 #load{position:absolute;left:0;right:0;top:calc(50% + 56px);text-align:center;font:12px 'Geist Mono';color:var(--mut);z-index:16;pointer-events:none}
 body.still #ctl,body.still #top,body.still #big,body.still #load{display:none}
 /* portrait phones: the picture is short, so subtitles sit just under it */
-@media (max-aspect-ratio:1/1){#player{width:100vw}#sub{top:calc(100% + 14px);bottom:auto!important;padding:0 6%;font-size:16px;line-height:1.4}#sub span{background:none}
+@media (max-aspect-ratio:1/1){#player{width:100vw}#sub{top:calc(100% + 14px);bottom:auto!important;padding:0 6%;font-size:16px;line-height:1.4}#sub span{background:none}#player:fullscreen #sub{top:calc(50% + 28.125vw + 14px)}
  #ctl{padding:18px 6px 2px}#row button{width:36px;height:32px}#row svg{width:20px;height:20px}#tm{font-size:12px}#big{width:64px;height:64px;margin:-32px 0 0 -32px}#big svg{width:26px;height:26px}#top{padding:8px 10px 18px}}
 </style></head><body>
 <div id="wrap"><div id="player">
@@ -104,6 +124,7 @@ body.still #ctl,body.still #top,body.still #big,body.still #load{display:none}
  <div id="desk"></div><div id="plate"></div><div id="axis"></div>
  <div id="cam" inert><iframe id="ui" title="MAVI, driven by the tutorial" tabindex="-1"></iframe></div>
  <div id="spot"></div><div id="frame"></div><div id="note"></div><div id="cur"></div>
+ <div id="tw" aria-live="off"></div>
  <div class="lb" id="lbT"></div><div class="lb" id="lbB"></div><div id="fade"></div>
 </div>
 <div id="sub" aria-live="off"></div>
@@ -111,7 +132,7 @@ body.still #ctl,body.still #top,body.still #big,body.still #load{display:none}
 <button id="big" aria-label="Play" disabled><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
 <div id="flash"><svg viewBox="0 0 24 24"></svg></div><div id="spin"></div><div id="load">Loading…</div>
 <div id="ctl">
- <div id="tl" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="80" tabindex="0"><i id="tlb"></i><i id="tlp"></i><b></b></div>
+ <div id="tl" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="80" aria-valuenow="0" aria-valuetext="0:00 of 1:20" tabindex="0"><i id="tlb"></i><i id="tlp"></i><b></b></div>
  <div id="row"><button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></button><span id="tm">0:00 / 1:20</span><span class="sp"></span>
   <label id="rev" hidden>music <select id="selM"><option value="A">take A</option><option value="B">take B</option></select></label>
   <button id="cc" aria-pressed="true" aria-label="Subtitles"><span>CC</span></button>
@@ -125,6 +146,7 @@ body.still #ctl,body.still #top,body.still #big,body.still #load{display:none}
    with its URL); every bar uses the bank's real range; the demo is the real tool (p12) in an iframe, driven like a user would. */
 const $=id=>document.getElementById(id),stage=$("stage"),cam=$("cam"),ui=$("ui"),D=DATA.D,P=new URLSearchParams(location.search);
 const TWi=D.findIndex(d=>/^Twitter/.test(d.n)&&d.y===2022);
+const YRS=[Math.min(...D.map(d=>d.y)),Math.max(...D.map(d=>d.y))];   // every year in the data, as the app does
 const APP="../../../index.html#/mavi/assumptions";ui.src=APP;
 const T=80, AT=[1.0,6.77,20.9,23.63,35.4,48.3,58.7,71.4], LDUR=[5.25,13.65,2.23,9.37,11.67,9.1,7.93,4.05];   // voz/pista12.py
 // subtitles in parts, each shown from the moment the voice says it (offsets in s from the line's start, measured on the voice's pauses)
@@ -147,23 +169,27 @@ const NAR=new Audio(),MUS={A:new Audio(),B:new Audio()};
 const FXN=["ext_lluvia","ext_cascos","ext_relincho","ext_trueno","ventana","int_nave","int_dedo","int_libro","int_pluma","int_papeles","maq_brazos","maq_orden","transforma","tecla_a","tecla_b","clic","calma"],FXA={};
 // media: streamed, so the Tutorial starts at once; phones get 720p. Then the clips are fetched in the background, in film order,
 // so later cuts never wait. If a clip is still short of data, the film holds on a spinner instead of freezing out of sync.
-const M="media/",MV="?v=fe0da6d7",Q=matchMedia("(max-width:900px),(max-height:500px)").matches?"720/":"";
-VN.forEach(n=>{V[n].src=`${M}${Q}${n}.mp4${MV}`});NAR.preload="auto";NAR.src=M+"vo.mp3"+MV;
-Object.entries(MUS).forEach(([k,a])=>{a.preload="auto";a.src=`${M}musica_${k}.mp3${MV}`});
-FXN.forEach(n=>{const a=new Audio();a.preload="auto";a.src=`${M}fx/${n}.mp3${MV}`;FXA[n]=a});
+const M="media/",MV="?v=06c99ac1",Q=matchMedia("(max-width:900px),(max-height:500px)").matches?"720/":"";
+// every file is downloaded once: only the opening clip is streamed; the rest is fetched whole and handed to its element as a blob
+const URLS=new Map(),GOT=new Map();NAR.preload="auto";URLS.set(NAR,M+"vo.mp3"+MV);
+Object.entries(MUS).forEach(([k,a])=>{a.preload="auto";URLS.set(a,`${M}musica_${k}.mp3${MV}`)});
+FXN.forEach(n=>{const a=new Audio();a.preload="auto";URLS.set(a,`${M}fx/${n}.mp3${MV}`);FXA[n]=a});
+VN.forEach((n,i)=>{const u=`${M}${Q}${n}.mp4${MV}`;if(i)URLS.set(V[n],u);else V[n].src=u});
+// a dropped connection never leaves the film waiting: the voice and the clips are asked for again, up to three times
+[NAR,...VN.map(n=>V[n])].forEach((el,i)=>{let k=0;el.addEventListener("error",()=>{if(k<3&&el.getAttribute("src"))setTimeout(()=>{el.src=i===1?`${M}${Q}${VN[0]}.mp4${MV}`:URLS.get(el);el.load()},1200*++k)})});
 const canPlay=a=>new Promise(ok=>{if(a.readyState>=3)return ok();a.addEventListener("canplaythrough",()=>ok(),{once:true});a.addEventListener("canplay",()=>ok(),{once:true});a.load()});
 // the voice is the master clock: it is fetched whole (1.9 MB) so any jump in the timeline lands exactly
-const asBlob=(a,u)=>fetch(u).then(r=>r.blob()).then(b=>{a.src=URL.createObjectURL(b);a.dataset.b=1});
-const essentials=Promise.race([Promise.all([asBlob(NAR,M+"vo.mp3"+MV).then(()=>canPlay(NAR)),canPlay(MUS.A),canPlay(V[SHOTS[0][0]])]),new Promise(r=>setTimeout(r,6000))]);
-// background: both music takes, every clip in film order, the effects; an element playing right now is swapped at its next pause
-function prefetch(){(async()=>{for(const a of[...Object.values(MUS),...Object.values(FXA)])try{const u=a.src,b=await(await fetch(u)).blob();const sw=()=>{if(!a.paused)return setTimeout(sw,500);const ct=a.currentTime;a.src=URL.createObjectURL(b);a.dataset.b=1;a.load();if(ct)a.currentTime=ct};sw()}catch(e){}})();
- (async()=>{for(const x of SHOTS.slice(1)){const v=V[x[0]];if(v.dataset.b)continue;
- try{const b=await(await fetch(v.src)).blob();if(!v.classList.contains("on")&&!(playing&&x[1]-t<4&&x[1]+(v.duration||9)>t)){   // never swap a clip that is about to play or playing: it would reload and stall
- const ct=v.currentTime;v.src=URL.createObjectURL(b);v.dataset.b=1;v.load();if(ct)v.currentTime=ct}}catch(e){}}})()}
+// load() is asked by the background queue and by a jump to a later shot: the same promise, so never two requests
+const load=el=>{let p=GOT.get(el);if(!p&&URLS.has(el)){const u=URLS.get(el);if(el.tagName==="VIDEO")el.addEventListener("loadeddata",()=>{if(!playing&&ready0)videos(false)},{once:true});   // a paused jump shows the right frame once the clip arrives
+ p=fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{el.src=URL.createObjectURL(b);el.dataset.b=1;el.load()},()=>{el.src=u;el.load()});GOT.set(el,p)}return p||Promise.resolve()};
+const essentials=Promise.race([Promise.all([load(NAR).then(()=>canPlay(NAR)),load(MUS.A).then(()=>canPlay(MUS.A)),canPlay(V[SHOTS[0][0]])]),new Promise(r=>setTimeout(r,6000))]);
+// background: every clip in film order, then the effects; the second music take only for the private review
+function prefetch(){(async()=>{for(const a of Object.values(FXA))await load(a);if(P.has("review"))load(MUS.B)})();
+ (async()=>{for(const x of SHOTS.slice(1))await load(V[x[0]])})()}
 const mus=()=>MUS[$("selM").value];
 // long ambiences follow the film clock with short fades: exterior is open air, interior is stone and reverb
-const AMB=[["ext_lluvia",0,6,.14],["int_nave",5.2,24.6,.38],["maq_brazos",24.4,31.2,.42],["calma",70.4,78,.4]];
-const ONE=[[0.6,"ext_trueno",.3],[1.0,"ext_cascos",.2],[1.9,"ext_relincho",.1],[4.9,"ventana",.45],[10.8,"int_papeles",.4],[15.6,"int_dedo",.55],[20.1,"int_papeles",.4],[21.0,"int_papeles",.35],[22.8,"int_pluma",.4],[26.8,"maq_orden",.5],[70.5,"int_pluma",.25]];
+const AMB=[["ext_lluvia",0,6,.06],["int_nave",5.2,24.6,.38],["maq_brazos",24.4,31.2,.42],["calma",70.4,78,.4]];
+const ONE=[[0.6,"ext_trueno",.2],[1.0,"ext_cascos",.14],[1.9,"ext_relincho",.1],[4.9,"ventana",.45],[10.8,"int_papeles",.4],[15.6,"int_dedo",.55],[20.1,"int_papeles",.4],[21.0,"int_papeles",.35],[22.8,"int_pluma",.4],[26.8,"maq_orden",.5],[70.5,"int_pluma",.25]];
 function fx(n,v=.5,rate=1){const a=FXA[n];if(!a)return;a.volume=v;a.playbackRate=rate;a.currentTime=0;a.play().catch(()=>{})}
 // ---- the real tool
 let C={s:1,tx:0,ty:0};const K=()=>stage.clientWidth/1600;
@@ -180,11 +206,13 @@ function note(txt,sel){const n=$("note");if(!txt){n.style.opacity=0;return}const
  if(e){const r=toStage(e.getBoundingClientRect()),Wd=stage.clientWidth,H=stage.clientHeight,nw=n.offsetWidth,nh=n.offsetHeight;
   let l=Math.min(Wd-nw-10,Math.max(10,r.l)),t=r.t-nh-12;if(t<H*.1)t=r.t+r.h+12;n.style.left=l+"px";n.style.top=Math.min(t,H*.8-nh)+"px"}}
 const showUI=on=>{cam.style.opacity=on?1:0;try{Wn().Sky.paused=!on}catch(e){}};
-ui.addEventListener("load",()=>{try{Wn().Sky.paused=cam.style.opacity!=="1"}catch(e){}});
+// MAVI is drawn at 1600 px and shown scaled down: its animated sky gets only the pixels the screen really shows (a phone: about a quarter)
+const skyRes=()=>{try{const S=Wn().Sky,m=Math.max(.5,Math.min(2,K()*(devicePixelRatio||1)));if(S.maxDpr!==m){S.maxDpr=m;Wn().dispatchEvent(new Event("resize"))}}catch(e){}};
+ui.addEventListener("load",()=>{try{Wn().Sky.paused=cam.style.opacity!=="1"}catch(e){}skyRes()});
 let CS0=null;
 function go(r){if(!ready())return;const st=Wn().Tool.st;
- if(r==="assumptions"){CS0=CS0||JSON.stringify(st.cs);st.cs=JSON.parse(CS0);Object.assign(st,{v:"dr",peers:"close",yr:[2012,2025],basis:"wn",view:"field",xax:"rev",list:false});st.cs.ex=true}
- if(r==="pricing"){st.peers="close";st.pind="all";st.pyr=[2012,2025];st.deal=-1}
+ if(r==="assumptions"){CS0=CS0||JSON.stringify(st.cs);st.cs=JSON.parse(CS0);Object.assign(st,{v:"dr",peers:"close",yr:YRS.slice(),basis:"w",view:"field",xax:"rev",list:false});st.cs.ex=true}
+ if(r==="pricing"){st.peers="close";st.pind="all";st.pyr=YRS.slice();st.deal=-1}
  if(r.startsWith("deals")){st.cmpOn=false;st.sel=[];st.open={}}
  const W=Wn(),same=W.location.hash==="#/mavi/"+r;W.MAVI_GO("#/mavi/"+r);if(same)W.Tool.render()}   // same route: redraw, so the inputs work on the reset state
 const route=r=>ready()&&Wn().MAVI_GO("#/mavi/"+r);   // navigate WITHOUT touching the viewer's state
@@ -203,13 +231,13 @@ const gsRow=()=>{if(!ready())return null;return [...Wn().document.querySelectorA
 let LATER=[],sub0=null;const later=(dt,f)=>LATER.push([t+dt,f]);
 // ---- AI shots: preroll + hard cut + drift correction
 function shotAt(tt){let s=null;SHOTS.forEach(x=>{if(tt>=x[1])s=x});if(s&&!SHOTS.some(x=>x[1]>s[1]&&tt>=x[1])){const end=SHOT_END[s[0]];if(end&&tt>=end)return null}return s}
-function videos(play){const s=shotAt(t);
+function videos(play){const s=shotAt(t);if(s&&ready0)load(V[s[0]]);   // a jump ahead of the queue asks for its clip now
  SHOTS.forEach(x=>{const v=V[x[0]],act=s&&s[0]===x[0]&&s[1]===x[1];if(!act)return;
   const want=x[2]+(t-x[1])*x[3],d=want-v.currentTime;if(!play){if(Math.abs(d)>.04&&want<v.duration)v.currentTime=want}else if(Math.abs(d)>.6&&want<v.duration)v.currentTime=want;else{const r=Math.abs(d)<.1?x[3]:+(x[3]*(1+(d>0?.04:-.04))).toFixed(3);if(v.playbackRate!==r)v.playbackRate=r}   // small drift is left alone; larger drift is closed at a fixed, gentle 4 %
    if(play&&v.paused&&want<v.duration-.04)v.play().catch(()=>{});if(!play&&!v.paused)v.pause()});
  VN.forEach(n=>{const on=s&&s[0]===n;V[n].classList.toggle("on",!!on);if(!on&&!V[n].paused)V[n].pause()});
  // preroll the next shot: seek it to its first frame half a second early so the cut has a decoded frame ready
- const nx=SHOTS.find(x=>x[1]>t&&x[1]-t<.6);if(nx){const v=V[nx[0]];if(!v.classList.contains("on")&&Math.abs(v.currentTime-nx[2])>.02)v.currentTime=nx[2]}}
+ const nx=SHOTS.find(x=>x[1]>t&&x[1]-t<.6);if(nx){const v=V[nx[0]];if(ready0)load(v);if(!v.classList.contains("on")&&Math.abs(v.currentTime-nx[2])>.02)v.currentTime=nx[2]}}
 // ---- real SEC sentences on the POV pages: a homography maps the text box onto the page quad (stage %, measured on the clip)
 function quad(el,w,h,pts){const W=stage.clientWidth,H=stage.clientHeight,p=pts.map(([x,y])=>[x*W/100,y*H/100]);
  const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=p,dx1=x1-x2,dx2=x3-x2,dy1=y1-y2,dy2=y3-y2,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;
@@ -231,16 +259,17 @@ function pageOn(k){const [i,pts,w,h]=PAGES[k];const d=document.createElement("di
 const pageInk=k=>{const e=document.querySelector(`.page[data-k="${k}"] em`);e&&e.classList.add("ink")};
 // ---- sorted documents leave the machine; their highlighted figures become the bank's real range on a real axis
 const DRS=[0,2,1];   // Aetna·Lazard 7–8%, Slack·Qatalyst 8.25–9.75%, Twitter·Goldman Sachs 10–12% (all stated as WACC)
-const SLOT=[[8,14,-3],[36,22,1.5],[64,12,3]];
+const SLOT=[[4,12,-1.2],[54,12,1.2],[22,43,0]];   // two on top, Goldman Sachs below: no sheet covers another
 let slips={};
-function sheets(){DRS.forEach((i,k)=>later(k*.45,()=>{const [l,tp,r]=SLOT[k],d=document.createElement("div");d.className="slip";d.innerHTML=exHTML(EXC[i]);
+function sheets(){DRS.forEach((i,k)=>later(k*.45,()=>{const [l,tp,r]=SLOT[k],d=document.createElement("div"),e=EXC[i],hero=/Goldman/.test(e.bank),small=stage.clientWidth<700;d.className=hero?"slip hero":"slip";
+ d.innerHTML=(hero?`<div class="big">${e.dr[0].toFixed(1)}% to ${e.dr[1].toFixed(1)}%</div>`:"")+exHTML(e,small?45:110,small?35:80);
  Object.assign(d.style,{left:l+"%",top:tp+"%"});d.style.setProperty("--r",r+"deg");d.style.setProperty("--fx",(78-l)+"vw");d.style.setProperty("--fy","10vh");$("desk").appendChild(d);slips[i]=d;
  requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add("on")));fx("int_papeles",.35,1+.1*k)}))}
 const AX=[4,16],xp=v=>12+76*(v-AX[0])/(AX[1]-AX[0]);
 function axis(){const a=$("axis");a.innerHTML=[4,6,8,10,12,14,16].map(v=>`<span style="left:${(v-4)/12*100}%">${v}%</span>`).join("")+"<i>discount rate stated by the bank (WACC)</i>";a.style.opacity=1}
 function transform(){fx("transforma",.5);const st=stage.getBoundingClientRect();
  DRS.forEach((i,k)=>{const e=EXC[i],s=slips[i],em=s&&s.querySelector("em");if(!em)return;em.classList.add("lit");
-  later(.6,()=>{const r=em.getBoundingClientRect(),f=document.createElement("div");f.className="fig";f.textContent=`${e.dr[0]}–${e.dr[1]}%`;f.style.left=(r.left-st.left)+"px";f.style.top=(r.top-st.top+r.height*.1)+"px";f.style.opacity=0;stage.appendChild(f);
+  later(.6,()=>{const r=em.getBoundingClientRect(),f=document.createElement("div");f.className=/Goldman/.test(e.bank)?"fig hero":"fig";f.textContent=`${e.dr[0]}–${e.dr[1]}%`;f.style.left=(r.left-st.left)+"px";f.style.top=(r.top-st.top+r.height*.1)+"px";f.style.opacity=0;stage.appendChild(f);
    const b=document.createElement("div");b.className="bar";b.innerHTML=`<b>${esc(dealName(e))} ${e.year} · ${esc(e.bank)}</b>`;const top=40+k*9;
    Object.assign(b.style,{left:xp((e.dr[0]+e.dr[1])/2)+"%",width:"0%",top:top+"%"});stage.appendChild(b);
    later(.2+k*.3,()=>{f.style.opacity=1;f.style.left=(xp(e.dr[1])/100*st.width+12)+"px";f.style.top=(top/100*st.height-4)+"px";f.style.transform="scale(.8)"});
@@ -250,20 +279,25 @@ function fromNotebook(){const W=stage.clientWidth,H=stage.clientHeight,s0=K()*.1
  cam.style.transform=`translate(${W*.52-800*s0}px,${H*.66-450*s0}px) scale(${s0})`;void cam.offsetWidth;cam.style.transition="";requestAnimationFrame(()=>{showUI(1);camTo()})}
 function plateOff(){$("plate").style.opacity=0;$("axis").style.opacity=0;document.querySelectorAll(".bar,.fig").forEach(e=>{e.style.opacity=0;setTimeout(()=>e.remove(),900)})}
 function deskOff(){$("desk").innerHTML="";slips={}}
+// Twitter 2022, read from the data: price paid and each bank's DCF value per share, on one scale
+function twCard(on){const el=$("tw"),d=D[TWi];if(!on||!d){el.classList.remove("on");return}
+ const B=d.B.filter(b=>b.v),all=B.flatMap(b=>b.v).concat(d.of),lo=Math.min(...all)*.9,hi=Math.max(...all)*1.05,x=v=>100*(v-lo)/(hi-lo),m=v=>"$"+v.toFixed(2);
+ el.innerHTML=`<div class="h">Twitter · ${d.y} · price paid per share</div><div class="p">${m(d.of)}</div>`+B.map(b=>`<div class="r"><span>${esc(b.a)}</span><b>${m(b.v[0])}–${m(b.v[1])}</b></div><div class="t"><i style="left:${x(b.v[0])}%;width:${x(b.v[1])-x(b.v[0])}%"></i><u style="left:${x(d.of)}%"></u></div>`).join("")+`<div class="f">Each bank's own DCF analysis, not the price paid (gold line).</div>`;
+ el.classList.add("on")}
 // ---- the cut (times in film seconds)
 const CUES=window.CUES||[
  // POV: the real sentences sit on his pages, each a different deal, bank and metric
  [20.9,()=>pageOn(0)],[21.5,()=>pageInk(0)],[21.6,()=>pageOn(1)],[22.2,()=>pageInk(1)],[22.3,()=>pageOn(2)],[22.9,()=>pageInk(2)],[23.0,()=>pageOn(3)],[23.6,()=>pageInk(3)],
  [24.4,()=>deskOff()],
  // the machine sorts; three sorted sheets (all discount rates stated as WACC) come out
- [27.0,()=>{V.R5M.style.filter="brightness(.55)";sheets()}],
- [28.2,()=>transform()],
+ [26.6,()=>{V.R5M.style.filter="brightness(.55)";sheets()}],
+ [30.2,()=>transform()],   // about three seconds with the three sheets still, before they turn into bars
  [34.6,()=>{go("assumptions");showUI(1);camTo()}],[35.3,()=>{plateOff();deskOff()}],
   // Assumptions (N4 35.4): your own range against similar deals; then each scenario is pressed as the voice names it
   [35.0,()=>cursorTo("#cLo")],[35.6,()=>press("#cLo")],[35.75,()=>type("cLo","8")],[36.3,()=>cursorTo("#cHi")],[36.85,()=>press("#cHi")],[37.0,()=>type("cHi","9.5")],
   [38.0,()=>{cursorOff();spot("#aRead",8)}],
   [40.85,()=>spot(q("#sP")&&q("#sP").closest(".ctl"),6)],[42.3,()=>cursorTo(peer("industry"))],[43.1,()=>press(peer("industry"))],
-  [43.6,()=>cursorTo(peer("size"))],[44.2,()=>press(peer("size"))],[44.7,()=>cursorTo("#sUn")],[45.4,()=>press("#sUn")],
+  [43.6,()=>cursorTo(peer("size"))],[44.2,()=>press(peer("size"))],[44.7,()=>cursorTo('#sB button[data-k="c"]')],[45.4,()=>spot("#sRate",6)],   // the type of rate is pointed at, not changed: WACC all the way, same comparables as at the end
   [46.1,()=>{spot("#aRead",8);cursorOff()}],
   [47.4,()=>{spot();cursorOff();go("pricing")}],
   // Pricing (N5 48.3): pick Twitter in the tab itself, the price paid, then each bank's range
@@ -271,10 +305,11 @@ const CUES=window.CUES||[
   [49.25,()=>pickTw()],
   [49.7,()=>{cursorOff();spot(".paid",8)}],
   [51.85,()=>spot(".banks",8)],
-  [54.5,()=>spot("#selG",12)],
+  [54.0,()=>{spot();twCard(true)}],   // the price paid and both ranges, large enough to read, until the deal is opened
+  [60.9,()=>twCard(false)],
   // Deals (N6 58.7): from the ranges to how each bank got there; then a bank's own sentence and the filing
-  [58.3,()=>{note();spot()}],[59.6,()=>cursorTo("#pOpen")],[60.95,()=>press(null)],[61.1,()=>{cursorOff();go("deals/"+TWi)}],
-  [62.0,()=>spot("#ffCard",6)],
+  [58.3,()=>{note()}],[59.6,()=>cursorTo("#pOpen")],[60.95,()=>press(null)],[61.1,()=>{cursorOff();go("deals/"+TWi)}],
+  [62.0,()=>spot("#ffCard",2)],
   [64.0,()=>{spot();cursorTo(gsRow())}],[64.6,()=>press(gsRow())],[65.0,()=>{spot("#src .quotes",8);cursorOff()}],
   [66.9,()=>{spot("#src .src-f",6);cursorTo("#src .src-f a")}],
   [69.6,()=>{spot();cursorOff();showUI(0)}],
@@ -285,10 +320,13 @@ const CUES=window.CUES||[
 // ---- playback (narration = master clock). playing = the viewer's intent; t0 = the clock runs (it holds while a clip buffers)
 let t0=null,t=0,fired=new Set(),playing=false,starting=false,bad=0,handed=false,ready0=false;
 const PL=$("player"),fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+// the bar, the clock and what a screen reader hears, all from one place
+let ariaS=-1;function showPos(v){$("tm").textContent=`${fmt(v)} / ${fmt(T)}`;$("tlp").style.width=(100*v/T)+"%";$("tl").querySelector("b").style.left=(100*v/T)+"%";
+ const s=Math.floor(v);if(s!==ariaS){ariaS=s;$("tl").setAttribute("aria-valuenow",s);$("tl").setAttribute("aria-valuetext",`${fmt(s)} of ${fmt(T)}`)}}
 const ICON={play:'<path d="M7 4.5v15l12.5-7.5z"/>',pause:'<path d="M6.5 4.5h4v15h-4zm7 0h4v15h-4z"/>'};
 function allAudio(){return [NAR,...Object.values(MUS),...Object.values(FXA)]}
 function stopAll(){allAudio().forEach(a=>a.pause());VN.forEach(k=>V[k].pause())}
-function reset(){fired=new Set();LATER=[];showUI(0);camTo();spot();note();cursorOff();deskOff();plateOff();document.body.classList.remove("open");$("sub").innerHTML="";VN.forEach(n=>V[n].style.filter="")}
+function reset(){fired=new Set();LATER=[];showUI(0);camTo();spot();note();cursorOff();twCard(false);deskOff();plateOff();document.body.classList.remove("open");$("sub").innerHTML="";VN.forEach(n=>V[n].style.filter="")}
 // the clip on screen and the voice must have data before the clock runs; a short stall shows the spinner and holds the film
 const canRun=()=>{const s=shotAt(t),v=s&&V[s[0]];if(v&&v.readyState<3&&!v.ended&&s[2]+(t-s[1])*s[3]<(v.duration||99)-.1)return false;if(!NAR.dataset.b&&t<(NAR.duration||T)-.2&&NAR.readyState<3)return false;return true};   // the voice is held in memory once loaded: no buffering to wait for
 function hold(){t0=null;stopAll();$("spin").hidden=false}
@@ -303,7 +341,8 @@ function start(){starting=true;$("spin").hidden=true;const s=shotAt(t),v=s&&V[s[
 function setIcon(){$("play").innerHTML=`<svg viewBox="0 0 24 24">${playing?ICON.pause:ICON.play}</svg>`;$("play").setAttribute("aria-label",playing?"Pause":"Play")}
 function flash(k){const f=$("flash");f.querySelector("svg").innerHTML=ICON[k];f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
 // mobile browsers let a page play sound only from a tap: the first tap unlocks every audio element at once
-let unlocked=false;function unlock(){if(unlocked)return;unlocked=true;allAudio().forEach(a=>{if(a===NAR)return;a.muted=true;a.play().then(()=>{a.pause();a.muted=false},()=>{a.muted=false})})}
+let unlocked=false;function unlock(){if(unlocked)return;unlocked=true;allAudio().forEach(a=>{if(a===NAR)return;if(!a.getAttribute("src"))a.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";   // still downloading: unlock it with silence
+ a.muted=true;a.play().then(()=>{a.pause();a.muted=false},()=>{a.muted=false})})}
 function toggle(){if(!ready0)return;unlock();$("big").hidden=true;
  if(playing){playing=false;starting=false;t0=null;stopAll();flash("pause")}
  else{if(t>=T-.05){t=0;reset();handed=false}playing=true;flash("play")}
@@ -311,7 +350,7 @@ function toggle(){if(!ready0)return;unlock();$("big").hidden=true;
 function frame(now){
  if(playing&&t0===null&&!starting&&canRun())start();
  if(t0!==null){if(!canRun()){bad=bad||now;if(now-bad>300){hold();bad=0}}else bad=0}
- if(t0!==null&&!NAR.paused&&!NAR.ended&&NAR.currentTime>0)t0=now-NAR.currentTime*1000;
+ if(t0!==null&&!NAR.paused&&!NAR.ended&&NAR.currentTime>0){const w=now-NAR.currentTime*1000,d=w-t0;t0=Math.abs(d)>250?w:t0+d*.08}   // follow the voice smoothly: its clock ticks coarsely on some phones
  if(t0!==null){t=Math.min(T,(now-t0)/1000);
   CUES.forEach((c,i)=>{if(t>=c[0]&&!fired.has(i)){fired.add(i);try{c[1]()}catch(e){console.warn(e)}}});
   ONE.forEach(([a,n,v],i)=>{if(t>=a&&!fired.has("o"+i)){fired.add("o"+i);if(t-a<.3)fx(n,v)}});
@@ -324,13 +363,13 @@ function frame(now){
    if(on){const fade=Math.min(1,(t-a)/.8,(b-t)/1.2);s.volume=Math.max(0,v*fade)}if(!on&&!s.paused)s.pause()});
   videos(true)}
  const li=AT.findIndex((a,i)=>t>=a&&t<a+LDUR[i]+.4),pt=li>=0?SUBS[li].filter(x=>t>=AT[li]+x[0]).pop():null,sx=CC&&pt?pt[1]:"";if(sub0!==sx){sub0=sx;$("sub").innerHTML=sx?`<span>${sx}</span>`:""}
- if(!drag){$("tm").textContent=`${fmt(t)} / ${fmt(T)}`;$("tlp").style.width=(100*t/T)+"%";$("tl").querySelector("b").style.left=(100*t/T)+"%"}
+ if(!drag)showPos(t)
  const bu=VN.reduce((s,n)=>s+(V[n].buffered.length?1:0),0)/VN.length;$("tlb").style.width=Math.max(100*t/T,100*bu)+"%";
  if(t0!==null&&t>=T){t0=null;playing=false;stopAll();setIcon();handover()}
  requestAnimationFrame(frame)}
 // the end: the real MAVI opens full screen in this tab, with the state the demo left (case, filters, view)
 function handover(){if(handed||document.body.classList.contains("still"))return;handed=true;
- try{const st=Wn().Tool.st;sessionStorage.setItem("mavi.handover",JSON.stringify({cs:st.cs,v:st.v,peers:st.peers,yr:st.yr,basis:st.basis,view:st.view,xax:st.xax,deal:TWi}))}catch(e){}
+ try{const st=Wn().Tool.st;sessionStorage.setItem("mavi.handover",JSON.stringify({cs:st.cs,v:st.v,peers:st.peers,yr:st.yr,basis:"w",view:st.view,xax:st.xax,deal:TWi}))}catch(e){}
  $("fade").style.opacity=1;setTimeout(()=>{location.href=APP},650)}
 // seek: replays every cue up to that time (state of the real tool included), then continues
 // runs pending timers at once, in order, so each cue's end state lands before the next cue (timers made inside timers included)
@@ -342,10 +381,10 @@ function seek(to){const was=playing;playing=false;starting=false;t0=null;stopAll
  // the router ignores a route while it is still animating the previous one: re-route, restore the demo state, re-run the later cues
  if(lg>=0)setTimeout(()=>{try{CUES[lg][1]()}catch(e){}},1200);
  setTimeout(()=>{if(!ready())return;const h=Wn().location.hash,st=Wn().Tool.st;
-  if(to>=38.4){st.cs.rng.dr=[8,9.5];st.cs.ex=false;if(to>=45.4)st.basis="w";st.peers=to>=47.4||to<43.1?"close":to<44.2?"industry":"size";if(/assumptions/.test(h))Wn().Tool.render()}
+  if(to>=38.4){st.cs.rng.dr=[8,9.5];st.cs.ex=false;st.peers=to>=47.4||to<43.1?"close":to<44.2?"industry":"size";if(/assumptions/.test(h))Wn().Tool.render()}
   if(to>=64.6&&/deals/.test(h)){const r=gsRow();r&&!r.classList.contains("on")&&r.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
   if(to>=49.25&&/pricing/.test(h)){st.deal=TWi;Wn().Tool.render()}},1700);
- setTimeout(()=>CUES.forEach((c,i)=>{if(i>lg&&c[0]<=to&&!/type\(|press\(|sheets\(|transform\(|pageOn\(|pageInk\(/.test(String(c[1])))try{c[1]()}catch(e){}}),2400);
+ setTimeout(()=>CUES.forEach((c,i)=>{if(lg>=0&&i>lg&&c[0]<=to&&!/type\(|press\(|sheets\(|transform\(|pageOn\(|pageInk\(/.test(String(c[1])))try{c[1]()}catch(e){}}),2400);
  videos(false);if(was)playing=true;setIcon()}
 // ---- controls
 let CC=true;try{CC=localStorage.getItem("mavi.cc")!=="off"}catch(e){}
@@ -356,15 +395,18 @@ $("stage").onclick=()=>toggle();
 const fsOK=document.fullscreenEnabled||document.webkitFullscreenEnabled;if(!fsOK)$("fs").hidden=true;
 const fsToggle=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
  const req=el=>{const f=el.requestFullscreen||el.webkitRequestFullscreen;try{return Promise.resolve(f.call(el))}catch(e){return Promise.reject(e)}};
- req(PL).catch(()=>req(document.documentElement)).catch(()=>{})};
+ req(PL).catch(()=>req(document.documentElement)).then(()=>{if(matchMedia("(pointer:coarse)").matches&&screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{})}).catch(()=>{})};
+const fsOff=()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)try{screen.orientation.unlock()}catch(e){}};document.addEventListener("fullscreenchange",fsOff);document.addEventListener("webkitfullscreenchange",fsOff);
 $("fs").onclick=e=>{e.stopPropagation();fsToggle()};$("stage").ondblclick=e=>{e.preventDefault();if(fsOK)fsToggle()};
 // controls hide after a moment of stillness while playing; any movement or tap brings them back
 let idleT=null;function poke(){PL.classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{if(playing&&!drag)PL.classList.add("idle")},2600)}
 PL.addEventListener("mousemove",poke);PL.addEventListener("touchstart",poke,{passive:true});PL.addEventListener("mouseleave",()=>{if(playing)PL.classList.add("idle")});
 // progress bar: drag to preview, release to jump (the demo state is rebuilt for that moment)
 let drag=false;const tl=$("tl"),at=e=>{const r=tl.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*T};
-tl.onpointerdown=e=>{e.stopPropagation();drag=true;tl.classList.add("drag");tl.setPointerCapture(e.pointerId);const v=at(e);$("tlp").style.width=(100*v/T)+"%";tl.querySelector("b").style.left=(100*v/T)+"%";$("tm").textContent=`${fmt(v)} / ${fmt(T)}`};
-tl.onpointermove=e=>{if(!drag)return;const v=at(e);$("tlp").style.width=(100*v/T)+"%";tl.querySelector("b").style.left=(100*v/T)+"%";$("tm").textContent=`${fmt(v)} / ${fmt(T)}`;poke()};
+tl.onpointerdown=e=>{e.stopPropagation();drag=true;tl.classList.add("drag");tl.setPointerCapture(e.pointerId);showPos(at(e))};
+tl.onpointermove=e=>{if(!drag)return;showPos(at(e));poke()};
+// keys of a slider, on top of the player's own left and right arrows
+tl.onkeydown=e=>{const to={Home:0,End:T-.1,ArrowDown:t-5,ArrowUp:t+5,PageDown:t-10,PageUp:t+10}[e.key];if(to===undefined||!ready0)return;e.preventDefault();seek(Math.max(0,Math.min(T-.1,to)));showPos(t)};
 tl.onpointerup=e=>{if(!drag)return;drag=false;tl.classList.remove("drag");if(ready0){unlock();seek(at(e))}};
 tl.onclick=e=>e.stopPropagation();$("ctl").onclick=e=>e.stopPropagation();$("top").onclick=e=>e.stopPropagation();
 addEventListener("keydown",e=>{if(!ready0||e.target.tagName==="SELECT")return;const k=e.key.toLowerCase();
@@ -372,8 +414,9 @@ addEventListener("keydown",e=>{if(!ready0||e.target.tagName==="SELECT")return;co
  else if(k==="arrowright"||k==="arrowleft"){e.preventDefault();seek(Math.max(0,Math.min(T-.1,t+(k==="arrowright"?5:-5))))}});
 // music takes: a private review choice only (?review), until the final take is chosen
 if(P.has("review"))$("rev").hidden=false;
-$("selM").onchange=()=>{MUS.A.pause();MUS.B.pause();fired.delete("mu")};
-addEventListener("resize",()=>{camTo();document.querySelectorAll(".page").forEach(d=>{const [i,pts,w,h]=PAGES[d.dataset.k];quad(d,w,h,pts)})});
+$("selM").onchange=()=>{load(mus());MUS.A.pause();MUS.B.pause();fired.delete("mu")};
+const relay=()=>{camTo();skyRes();document.querySelectorAll(".page").forEach(d=>{const [i,pts,w,h]=PAGES[d.dataset.k];quad(d,w,h,pts)})};
+addEventListener("resize",relay);addEventListener("orientationchange",()=>{setTimeout(relay,150);setTimeout(relay,500)});
 setIcon();
 essentials.then(()=>{ready0=true;$("big").disabled=false;$("spin").hidden=true;$("load").remove();videos(false);prefetch();
  const a=parseFloat(P.get("at"));if(a>=0){seek(a);setTimeout(()=>document.body.classList.add("still"),50)}

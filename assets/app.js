@@ -19,11 +19,17 @@ const LIVE=!!window.DATA;
 // Every Tutorial entry leads there. The old step-by-step tour (tour.js) is kept only as an internal backup.
 const TUTORIAL_URL="projects/mavi/tutorial/",tutorial=()=>{location.href=TUTORIAL_URL};
 if(!LIVE){$(".cta").innerHTML='<p class="soon">MAVI opens once its data review is complete.</p>';$("#openDeal").hidden=true;$(".intro-sub").textContent="Discount rates, growth and value ranges, bank by bank, each one linked to its SEC filing. Source: SEC merger proxy statements (DEFM14A), via the open dataset Fairness Ledger (MIT licence).";$("#toTour").hidden=true}
+const longDate=s=>new Date(s+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+// method and limits: one short panel, the same in the three views
+LIVE&&(()=>{const m=$("#method"),D=DATA.D.filter(d=>d.same==null),y=D.map(d=>d.y);
+ $("#mData").textContent=`${D.length.toLocaleString("en-US")} US mergers, ${Math.min(...y)} to ${Math.max(...y)}, from the merger proxies (DEFM14A) filed with the SEC up to ${longDate(DATA.A.hasta)}. Every deal links to its filing.`;
+ $("#methodBtn").onclick=()=>m.showModal();m.querySelector(".x").onclick=()=>m.close();m.onclick=e=>{if(e.target===m)m.close()}})();
 LIVE&&(function intro(){const D=DATA.D,n=D.find(d=>/^Twitter/.test(d.n)&&d.y===2022);
  if(n){$("#openDeal").href="#/mavi/deals/"+D.indexOf(n);$("#openDeal").innerHTML=`Explore a real deal: <b>${n.n.replace(/,? Inc\.?$/,"")}, ${n.y}</b> →`}else $("#openDeal").hidden=true;
  // the cover only presents the site: no figures here, the data is read inside the tool
  $("#scopeLine").innerHTML=`<span class="src-i"><b>SEC merger proxy statements</b> (DEFM14A, EDGAR): public filings the SEC lets anyone copy and redistribute.</span>`+
-  `<span class="src-i"><b>Fairness Ledger 0.1.0</b>: an open dataset of the figures in those filings (MIT licence). MAVI checks each figure against its filing and links to it.</span>`+
+  `<span class="src-i"><b>Fairness Ledger</b>: an open dataset of the figures in those filings (MIT licence), release 0.1.0 up to 2025. Later filings are read with its open-source extractor. MAVI checks each figure against its filing and links to it.</span>`+
+  (DATA.A?`<span class="src-i">Filings through <b>${longDate(DATA.A.hasta)}</b>.</span>`:"")+
   `<span class="src-i"><b>10-year Treasury yields</b>: U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates (CC0 1.0, public domain).</span>`+
   `<span class="src-i">No paid or private data. Tender offers are not covered yet.</span>`})();
 

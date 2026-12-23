@@ -1,9 +1,17 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>/* a phone turned sideways gets the desktop layout, scaled to fit the screen like a laptop; upright, the phone layout */
+(function(){var m=document.querySelector('meta[name=viewport]'),L=matchMedia('(orientation:landscape)');if(!matchMedia('(pointer:coarse)').matches)return;
+function f(){var c=Math.min(screen.width,screen.height)<=500&&L.matches?'width=1280':'width=device-width,initial-scale=1';if(m.content!==c)m.content=c}
+f();L.addEventListener?L.addEventListener('change',f):L.addListener(f);addEventListener('orientationchange',function(){setTimeout(f,60)})})();</script>
 <title>MSP Studio — finance, data and AI projects</title>
+<meta name="description" content="MAVI shows the discount rates, growth and value ranges that banks used in real US mergers, each figure linked to its SEC filing. By Marcos San Pío.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:site_name" content="MSP Studio"><meta property="og:url" content="https://msanpiostudio.com/">
+<meta property="og:title" content="MAVI: how banks valued real US mergers"><meta property="og:description" content="MAVI shows the discount rates, growth and value ranges that banks used in real US mergers, each figure linked to its SEC filing.">
+<meta property="og:image" content="https://msanpiostudio.com/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=87c1e61c">
+<link rel="stylesheet" href="assets/site.css?v=0d1b01ed">
 </head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
 
@@ -11,7 +19,7 @@
 <div id="map" class="layer">
   <div class="sig"><b>MSP STUDIO</b><span>Finance, data and AI projects</span><small class="made" tabindex="0" title="MAVI was built with Claude Opus 5.5 (Anthropic), with Sonnet 5.5 for smaller tasks. The hours are an estimate. The spend is what was paid beyond existing subscriptions: the domain, the narrator's voice (ElevenLabs) and the video shots (Higgsfield).">MAVI: about 50 hours with Claude&nbsp;Opus&nbsp;5.5 · €21 spent of a&nbsp;€100&nbsp;budget</small></div>
   <button class="stop stop-me" id="toMe"><b>Marcos San Pío</b><span>About me</span></button>
-  <button class="stop stop-mavi" id="toMavi"><b>MAVI</b><span>Merger valuation assumptions</span></button>
+  <button class="stop stop-mavi" id="toMavi"><b>MAVI</b><span>Check your valuation assumptions</span></button>
   <button class="stop stop-tour" id="toTour"><b>Tutorial</b><span>80-second video</span></button>
 </div>
 
@@ -30,8 +38,8 @@
 <section id="intro" class="layer panel-layer" aria-label="MAVI">
   <div class="intro-box">
     <div class="intro-name">MAVI</div>
-    <p class="intro-lede">Check a valuation assumption against what banks actually used in real US mergers.</p>
-    <p class="intro-sub">Discount rates, growth and value ranges, bank by bank, each one linked to its SEC filing.</p>
+    <p class="intro-lede">How do your valuation assumptions compare with what investment banks used in similar deals?</p>
+    <p class="intro-sub">Enter a discount rate, a growth rate or an exit multiple. MAVI sets it against real US mergers, each figure linked to its SEC filing.</p>
     <div class="cta"><button class="btn" id="openMavi">Open MAVI</button></div>
     <a class="deal-link" id="openDeal" href="#/mavi/deals">Explore a real deal</a>
     <details class="srcs"><summary>Built only on public data, free to reuse</summary><p class="scope" id="scopeLine"></p></details>
@@ -48,17 +56,31 @@
       <button role="tab" data-tab="pricing">Pricing</button>
       <button role="tab" data-tab="deals">Deals</button>
     </nav>
-    <div class="bar-r"><button class="link" id="tourBtn" title="An 80-second video that shows MAVI at work">Tutorial</button><button class="link" id="mapBtn">← Map</button></div>
+    <div class="bar-r"><button class="link" id="methodBtn" title="Where the figures come from, how they are counted and what they cannot tell you">Method</button><button class="link" id="tourBtn" title="An 80-second video that shows MAVI at work">Tutorial</button><button class="link" id="mapBtn" aria-label="Back to the map">←<span> Map</span></button></div>
   </header>
   <main id="view"></main>
 </section>
 
 <div id="tip" hidden></div>
 
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="projects/mavi/data/mavi.js?v=87c1e61c"></script>
-<script src="assets/sky.js?v=87c1e61c"></script>
-<script src="projects/mavi/xlsx.js?v=87c1e61c"></script>
-<script src="projects/mavi/tool.js?v=87c1e61c"></script>
-<script src="assets/app.js?v=87c1e61c"></script>
+<dialog id="method" aria-labelledby="mTitle"><button class="x" aria-label="Close">×</button>
+  <h2 id="mTitle">Method and limits</h2>
+  <dl>
+    <dt>Data</dt><dd id="mData"></dd>
+    <dt>Bank ranges</dt><dd>Each range is one bank’s own analysis for its client, the seller or the buyer. It is an estimate, not an offer or the final price.</dd>
+    <dt>Counting</dt><dd>In Assumptions and in Deals, each deal counts once: the median of its banks. A median needs 10 deals, and a deal is never compared with itself. In Pricing, percentages count bank ranges, so a deal with two banks counts twice.</dd>
+    <dt>Comparables</dt><dd>“In line” means inside the middle 50% of deals. The answer can change with the group, so MAVI shows four: by industry, by size, both, or all deals. None is the right one by default.</dd>
+    <dt>Rates</dt><dd>WACC, cost of equity and rates whose type the filing does not state are shown apart and never mixed.</dd>
+    <dt>Filters</dt><dd>Year is the year of the proxy. “Same size” means half to double your revenue. Revenue and margin are those of the last annual report filed before the proxy.</dd>
+    <dt>Pricing</dt><dd>Only all-cash deals and ranges from a discounted cash flow analysis. “Price paid” is the price agreed in the filing; some deals later changed or did not close.</dd>
+    <dt>Limits</dt><dd>Only US deals with a shareholder vote and a published analysis. Tender offers are not covered. Software reads the filings and checks every figure against its sentence; figures we could not confirm are set aside and marked. This is context, not investment advice.</dd>
+  </dl>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<script src="projects/mavi/data/mavi.js?v=0d1b01ed"></script>
+<script src="assets/sky.js?v=0d1b01ed"></script>
+<script src="projects/mavi/xlsx.js?v=0d1b01ed"></script>
+<script src="projects/mavi/tool.js?v=0d1b01ed"></script>
+<script src="assets/app.js?v=0d1b01ed"></script>
 </body></html>
