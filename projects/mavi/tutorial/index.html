@@ -282,7 +282,7 @@ function deskOff(){$("desk").innerHTML="";slips={}}
 // Twitter 2022, read from the data: price paid and each bank's DCF value per share, on one scale
 function twCard(on){const el=$("tw"),d=D[TWi];if(!on||!d){el.classList.remove("on");return}
  const B=d.B.filter(b=>b.v),all=B.flatMap(b=>b.v).concat(d.of),lo=Math.min(...all)*.9,hi=Math.max(...all)*1.05,x=v=>100*(v-lo)/(hi-lo),m=v=>"$"+v.toFixed(2);
- el.innerHTML=`<div class="h">Twitter · ${d.y} · price paid per share</div><div class="p">${m(d.of)}</div>`+B.map(b=>`<div class="r"><span>${esc(b.a)}</span><b>${m(b.v[0])}–${m(b.v[1])}</b></div><div class="t"><i style="left:${x(b.v[0])}%;width:${x(b.v[1])-x(b.v[0])}%"></i><u style="left:${x(d.of)}%"></u></div>`).join("")+`<div class="f">Each bank's own DCF analysis, not the price paid (gold line).</div>`;
+ el.innerHTML=`<div class="h">Twitter · ${d.y} · deal price per share</div><div class="p">${m(d.of)}</div>`+B.map(b=>`<div class="r"><span>${esc(b.a)}</span><b>${m(b.v[0])}–${m(b.v[1])}</b></div><div class="t"><i style="left:${x(b.v[0])}%;width:${x(b.v[1])-x(b.v[0])}%"></i><u style="left:${x(d.of)}%"></u></div>`).join("")+`<div class="f">Each bank's own DCF analysis, not the deal price (gold line).</div>`;
  el.classList.add("on")}
 // ---- the cut (times in film seconds)
 const CUES=window.CUES||[

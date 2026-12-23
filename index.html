@@ -11,13 +11,14 @@ f();L.addEventListener?L.addEventListener('change',f):L.addListener(f);addEventL
 <meta property="og:image" content="https://msanpiostudio.com/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=a16bef20">
+<link rel="stylesheet" href="assets/site.css?v=885bc448">
 </head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <!-- ============ MAP ============ -->
 <div id="map" class="layer">
-  <div class="sig"><b>MSP STUDIO</b><span>Finance, data and AI projects</span><small class="made" tabindex="0" title="MAVI was built with Claude Opus 5.5 (Anthropic), with Sonnet 5.5 for smaller tasks. The hours are an estimate. The spend is what was paid beyond existing subscriptions: the domain, the narrator's voice (ElevenLabs) and the video shots (Higgsfield).">MAVI: about 50 hours with Claude&nbsp;Opus&nbsp;5.5 · €21 spent of a&nbsp;€100&nbsp;budget</small></div>
+  <a class="go" href="#/mavi/assumptions">Open MAVI <span aria-hidden="true">→</span></a>
+  <div class="sig"><b>MSP STUDIO</b><span>Finance, data and AI projects</span><small class="made" title="The hours are an estimate. The spend is what was paid beyond existing subscriptions: the domain, the narrator's voice and the video shots.">MAVI: built with Claude in about 50&nbsp;hours, for €21</small></div>
   <button class="stop stop-me" id="toMe"><b>Marcos San Pío</b><span>About me</span></button>
   <button class="stop stop-mavi" id="toMavi"><b>MAVI</b><span>Check your valuation assumptions</span></button>
   <button class="stop stop-tour" id="toTour"><b>Tutorial</b><span>80-second video</span></button>
@@ -42,7 +43,7 @@ f();L.addEventListener?L.addEventListener('change',f):L.addListener(f);addEventL
     <p class="intro-sub">Enter a discount rate, a growth rate or an exit multiple. MAVI sets it against real US mergers, each figure linked to its SEC filing.</p>
     <div class="cta"><button class="btn" id="openMavi">Open MAVI</button></div>
     <a class="deal-link" id="openDeal" href="#/mavi/deals">Explore a real deal</a>
-    <details class="srcs"><summary>Built only on public data, free to reuse</summary><p class="scope" id="scopeLine"></p></details>
+    <details class="srcs"><summary>How it is built</summary><ul class="built" id="built"></ul></details>
   </div>
   <button class="back" data-back>← Map</button>
 </section>
@@ -67,20 +68,23 @@ f();L.addEventListener?L.addEventListener('change',f):L.addListener(f);addEventL
   <h2 id="mTitle">Method and limits</h2>
   <dl>
     <dt>Data</dt><dd id="mData"></dd>
-    <dt>Bank ranges</dt><dd>Each range is one bank’s own analysis for its client, the seller or the buyer. It is an estimate, not an offer or the final price. When a bank shows several cases, MAVI takes its base case. Ranges that count the savings expected from the merger, or come from another method, are set aside.</dd>
+    <dt>Bank ranges</dt><dd>Each range is one bank’s own analysis for its client, the seller or the buyer. It is an estimate, not an offer or the deal price. When a bank shows several cases, MAVI takes its base case. Ranges that count the savings expected from the merger, or come from another method, are set aside.</dd>
     <dt>Counting</dt><dd>In Assumptions and in Deals, each deal counts once: the median of its banks. A median needs 10 deals. A past deal is never compared with itself; your own case is compared with every deal. In Pricing, percentages count bank ranges, so a deal with two banks counts twice.</dd>
     <dt>Comparables</dt><dd>“In line” means inside the middle 50% of deals. The answer can change with the group, so MAVI shows four: by industry, by size, both, or all deals. None is the right one by default.</dd>
     <dt>Rates</dt><dd>WACC, cost of equity and rates whose type the filing does not state are shown apart and never mixed.</dd>
     <dt>Filters</dt><dd>Year is the year of the proxy. “Same size” means half to double your revenue. Revenue and margin are those of the last annual report filed before the proxy.</dd>
-    <dt>Pricing</dt><dd>Results count only all-cash deals and ranges from a discounted cash flow analysis. When part of the price is paid in shares, MAVI shows the total value stated in the filing, with its date, and leaves it out of the results: that total moves with the buyer’s share price. “Price paid” is the price agreed in the filing; some deals later changed or did not close.</dd>
+    <dt>Pricing</dt><dd>Results count only all-cash deals and ranges from a discounted cash flow analysis. When part of the price is paid in shares, MAVI shows the total value stated in the filing, with its date, and leaves it out of the results: that total moves with the buyer’s share price. “Deal price” is the price per share agreed by both sides, as stated in the filing; some deals later changed or did not close.</dd>
     <dt>Limits</dt><dd>Only US deals with a shareholder vote and a published analysis. Tender offers are not covered. Software reads the filings and checks every figure against its sentence; figures we could not confirm are set aside and marked. This is context, not investment advice.</dd>
   </dl>
 </dialog>
 
+<script src="assets/sky.js?v=885bc448"></script>
+<script>/* the map is drawn at once; the data and the tool arrive while it is on screen */
+Sky.init(document.getElementById("sky"),{me:document.getElementById("toMe"),mavi:document.getElementById("toMavi"),tour:document.getElementById("toTour")},function(){location.hash="#/mavi"});
+if(!/^#\/?\w/.test(location.hash))document.getElementById("map").classList.add("on")</script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
 <script src="projects/mavi/data/mavi.js?v=321885b8"></script>
-<script src="assets/sky.js?v=a16bef20"></script>
-<script src="projects/mavi/xlsx.js?v=a16bef20"></script>
-<script src="projects/mavi/tool.js?v=a16bef20"></script>
-<script src="assets/app.js?v=a16bef20"></script>
+<script src="projects/mavi/xlsx.js?v=885bc448"></script>
+<script src="projects/mavi/tool.js?v=885bc448"></script>
+<script src="assets/app.js?v=885bc448"></script>
 </body></html>

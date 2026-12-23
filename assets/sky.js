@@ -47,6 +47,9 @@ let worldA=1, worldTw=null; // how visible the sky is behind the tool
 let labels={}, onSculpt=null, S={x:0,y:0,r:1}, TS={x:0,y:0,r:0,a:0}, MS={x:0,y:0,r:0,a:0};
 let tool=false, bk=null, bx_=null, bkOK=false, fN=0; // tool open → cheaper sky
 
+// colours of the disk, written once each: 2 scales x 16 tones x 64 levels of light
+const TONES=[];
+function tone(k,c,a){const ci=Math.round(c*15),ai=Math.round(a*75),n=(k*16+ci)*80+ai;return TONES[n]||(TONES[n]=rgb(k?mx3([120,160,176],[250,236,212],ci/15):mx3([112,162,186],[236,214,178],ci/15),(ai/75).toFixed(3)))}
 // disk of the galaxy: particles in a rotating plane (differential rotation, very slow)
 const NP=REDUCE?5000:8000, disk=[];
 for(let i=0;i<NP;i++){const a=rnd(i,1),b=rnd(i,2),c=rnd(i,3),e=rnd(i,4);let r,th;
@@ -62,7 +65,7 @@ const stars=[];for(let i=0;i<620;i++)stars.push([rnd(i,51),rnd(i,52),rnd(i,53),r
 let neb=null,arms=null; // soft nebulae, rendered once at low resolution
 function makeNeb(){const W=200,H=120,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),im=x.createImageData(W,H);
  const hs=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)},ns=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,k=y-j,u=f*f*(3-2*f),v=k*k*(3-2*k);return lerp(lerp(hs(i,j),hs(i+1,j),u),lerp(hs(i,j+1),hs(i+1,j+1),u),v)},fb=(x,y)=>.55*ns(x,y)+.28*ns(x*2.1+3,y*2.1+1)+.17*ns(x*4.3+7,y*4.3+5);
- for(let j=0;j<H;j++)for(let i=0;i<W;i++){const X=i/W,Y=j/H,v=fb(X*5+2,Y*4+9),band=Math.exp(-((Y-(.5-.35*(X-.6)))**2)/.03),a=cl((v-.45)*1.6,0,1)*(.25+.75*band)*Math.sin(Math.PI*X)*Math.sin(Math.PI*Y),c=mx3([22,52,64],[120,104,92],cl((v-.5)*2.2,0,1));
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const X=i/W,Y=j/H,v=fb(X*5+2,Y*4+9),band=Math.exp(-((Y-(.5-.35*(X-.6)))**2)/.03),a=cl((v-.45)*1.6,0,1)*(.25+.75*band)*Math.sin(Math.PI*X)*Math.sin(Math.PI*Y),c=mx3([20,56,76],[118,104,96],cl((v-.5)*2.0,0,1));
   im.data.set([c[0],c[1],c[2],255*a],(j*W+i)*4)}x.putImageData(im,0,0);return c}
 
 function size(){dpr=Math.min(Sky.maxDpr||2,devicePixelRatio||1);w=innerWidth;h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);bk=document.createElement("canvas");bk.width=w*dpr;bk.height=h*dpr;bx_=bk.getContext("2d");bx_.setTransform(dpr,0,0,dpr,0,0);bkOK=false}
@@ -73,7 +76,7 @@ function targets(){const sx=MG[0]*w,top=sculptTop(),R=sculptR(),small=w<720;
  const tx=small?.5*w:Math.max(.71*w,hr+R*zM*1.05), ty=small?.13*h:.46*h;
  const zE=small?1.5:1.75, ex=small?.5*w:.33*w, ey=small?.36*h:.52*h;
  return{map:{x:.5,y:.5,z:1},mavi:{x:(sx-(tx-w/2)/zM)/w,y:(top-(ty-h/2)/zM)/h,z:zM},me:{x:(ME[0]*w-(ex-w/2)/(zE*mz(ME[2])))/w,y:(ME[1]*h-(ey-h/2)/(zE*mz(ME[2])))/h,z:zE}}}
-const sculptR=()=>Math.min(h*.14,w*.10), sculptTop=()=>MG[1]*h-sculptR()*1.75;
+const sculptR=()=>Math.min(h*.14,w*.10), sculptTop=()=>MG[1]*h-Math.max(sculptR()*1.96,sculptR()*1.02+64);
 
 Sky.init=(canvas,lab,onS)=>{cv=canvas;labels=lab;onSculpt=onS;size();neb=makeNeb();addEventListener("resize",()=>{size();bkOK=false;if(!fl)cam={...targets()[at==="tool"?"mavi":at]}});
  // the symbols open their stop, like their labels: the sculpture (MAVI), the miniature (Tutorial) and the star (About me)
@@ -95,11 +98,14 @@ Sky.dock=(k,rectFn,D=900)=>new Promise(res=>{dockRect=rectFn||dockRect;if(REDUCE
 Sky.world=(k,D=900)=>{worldTw={a:worldA,b:k,t0:performance.now(),D:REDUCE?1:D}};
 Sky.setTool=v=>{tool=v;if(v)at="tool"};
 
+let lite=0,heavy=0;
 function loop(now){if(Sky.paused){last=0;requestAnimationFrame(loop);return}   // paused by the Tutorial while MAVI is off screen
  const dt=(last?Math.min(50,now-last):16)*SLOW;last=now;clock+=dt;
  // tool open and docked: draw every other frame (the sky is a backdrop there)
  if(tool&&dock>=1&&!dockTw&&!worldTw&&(Math.floor(now/16.7)%2)){requestAnimationFrame(loop);return}
- const c0=performance.now();frame(now,dt,clock);const c1=performance.now()-c0;Sky.cost=(Sky.cost||c1)*.95+c1*.05;Sky.costMax=Math.max(Sky.costMax||0,c1);requestAnimationFrame(loop)}
+ const c0=performance.now();frame(now,dt,clock);const c1=performance.now()-c0;Sky.cost=(Sky.cost||c1)*.95+c1*.05;Sky.costMax=Math.max(Sky.costMax||0,c1);
+ // a slow device (most frames above 24 ms) draws half the particles from then on
+ if(!lite){heavy=Math.max(0,heavy+(c1>24?1:-1));if(heavy>25)Sky.lite=lite=1}requestAnimationFrame(loop)}
 
 function frame(now,dt,t){const T=targets();let bell=0;veil=0;
  if(fl){const k=cl((now-fl.t0)/fl.D,0,1),q=fl.p.f(ez(k));cam={x:q.x/w,y:q.y/h,z:w/q.w};bell=Math.sin(Math.PI*k)**2;if(k>=1){const r=fl.res;at=fl.to;fl=null;cam={...T[at==="tool"?"mavi":at]};r()}}
@@ -112,15 +118,15 @@ function frame(now,dt,t){const T=targets();let bell=0;veil=0;
  const mapA=1-ss(.08,.7,nearMe?zme:zp), WA=worldA;
  const V=(bx,by,m)=>{const z=1+(cam.z-1)*m;return[(bx-cx)*z+w/2,(by-cy)*z+h/2,z]};
  const still=!fl&&!fade&&!dockTw&&!worldTw;fN++;const Mx=MG[0]*w,My=MG[1]*h,Cx=CORE[0]*w,Cy=CORE[1]*h,ox=w*.60,oy=h*.34;
- if(!still||!bkOK||fN%5===0){const G0=g;if(still){g=bx_;g.clearRect(0,0,w,h)}
+ if(!still||!bkOK||fN%8===0){const G0=g;if(still){g=bx_;g.clearRect(0,0,w,h)}
  // 1. deep sky: nebula band, stars (almost no parallax)
  {const[a0,b0]=V(-.15*w,-.1*h,.1),[a1,b1]=V(1.15*w,.8*h,.1);g.globalAlpha=.38*WA;g.imageSmoothingEnabled=true;g.drawImage(neb,a0,b0,a1-a0,b1-b0);g.globalAlpha=1;
   for(const[x,y,d,b]of stars){const[X,Y]=V(x*w*1.2-.1*w,y*h*.9,.08+.1*d);if(X<0||X>w||Y<0||Y>h)continue;const tw=REDUCE?1:.75+.25*Math.sin(t*.0004+b*40);g.fillStyle=rgb([205,216,224],(.06+.32*b)*tw*(.6+.4*mapA)*WA);const s=.5+.9*d;g.fillRect(X,Y,s,s)}}
  // 2. galaxy disk: the terrain. Small, cool, dim particles; lit only near MAVI (selective light)
- {const cg=V(Cx,Cy,.35),core=g.createRadialGradient(cg[0],cg[1],0,cg[0],cg[1],w*.22*cg[2]);core.addColorStop(0,`rgba(236,222,198,${.15*WA})`);core.addColorStop(.4,`rgba(130,140,135,${.07*WA})`);core.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=core;g.fillRect(0,0,w,h)}
+ {const cg=V(Cx,Cy,.35),core=g.createRadialGradient(cg[0],cg[1],0,cg[0],cg[1],w*.22*cg[2]);core.addColorStop(0,`rgba(255,238,208,${.34*WA})`);core.addColorStop(.10,`rgba(246,222,184,${.20*WA})`);core.addColorStop(.42,`rgba(128,146,150,${.075*WA})`);core.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=core;g.fillRect(0,0,w,h)}
  g.globalCompositeOperation="lighter";
- const lw=w*.26,lh=h*.18,step=tool&&dock>=1?2:1,rot=t*3.2e-6;
- {const[gx,gy,gz]=V(Cx,Cy,.5);g.save();g.translate(gx,gy);g.scale(ox*gz,oy*gz);g.rotate(rot);g.globalAlpha=.34*WA*(tool?.5:1);g.drawImage(arms,-1.778,-1.778,3.556,3.556);g.restore();g.globalAlpha=1}
+ const lw=w*.26,lh=h*.18,step=lite||(tool&&dock>=1)?2:1,rot=t*3.2e-6;
+ {const[gx,gy,gz]=V(Cx,Cy,.5);g.save();g.translate(gx,gy);g.scale(ox*gz,oy*gz);g.rotate(rot);g.globalAlpha=.50*WA*(tool?.4:1);g.drawImage(arms,-1.778,-1.778,3.556,3.556);g.restore();g.globalAlpha=1}
  const cR=Math.cos(rot),sR=Math.sin(rot);
  // P12: second, softer light along the journey path (the disk is lit where the story goes)
  const PL=[],sg=1/(w*.03)**2;if(mapA>.01)for(let k=0;k<=22;k++){const u=k/22*Math.min(1,UM+.04),[pa,pb]=cr(MAIN,u);PL.push([pa*w,pb*h])}
@@ -129,11 +135,10 @@ function frame(now,dt,t){const T=targets();let bell=0;veil=0;
   const dep=cl(.5+Y*.4,0,1),s=.6+.7*dep,bx=Cx+X*ox,by=Cy+Y*oy;
   let px=bx,py=by;if(bell){px+=(p.j-.5)*bell*30*s;py+=(p.lane-.5)*bell*18*s}
   const[x,y,z]=V(px,py,mz(cl((by-h*.15)/(h*.85),0,1)));if(x<-4||x>w+4||y<-4||y>h+4)continue;
-  const dx=(bx-Mx)/lw,dy=(by-My)/lh;let L=Math.exp(-(dx*dx+dy*dy));if(PL.length&&L<.4){let m=1e9;for(const[qa,qb]of PL){const e=(bx-qa)**2+(by-qb)**2;if(e<m)m=e}L=Math.max(L,.38*mapA*Math.exp(-m*sg))}const lane=p.k?(.4+.6*ss(.2,.7,p.lane)):.45,core=Math.exp(-p.r*p.r*5);
-  const base=(.12+.30*p.j)*lane*(1-.55*ss(1.1,1.7,p.r))*(1-.45*core);
-  const c=L>.03?mx3([120,160,176],[250,236,212],cl(L*1.2,0,1)):mx3([104,146,162],[190,184,170],core*.7);
-  const a=cl(base+.5*L*(.4+.6*p.j),0,.85)*WA*(tool?.55:1);
-  g.fillStyle=rgb(c,a.toFixed(3));const q=Math.max(.8,(.5+1.1*s*p.j))*Math.sqrt(z);g.fillRect(x,y,q,q)}
+  const dx=(bx-Mx)/lw,dy=(by-My)/lh;let L=Math.exp(-(dx*dx+dy*dy));if(PL.length&&L<.4){if(p.pw!==w*h||(i+fN)%40===0){let m=1e9;for(const[qa,qb]of PL){const e=(bx-qa)**2+(by-qb)**2;if(e<m)m=e}p.pl=Math.exp(-m*sg);p.pw=w*h}L=Math.max(L,.38*mapA*p.pl)}const lane=p.k?(.4+.6*ss(.2,.7,p.lane)):.45,core=Math.exp(-p.r*p.r*5);
+  const base=(.15+.38*p.j)*lane*(1-.55*ss(1.1,1.7,p.r))*(1-.45*core);
+    const a=cl(base+.5*L*(.4+.6*p.j),0,.85)*WA*(tool?.55:1);
+  g.fillStyle=tone(L>.03?1:0,L>.03?cl(L*1.2,0,1):core*.9,a);const q=Math.max(.8,(.5+1.1*s*p.j))*Math.sqrt(z);g.fillRect(x,y,q,q)}
  g.globalCompositeOperation="source-over";
  if(still){g=G0;bkOK=true}else bkOK=false}
  if(still)g.drawImage(bk,0,0,w,h);
@@ -169,7 +174,7 @@ function frame(now,dt,t){const T=targets();let bell=0;veil=0;
   g.fillStyle=`rgba(246,232,206,${(.9*mapA*A).toFixed(3)})`;g.beginPath();g.arc(gx,gy,2.6*Math.sqrt(sz),0,7);g.fill()}
  {const hal=g.createRadialGradient(SX,SY,R*.2,SX,SY,R*1.9);hal.addColorStop(0,`rgba(4,8,12,${.6*(1-dock)})`);hal.addColorStop(1,"rgba(4,8,12,0)");g.fillStyle=hal;g.fillRect(SX-R*2,SY-R*2,R*4,R*4);
   g.globalCompositeOperation="lighter";const gl=g.createRadialGradient(SX,SY,R*.3,SX,SY,R*2.6);gl.addColorStop(0,`rgba(220,236,242,${.07+.04*zp})`);gl.addColorStop(1,"rgba(220,236,242,0)");g.fillStyle=gl;g.fillRect(SX-R*2.6,SY-R*2.6,R*5.2,R*5.2);g.globalCompositeOperation="source-over"}
- drawSculpt(g,M,t,dt,SX,SY,R,1,lerp(lerp(.9,1,zp),.55,dock),bell*.24,PAL.ice,dock>=1&&!dockTw?3:1);
+ drawSculpt(g,M,t,dt,SX,SY,R,1,lerp(lerp(.9,1,zp),.55,dock),bell*.24,PAL.ice,dock>=1&&!dockTw?3:1+lite);
  place(labels.mavi,SX,SY+R*1.02,mapA*WA);
  if(veil){g.fillStyle=`rgba(17,27,35,${veil.toFixed(3)})`;g.fillRect(0,0,w,h)}
  Sky.mapA=mapA;Sky.busy=!!(fl||fade||dockTw)}
