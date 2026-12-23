@@ -209,12 +209,13 @@ const showUI=on=>{cam.style.opacity=on?1:0;try{Wn().Sky.paused=!on}catch(e){}};
 // MAVI is drawn at 1600 px and shown scaled down: its animated sky gets only the pixels the screen really shows (a phone: about a quarter)
 const skyRes=()=>{try{const S=Wn().Sky,m=Math.max(.5,Math.min(2,K()*(devicePixelRatio||1)));if(S.maxDpr!==m){S.maxDpr=m;Wn().dispatchEvent(new Event("resize"))}}catch(e){}};
 ui.addEventListener("load",()=>{try{Wn().Sky.paused=cam.style.opacity!=="1"}catch(e){}skyRes()});
-let CS0=null;
+const CASE={ind:"Software & IT",rev:5078,rng:{}};   // the example the voice tells: a company of Twitter's size
 function go(r){if(!ready())return;const st=Wn().Tool.st;
- if(r==="assumptions"){CS0=CS0||JSON.stringify(st.cs);st.cs=JSON.parse(CS0);Object.assign(st,{v:"dr",peers:"close",yr:YRS.slice(),basis:"w",view:"field",xax:"rev",list:false})}
- if(r==="pricing"){st.peers="close";st.pind="all";st.pyr=YRS.slice();st.deal=-1}
+ if(r==="assumptions"){st.cs=JSON.parse(JSON.stringify(CASE));Object.assign(st,{v:"dr",peers:"close",auto:false,yr:YRS.slice(),basis:"w",view:"size"})}
+ if(r==="pricing"){st.pind="all";st.pyr=YRS.slice();st.deal=null}
  if(r.startsWith("deals")){st.cmpOn=false;st.sel=[];st.open={}}
  const W=Wn(),same=W.location.hash==="#/mavi/"+r;W.MAVI_GO("#/mavi/"+r);if(same)W.Tool.render()}   // same route: redraw, so the inputs work on the reset state
+const fresh=()=>{if(ready())Object.assign(Wn().Tool.st,{cs:{ind:CASE.ind,rev:null,rng:{}},auto:true,view:"size"})};   // the viewer's turn: MAVI empty, as it opens
 const route=r=>ready()&&Wn().MAVI_GO("#/mavi/"+r);   // navigate WITHOUT touching the viewer's state
 // typing: one key sound per character, at the moment the character appears
 function type(id,val,gap=.26,search=false){const e=q("#"+id);if(!e)return;e.focus();e.value="";
@@ -294,17 +295,17 @@ const CUES=window.CUES||[
  [30.2,()=>transform()],   // about three seconds with the three sheets still, before they turn into bars
  [34.6,()=>{go("assumptions");showUI(1);camTo()}],[35.3,()=>{plateOff();deskOff()}],
   // Assumptions (N4 35.4): your own range against similar deals; then each scenario is pressed as the voice names it
-  [35.0,()=>cursorTo("#cLo")],[35.6,()=>press("#cLo")],[35.75,()=>type("cLo","8")],[36.3,()=>cursorTo("#cHi")],[36.85,()=>press("#cHi")],[37.0,()=>type("cHi","9.5")],
+  [35.0,()=>cursorTo("#cMy")],[35.6,()=>press("#cMy")],[35.8,()=>type("cMy","8–9.5",.28)],
   [38.0,()=>{cursorOff();spot("#aRead",8)}],
-  [40.85,()=>spot(q("#sP")&&q("#sP").closest(".ctl"),6)],[42.3,()=>cursorTo(peer("industry"))],[43.1,()=>press(peer("industry"))],
-  [43.6,()=>cursorTo(peer("size"))],[44.2,()=>press(peer("size"))],[44.7,()=>cursorTo('#sB button[data-k="c"]')],[45.4,()=>spot("#sRate",6)],   // the type of rate is pointed at, not changed: WACC all the way, same comparables as at the end
+  [40.85,()=>spot("#sP",6)],[42.3,()=>cursorTo(peer("industry"))],[43.1,()=>press(peer("industry"))],
+  [43.6,()=>cursorTo(peer("size"))],[44.2,()=>press(peer("size"))],[44.7,()=>cursorTo("#cVar")],[45.4,()=>spot(q("#cVar")&&q("#cVar").closest(".fld"),6)],   // the type of rate is pointed at, not changed: WACC all the way, same comparables as at the end
   [46.1,()=>{spot("#aRead",8);cursorOff()}],
   [47.4,()=>{spot();cursorOff();go("pricing")}],
   // Pricing (N5 48.3): pick Twitter in the tab itself, the price paid, then each bank's range
   [48.0,()=>{camTo();cursorTo("#pDeal")}],[48.4,()=>press("#pDeal")],[48.55,()=>type("pDeal","Twit",.14,true)],
   [49.25,()=>pickTw()],
-  [49.7,()=>{cursorOff();spot(".paid",8)}],
-  [51.85,()=>spot(".banks",8)],
+  [49.7,()=>{cursorOff();spot(".paid",3)}],
+  [51.85,()=>spot(".banks",1)],
   [54.0,()=>{spot();twCard(true)}],   // the price paid and both ranges, large enough to read, until the deal is opened
   [60.9,()=>twCard(false)],
   // Deals (N6 58.7): from the ranges to how each bank got there; then a bank's own sentence and the filing
@@ -314,7 +315,7 @@ const CUES=window.CUES||[
   [66.9,()=>{spot("#src .src-f",6);cursorTo("#src .src-f a")}],
   [69.6,()=>{spot();cursorOff();showUI(0)}],
   // back to the investigator: calm, organised; then MAVI opens from his notebook, and at the end it opens for real (handover)
-  [70.2,()=>{route("assumptions")}],
+  [70.2,()=>{fresh();route("assumptions")}],
   [74.3,()=>{fromNotebook()}],
   [75.95,()=>{document.body.classList.add("open");camTo()}]];
 // ---- playback (narration = master clock). playing = the viewer's intent; t0 = the clock runs (it holds while a clip buffers)
@@ -367,9 +368,8 @@ function frame(now){
  const bu=VN.reduce((s,n)=>s+(V[n].buffered.length?1:0),0)/VN.length;$("tlb").style.width=Math.max(100*t/T,100*bu)+"%";
  if(t0!==null&&t>=T){t0=null;playing=false;stopAll();setIcon();handover()}
  requestAnimationFrame(frame)}
-// the end: the real MAVI opens full screen in this tab, with the state the demo left (case, filters, view)
+// the end: the real MAVI opens full screen in this tab, empty
 function handover(){if(handed||document.body.classList.contains("still"))return;handed=true;
- try{const st=Wn().Tool.st;sessionStorage.setItem("mavi.handover",JSON.stringify({cs:st.cs,v:st.v,peers:st.peers,yr:st.yr,basis:"w",view:st.view,xax:st.xax,deal:TWi}))}catch(e){}
  $("fade").style.opacity=1;setTimeout(()=>{location.href=APP},650)}
 // seek: replays every cue up to that time (state of the real tool included), then continues
 // runs pending timers at once, in order, so each cue's end state lands before the next cue (timers made inside timers included)
@@ -381,7 +381,7 @@ function seek(to){const was=playing;playing=false;starting=false;t0=null;stopAll
  // the router ignores a route while it is still animating the previous one: re-route, restore the demo state, re-run the later cues
  if(lg>=0)setTimeout(()=>{try{CUES[lg][1]()}catch(e){}},1200);
  setTimeout(()=>{if(!ready())return;const h=Wn().location.hash,st=Wn().Tool.st;
-  if(to>=38.4){st.cs.rng.dr=[8,9.5];st.cs.self=st.cs.src=null;st.peers=to>=47.4||to<43.1?"close":to<44.2?"industry":"size";if(/assumptions/.test(h))Wn().Tool.render()}
+  if(to>=38.4&&to<70.2){st.cs.rng.w=[8,9.5];st.peers=to>=47.4||to<43.1?"close":to<44.2?"industry":"size";if(/assumptions/.test(h))Wn().Tool.render()}
   if(to>=64.6&&/deals/.test(h)){const r=gsRow();r&&!r.classList.contains("on")&&r.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
   if(to>=49.25&&/pricing/.test(h)){st.deal=TWi;Wn().Tool.render()}},1700);
  setTimeout(()=>CUES.forEach((c,i)=>{if(lg>=0&&i>lg&&c[0]<=to&&!/type\(|press\(|sheets\(|transform\(|pageOn\(|pageInk\(/.test(String(c[1])))try{c[1]()}catch(e){}}),2400);

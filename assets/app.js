@@ -18,16 +18,15 @@ const LIVE=!!window.DATA;
 // the Tutorial is one video page (the public export rewrites this path to projects/mavi/tutorial/).
 // Every Tutorial entry leads there. The old step-by-step tour (tour.js) is kept only as an internal backup.
 const TUTORIAL_URL="projects/mavi/tutorial/",tutorial=()=>{location.href=TUTORIAL_URL};
-if(!LIVE){$(".cta").innerHTML='<p class="soon">MAVI opens once its data review is complete.</p>';$("#openDeal").hidden=true;$(".intro-sub").textContent="Discount rates, growth and value ranges, bank by bank, each one linked to its SEC filing. Source: SEC merger proxy statements (DEFM14A), via the open dataset Fairness Ledger (MIT license).";$("#toTour").hidden=true}
+if(!LIVE){$(".cta").innerHTML='<p class="soon">MAVI opens once its data review is complete.</p>';$("#toTour").hidden=true}
 const longDate=s=>new Date(s+"T12:00:00Z").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
 // method and limits: one short panel, the same in the three views
 LIVE&&(()=>{const m=$("#method"),D=DATA.D.filter(d=>d.same==null),y=D.map(d=>d.y);
  $("#mData").textContent=`${D.length.toLocaleString("en-US")} US mergers, ${Math.min(...y)} to ${Math.max(...y)}, from the merger proxies (DEFM14A) filed with the SEC up to ${longDate(DATA.A.hasta)}. Every deal links to its filing.`;
  $("#methodBtn").onclick=()=>m.showModal();m.querySelector(".x").onclick=()=>m.close();m.onclick=e=>{if(e.target===m)m.close()}})();
-LIVE&&(function intro(){const D=DATA.D,n=D.find(d=>/^Twitter/.test(d.n)&&d.y===2022);
- if(n){$("#openDeal").href="#/mavi/deals/"+D.indexOf(n);$("#openDeal").innerHTML=`Explore a real deal: <b>${n.n.replace(/,? Inc\.?$/,"")}, ${n.y}</b> →`}else $("#openDeal").hidden=true;
+LIVE&&(function intro(){const D=DATA.D;
  const N=D.filter(d=>d.same==null),nb=N.reduce((a,d)=>a+d.B.length,0);
- $("#built").innerHTML=[["Public data only.",`${N.length.toLocaleString("en-US")} merger proxies (DEFM14A) filed with the SEC, through ${longDate(DATA.A.hasta)}. They come from Fairness Ledger, an open dataset (MIT license), and from its open-source reader for the latest filings. Treasury yields: U.S. Department of the Treasury.`],
+ $("#built").innerHTML=[["Public data only.",`${N.length.toLocaleString("en-US")} merger proxies (DEFM14A) filed with the SEC, through ${longDate(DATA.A.hasta)}. They come from Fairness Ledger, an open dataset (MIT license), and from its open-source reader for the latest filings.`],
   ["Checked figure by figure.",`Software tests every figure of ${nb.toLocaleString("en-US")} bank analyses against its sentence in the filing. What it cannot confirm is set aside and marked.`],
   ["Updated by itself.","New filings are read every week and published only if every check passes."],
   ["Built with AI.","The questions, the financial criteria and the decisions are mine; Claude (Anthropic) wrote the code."]].map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join("")})();
