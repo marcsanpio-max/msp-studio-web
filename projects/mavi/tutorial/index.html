@@ -150,8 +150,8 @@ const APP="../../../index.html#/mavi/assumptions";ui.src=APP;
 // opened from MAVI, it goes back to the same screen (MAVI keeps the case)
 const BACK=/^(assumptions|pricing|deals(\/\d+)?)$/.test(P.get("back")||"")?"../../../#/mavi/"+P.get("back"):null;if(BACK){$("home").href=BACK;$("home").textContent="← MAVI"}
 // when the voice says each thing in the demo (film seconds): pictures and subtitles hang from these
-const SAY={co:35.2,rev:37.8,rate:39.24,size:41.11,all:44.97,dot:49,open:51.13,used:53.03,same:55.11,click:58.64,cite:61.2,price:63.1,bar:67.31,gold:70.97,both:73.38,next:77.4,here:80.68};
-const T=86, AT=[1.0,6.77,20.9,23.63,SAY.co,SAY.dot,SAY.price,SAY.next], LDUR=[5.25,13.65,2.23,9.37,12.95,13.25,12.5,4.3];
+const SAY={co:35.2,rev:37.8,rate:39.24,size:41.11,all:44.97,dot:49,open:51.13,used:53.03,same:55.11,click:58.64,cite:61.2,price:62.85,bar:66.53,gold:69.32,both:71.86,next:77.4,here:80.68};
+const T=86, AT=[1.0,6.77,20.9,23.63,SAY.co,SAY.dot,SAY.price,SAY.next], LDUR=[5.25,13.65,2.23,9.37,12.95,13.25,12.95,4.3];
 // subtitles in parts, each shown from the moment the voice says it (offsets in s from the line's start, measured on the voice's pauses)
 const SUBS=[[[0,"Imagine you need to value a company… and you're not sure which assumptions to use."]],
  [[0,"A good place to start is what investment banks did in similar deals:"],[4.4,"the discount rates, growth rates and multiples they chose."],[8.37,"It's all public, in SEC filings… but buried across thousands of pages."]],
@@ -159,7 +159,7 @@ const SUBS=[[[0,"Imagine you need to value a company… and you're not sure whic
  [[0,"…unless something does the reading for you."],[3.4,"MAVI brings together what banks disclosed in US acquisitions… straight from the filings."]],
  [[0,"Say you're valuing a software company."],[SAY.rev-SAY.co,"Enter its revenue… and your discount rate."],[SAY.size-SAY.co,"Against software deals of a similar size, you're in line."],[SAY.all-SAY.co,"Against all software deals, you're lower than most."]],
  [[0,"Every dot is a deal."],[SAY.open-SAY.dot,"Open one, like Twitter, to see what each bank used."],[SAY.same-SAY.dot,"Same deal, different banks… different ranges."],[SAY.click-SAY.dot,"Click a bank to get the sentence in the filing… so you can cite it."]],
- [[0,"Once you have a valuation, you can compare it with the deal price."],[SAY.bar-SAY.price,"Here, each bar is one bank's valuation range…"],[SAY.gold-SAY.price,"and the gold line is that price."],[SAY.both-SAY.price,"For Twitter, it's inside both."]],
+ [[0,"So how did the banks' valuations compare with the deal price?"],[SAY.bar-SAY.price,"Each bar is one bank's valuation range…"],[SAY.gold-SAY.price,"and the gold line marks the agreed price."],[SAY.both-SAY.price,`For Twitter, $${D[TWi].of.toFixed(2)} a share fell within both.`]],
  [[0,"So next time you're not sure which assumptions to use… start here."]]];
 // ---- AI shots: [name, film time it starts, clip time it starts from, playback rate]. Each runs until the next one starts.
 const SHOTS=window.SHOTS||[["R5A",0,0,1],["R5P2",20.4,0,1,1.25],["R5M",24.4,0,.72],["R5Z",SAY.next-1,0,.85]];   // R5A: castle, library, desk and reader as one file (montaje/montar_arranque.py)
@@ -174,7 +174,7 @@ const FXN=["ext_lluvia","ext_cascos","ext_relincho","ext_trueno","ventana","int_
 // so later cuts never wait. If a clip is still short of data, the film holds on a spinner instead of freezing out of sync.
 const M="media/",MV="?v=06c99ac1",Q=matchMedia("(max-width:900px),(max-height:500px)").matches?"720/":"";
 // every file is downloaded once: only the opening clip is streamed; the rest is fetched whole and handed to its element as a blob
-const URLS=new Map(),GOT=new Map();NAR.preload="auto";URLS.set(NAR,M+"vo.mp3?v=3088ec8e");
+const URLS=new Map(),GOT=new Map();NAR.preload="auto";URLS.set(NAR,M+"vo.mp3?v=9e1a3475");
 Object.entries(MUS).forEach(([k,a])=>{a.preload="auto";URLS.set(a,`${M}musica_${k}.mp3?v=97a316e7`)});
 FXN.forEach(n=>{const a=new Audio();a.preload="auto";URLS.set(a,`${M}fx/${n}.mp3${MV}`);FXA[n]=a});
 VN.forEach((n,i)=>{const u=`${M}${Q}${n}.mp4${MV}`;if(i)URLS.set(V[n],u);else V[n].src=u});
@@ -318,13 +318,13 @@ const CUES=window.CUES||[
   [SAY.click-.5,()=>cursorTo(gsRow())],[SAY.click+.2,()=>press(gsRow())],[SAY.click+.7,()=>{cursorOff();camTo({d:["#src",1.3,.5,.4],m:["#src .quote:nth-child(2)",3.3,.5,.5]})}],
   [SAY.cite,()=>cursorTo("#src .src-f")],
   // Pricing: from the deal's price to every bank's range, then the gold line, then the same deal again
-  [SAY.price-.6,()=>{cursorOff();camTo({d:[".s-p",1.44,.5,.6],m:[".s-p",3,.5,.6]})}],[SAY.price+1.6,()=>cursorTo("#toP")],
-  [SAY.price+2.6,()=>press(null)],[SAY.price+2.8,()=>jump("pricing",WHOLE)],[SAY.price+2.9,()=>tab("pricing")],
+  [SAY.price-.6,()=>{cursorOff();camTo({d:[".s-p",1.44,.5,.6],m:[".s-p",3,.5,.6]})}],[SAY.price+1,()=>cursorTo("#toP")],
+  [SAY.price+2,()=>press(null)],[SAY.price+2.2,()=>jump("pricing",WHOLE)],[SAY.price+2.3,()=>tab("pricing")],
   [SAY.bar-.3,()=>camTo({d:["#pCard",.98,.5,.5],m:["#pChart",1.8,.42,.45]})],
   [SAY.gold-.5,()=>{camTo({d:["#pChart",1.45,.37,.36],m:["#pChart",2.6,.37,.4]})}],
   [SAY.gold+.4,()=>{const g=q("#pChart .p-price");g&&g.animate([{strokeWidth:"2px"},{strokeWidth:"9px"},{strokeWidth:"2px"}],{duration:900,iterations:2})}],
   [SAY.both,()=>twCard(true)],
-  [SAY.next-1.7,()=>{showUI(0);twCard(false)}],
+  [SAY.next-1.6,()=>{showUI(0);twCard(false)}],
   // back to the investigator: calm, organised; then MAVI opens from his notebook, and at the end it opens for real (handover)
   [SAY.next-1.2,()=>{camTo(null);fresh();route("assumptions")}],
   [SAY.next+2.9,()=>{fromNotebook()}],

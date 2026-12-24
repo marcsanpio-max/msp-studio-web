@@ -28,7 +28,7 @@ LIVE&&(function intro(){const D=DATA.D;
  const N=D.filter(d=>d.same==null),nb=N.reduce((a,d)=>a+d.B.length,0);
  $("#built").innerHTML=[["Public data only.",`${N.length.toLocaleString("en-US")} merger proxies (DEFM14A) filed with the SEC, through ${longDate(DATA.A.hasta)}. They come from Fairness Ledger, an open dataset (MIT license), and from its open-source reader for the latest filings.`],
   ["Checked figure by figure.",`Software tests every figure of ${nb.toLocaleString("en-US")} bank analyses against its sentence in the filing. What it cannot confirm is set aside and marked.`],
-  ["Updated by itself.","New filings are read every week and published only if every check passes."],
+  ["Updated automatically.","New filings are read every week and published only if every check passes."],
   ["Built with AI.","The questions, the financial criteria and the decisions are mine; Claude (Anthropic) wrote the code."]].map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join("")})();
 
 // ---------- CV: only an authorised PDF; if the file is not there, the button stays off and says so

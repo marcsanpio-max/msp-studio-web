@@ -189,7 +189,7 @@ function answer(G,my,yrs){const V=VARS[st.v],c=st.cs,el=$("#aRead"),vals=G[st.pe
  // the group was widened without being asked: it says so next to the answer
  const few=st.auto&&st.peers==="industry"&&G.close&&s?`${G.close.length?`only ${G.close.length}`:"none"} ${G.close.length>1?"are":"is"} near ${moneyX(c.rev)}`:"",grp=grpTxt(st.peers),ends=s&&room(el,s,my);
  const half=!s?"":p==="wide"?`It goes past both ends of what half of them used, <b>${S.lo}–${S.hi}${V.u}</b>.`:ends?"Grey: what half of them used.":`Half of them used <b>${S.lo}–${S.hi}${V.u}</b>.`;
- el.innerHTML=`<div class="ans">${!n?`<h2 class="few">No deals here</h2>`:!s?`<h2 class="few">Too few deals</h2><p>A median needs ${MIN}.</p>${more}`
+ el.innerHTML=`<div class="ans">${!n?`<h2 class="few">No deals here</h2>`:!s?`<h2 class="few">Too few deals</h2><p>MAVI shows a median from ${MIN} deals up.</p>${more}`
   :my?`<p>${p==="wide"?`Your <b class="me">${mineT(V,my)}</b> is`:W?`The midpoint of your ${mineT(V,my)}, <b class="me">${fu(mm)}${V.u}</b>, is`:`Your <b class="me">${mineT(V,my)}</b> is`}</p><h2 class="${p}">${RL[p]}</h2><p class="grp">against ${esc(grp)}${few?`; <em>${few}</em>`:""}</p><div id="aLine"></div><p class="key">${half}${flip?` <span class="close" tabindex="0" data-tip="Without one of these deals it would read “${RL[flip].toLowerCase()}”">Close call</span>`:""}</p>`
   :`<p class="grp">In ${esc(grp)}${few?` (<em>${few}</em>)`:""}, banks typically used</p><h2>${S.m}${V.u}</h2><div id="aLine"></div><p class="key">${half}</p>${kind()==="u"?`<p class="key">These filings don’t say which type of rate it is, so it is shown but not compared with yours.</p>`:`<button class="lnk add" id="aAdd">Add yours to compare →</button>`}`}</div>
  <div class="grs${W?" w":""}" id="sP"><div class="gr-h"><span>${kind()==="u"?"Group":"Compare with"}</span><span>deals</span>${W?`<span class="in">${(t=>t.length<8?"used<br>"+t:"in your<br>range")(my.map(v=>fu(v).replace(/\.0$/,"")).join("–")+V.u)}</span>`:""}<span>${term("median","median")}</span></div>${rows}</div>
@@ -198,7 +198,7 @@ function answer(G,my,yrs){const V=VARS[st.v],c=st.cs,el=$("#aRead"),vals=G[st.pe
  if(s)line($("#aLine"),s,S,my,V,p);if($("#aAdd"))$("#aAdd").onclick=()=>$("#cMy").focus();if($("#aAlt"))$("#aAlt").onclick=()=>{st.peers=alt;st.auto=false;A()};
  el.querySelectorAll(".gr").forEach(b=>b.onclick=()=>{if(!G[b.dataset.k])return $("#cRev").focus();st.peers=b.dataset.k;st.auto=false;A();const f=$("#sP .on");if(f)f.focus({preventScroll:true})});
  // one sentence for a report, with everything needed to defend it
- if($("#aCopy"))$("#aCopy").onclick=async e=>{const t=`${kindName()} of ${W&&p!=="wide"?`${fu(mm)}${V.u} (midpoint of ${mineT(V,my)})`:mineT(V,my)}: ${RL[p].toLowerCase()}, against ${n} US ${grp}, ${yrs}. Median ${S.m}${V.u}; the middle half used ${S.lo}–${S.hi}${V.u}. Source: SEC merger proxies, MAVI (msanpiostudio.com), ${day(new Date().toISOString().slice(0,10))}.`;
+ if($("#aCopy"))$("#aCopy").onclick=async e=>{const t=`${kindName()} of ${W&&p!=="wide"?`${fu(mm)}${V.u} (midpoint of ${mineT(V,my)})`:mineT(V,my)}: ${RL[p].toLowerCase()}${flip?" (close call)":""}, against ${n} US ${grp}, ${yrs}. Median ${S.m}${V.u}; the middle half used ${S.lo}–${S.hi}${V.u}. Source: SEC merger proxies, MAVI (msanpiostudio.com), ${day(new Date().toISOString().slice(0,10))}.`;
   try{await navigator.clipboard.writeText(t);e.target.textContent="Copied"}catch(x){e.target.textContent=t}}}
 // where the figure falls: grey = the middle half of the deals, white = their median, blue = yours (a range is a blue strip, its midpoint the dot)
 const span=(s,my,W)=>{const E=[s.lo,s.hi,...(my||[])],a=Math.min(...E),b=Math.max(...E),pad=(b-a)*.12||1;return d3.scaleLinear().domain([a-pad,b+pad]).range([2,W-2])};
@@ -232,7 +232,7 @@ function cloud(deals,my){const V=VARS[st.v],time=st.view==="time",el=$("#aChart"
  // the median: one line across the group or, over time, one point per year that has enough deals
  let Y=[],kM=null;if(time){Y=d3.range(st.yr[0],st.yr[1]+1).map(k=>{const s=stat(deals.filter(o=>o.d.y===k).map(o=>o.v));return{k,s}});const ok=d=>!!d.s,g=svg.append("g");
   g.append("path").attr("class","c-med").attr("d",d3.line().defined(ok).x(d=>x(d.k)).y(d=>y(d.s.m))(Y));Y=Y.filter(ok).map(d=>({...d,x:x(d.k),y:y(d.s.m)}));g.selectAll("circle").data(Y).join("circle").attr("class","c-mp").attr("r",4).attr("cx",d=>d.x).attr("cy",d=>d.y);
-  if(Y.length){const a=Y.reduce((p,d)=>d.y<p.y?d:p);g.append("text").attr("class","c-l").attr("x",Math.min(a.x,W-m.r-60)).attr("y",a.y-13).attr("text-anchor","middle").text("median of each year")}else svg.append("text").attr("class","axt").attr("x",W-m.r-6).attr("y",m.t+2).attr("text-anchor","end").text("No yearly median here: it takes 10 deals in a year")}
+  if(Y.length){const a=Y.reduce((p,d)=>d.y<p.y?d:p);g.append("text").attr("class","c-l").attr("x",Math.min(a.x,W-m.r-60)).attr("y",a.y-13).attr("text-anchor","middle").text("median of each year")}else svg.append("text").attr("class","axt").attr("x",W-m.r-6).attr("y",m.t+2).attr("text-anchor","end").text("No yearly median here: MAVI shows it from 10 deals a year up")}
  else{const k=kM=y(med(vals));svg.append("line").attr("class","c-med").attr("x1",m.l).attr("x2",W-m.r).attr("y1",k).attr("y2",k);svg.append("text").attr("class","c-l").attr("x",m.l+8).attr("y",k-7).text("median")}
  if(band)svg.append("text").attr("class","c-l me").attr("x",Math.max(m.l+28,Math.min(W-m.r-28,x(c.rev)))).attr("y",m.t+2).attr("text-anchor","middle").text("your size");
  if(!time&&c.rev&&my){const X=x(c.rev),K=y(mid(my)),g=svg.append("g").attr("class","c-you");g.append("circle").attr("cx",X).attr("cy",K).attr("r",8);g.append("circle").attr("class","c").attr("cx",X).attr("cy",K).attr("r",3);g.append("text").attr("class","c-l me").attr("x",X+13).attr("y",K+4).text("you")}
@@ -263,7 +263,7 @@ function list(deals,my){const V=VARS[st.v],W=wide(my),SK={n:o=>o.d.n.toLowerCase
  {name:"Four groups",title:`MAVI · ${kindName()}: the same question to four groups of deals`,sub:`${my?`${W?`Midpoint of your ${mineT(V,my)}`:"Your figure"}: ${fu(mm)}${V.u} · `:""}years ${st.yr[0]}–${st.yr[1]}`,
   cols:[{h:"Compared with",w:26},{h:"Deals",w:10},...(W?[{h:"In your range",w:12}]:[]),{h:"Median",w:12,f},{h:"Middle half, low",w:14,f},{h:"Middle half, high",w:14,f},...(my?[{h:"Your figure is",w:18}]:[])],
   rows:GR.filter(([k])=>c.rev||k==="industry"||k==="all").map(([k,l])=>{const L=dealVals(peerSet(k)),g=stat(L.map(o=>o.v));return[l,L.length,...(W?[L.filter(o=>inside(o,my)).length]:[]),g?g.m:null,g?g.lo:null,g?g.hi:null,...(my?[g?RL[judge(my,g)]:"Too few deals"]:[])]}),
-  notes:["A group needs 10 deals for a median. Higher or lower: your figure, or the midpoint of your range, is outside the middle half of the deals. Too wide to tell: your range goes past both ends of it."]}])}}
+  notes:["MAVI shows a median only for groups of 10 deals or more. Higher or lower: your figure, or the midpoint of your range, is outside the middle half of the deals. Too wide to tell: your range goes past both ends of it."]}])}}
 // several deals side by side: a visible checkbox in every row (mouse, finger or Space key); Ctrl/Shift-click works too. A plain click opens the deal
 // the choice (st.sel) is one for the whole of MAVI: what is checked in Assumptions is still checked in Deals
 const MAXC=6,TICK=`<span class="tick" aria-hidden="true" title="Compare"><svg viewBox="0 0 12 12"><path d="M2.5 6.3 5 8.7 9.6 3.6"/></svg></span>`;
@@ -311,7 +311,9 @@ const dealCard=(d,L)=>`<div class="seld"><header><h3>${esc(short(d.n))} <small>$
  <div class="banks">${L.map(o=>`<div><span>${esc(o.b.a)}</span><b>$${f2(o.b.v[0])}–${f2(o.b.v[1])}</b><i class="z ${o.z}" title="${ZN.find(k=>k[0]===o.z)[1]}"></i></div>`).join("")}</div>
  ${L[0].flag?`<p>Not in the percentages: ${PCL[L[0].flag]}.</p>`:""}<button class="lnk" id="pOpen">Open deal →</button></div>`;
 function finder(deals,sel){const inp=$("#pDeal"),ul=$("#pDL"),go=d=>{st.deal=st.asked=d.id;P()};let hi=0,L=[];
- const fill=()=>{const t=inp.value.trim().toLowerCase();L=deals.filter(d=>!t||d.n.toLowerCase().includes(t)).slice(0,300);hi=0;ul.innerHTML=L.map((d,i)=>`<li role="option" data-i="${i}"><span>${esc(short(d.n))}</span><small>${d.y}</small></li>`).join("")||`<li class="nd">No price to compare for that name</li>`;ul.hidden=false;inp.setAttribute("aria-expanded","true")};
+ // nothing to choose: the filters hide it, MAVI cannot compare it, or there is no such deal
+ const none=t=>{const is=d=>d.n.toLowerCase().includes(t);return PO.some(o=>is(o.d))?"Outside these filters":D.some(is)?"No price or bank range to compare":"No deal with that name"};
+ const fill=()=>{const t=inp.value.trim().toLowerCase();L=deals.filter(d=>!t||d.n.toLowerCase().includes(t)).slice(0,300);hi=0;ul.innerHTML=L.map((d,i)=>`<li role="option" data-i="${i}"><span>${esc(short(d.n))}</span><small>${d.y}</small></li>`).join("")||`<li class="nd">${none(t)}</li>`;ul.hidden=false;inp.setAttribute("aria-expanded","true")};
  inp.onfocus=inp.onclick=inp.oninput=fill;inp.onblur=()=>setTimeout(()=>{ul.hidden=true;inp.setAttribute("aria-expanded","false")},150);
  ul.onmousedown=e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();go(L[+li.dataset.i])}};
  inp.onkeydown=e=>{const it=ul.querySelectorAll("li[data-i]");if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();hi=Math.max(0,Math.min(it.length-1,hi+(e.key==="ArrowDown"?1:-1)));it.forEach((x,i)=>x.classList.toggle("hi",i===hi));it[hi]&&it[hi].scrollIntoView({block:"nearest"})}
@@ -338,7 +340,7 @@ function bars(obs,sel,share){const el=$("#pChart"),mob=small(),[svg,W,H]=svgIn(e
   .on("mouseleave",()=>off()).on("click",e=>{const o=at(e);if(o)choose(o)});
  const off=()=>{hv.selectAll("*").remove();cur=null;hideTip()},choose=o=>{st.deal=o.d.id;P()},tell=(e,o)=>
    showTip(e,`<b>${esc(short(o.d.n))}</b> ${o.d.y}<table><tr><td>${esc(o.b.a)}</td><td>$${f2(o.b.v[0])}–${f2(o.b.v[1])}</td></tr><tr class="mut"><td>vs. deal price</td><td>${pcts([o.lo,o.hi])}</td></tr><tr class="g"><td>${o.F.l}</td><td>$${f2(o.p)}</td></tr></table>`);
- keys(svg,`Value ranges of ${R.length} banks against the deal price`,R,o=>[x(Math.min(o.hi,190)),o.y+bh/2],(e,o)=>{hv.selectAll("*").remove();mark(hv,o.d);cur=o.d;tell(e,o)},off,choose)}
+ keys(svg,`${R.length} bank value ranges against the deal price`,R,o=>[x(Math.min(o.hi,190)),o.y+bh/2],(e,o)=>{hv.selectAll("*").remove();mark(hv,o.d);cur=o.d;tell(e,o)},off,choose)}
 
 // ================= DEALS: how each bank got to its value =================
 function Dl(){hideTip();const vw=$("#view"),phone=small();if(phone&&vw.dataset.t==="d"&&!vw.querySelector(".m-sheet"))Tool.ly=vw.scrollTop;
