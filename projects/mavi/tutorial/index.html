@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MAVI — Tutorial</title>
-<meta name="description" content="An 80-second video that shows MAVI at work: how two banks valued Twitter in 2022, read from the SEC filing.">
+<meta name="description" content="An 86-second video that shows MAVI at work: how two banks valued Twitter in 2022, read from the SEC filing.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website"><meta property="og:site_name" content="MSP Studio"><meta property="og:url" content="https://msanpiostudio.com/projects/mavi/tutorial/">
-<meta property="og:title" content="MAVI: the 80-second tutorial"><meta property="og:description" content="An 80-second video that shows MAVI at work: how two banks valued Twitter in 2022, read from the SEC filing.">
+<meta property="og:title" content="MAVI: the 86-second tutorial"><meta property="og:description" content="An 86-second video that shows MAVI at work: how two banks valued Twitter in 2022, read from the SEC filing.">
 <meta property="og:image" content="https://msanpiostudio.com/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:400 14px/1.
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:filter .9s;pointer-events:none}
 video.on{opacity:1}
 /* the real MAVI, driven by the film: it cannot be clicked or typed into while the video plays */
-#cam{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;transition:transform 1.6s cubic-bezier(.45,0,.2,1),opacity .9s,clip-path 1.2s;opacity:0;pointer-events:none}
+#cam{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;transition:transform 1.3s cubic-bezier(.45,0,.2,1),opacity .9s,clip-path 1.2s;opacity:0;pointer-events:none}
 #ui{width:1600px;height:900px;border:0;display:block;background:var(--bg);pointer-events:none}
 /* real SEC sentences printed on the pages of the POV shot: a homography maps the text onto the page; the ink sits on the paper
    (multiply, slight blur, faded paper edges), so it reads as part of the book rather than a card laid on top */
@@ -70,7 +70,6 @@ video.on{opacity:1}
 #cur::before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,0 100%,28% 74%,48% 100%,62% 92%,44% 68%,80% 68%);background:#fff;filter:drop-shadow(0 1px 2px #000)}
 #cur.click::after{content:"";position:absolute;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;border:2px solid var(--blue);animation:pulse .45s ease-out}
 @keyframes pulse{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
-#note{position:absolute;opacity:0;transition:opacity .6s;font:500 clamp(10px,.95vw,14px) Geist;background:#0B141A;color:var(--ink);border:1px solid #2A3A44;padding:6px 10px;border-radius:6px;pointer-events:none;max-width:26%}
 .lb{position:absolute;left:0;right:0;height:9%;background:#000;transition:transform 1.4s cubic-bezier(.6,0,.2,1)}#lbT{top:0}#lbB{bottom:0}
 body.open #lbT{transform:translateY(-100%)}body.open #lbB{transform:translateY(100%)}
 #fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s;pointer-events:none;z-index:20}
@@ -81,7 +80,7 @@ body.open #lbT{transform:translateY(-100%)}body.open #lbB{transform:translateY(1
 body.open #sub{opacity:0}
 #desk{position:absolute;inset:0;pointer-events:none;z-index:1;container-type:inline-size}
 #stage{container-type:inline-size}
-#cam{z-index:4}#spot{z-index:5}#frame{z-index:6}#cur,#note{z-index:7}.lb{z-index:8}
+#cam{z-index:4}#spot{z-index:5}#frame{z-index:6}#cur{z-index:7}.lb{z-index:8}
 /* controls (YouTube-like): progress bar, play, time; subtitles and full screen on the right */
 #ctl{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 8px;background:linear-gradient(transparent,rgba(0,0,0,.72));transition:opacity .3s;z-index:15}
 #top{position:absolute;left:0;right:0;top:0;padding:12px 16px 26px;background:linear-gradient(rgba(0,0,0,.55),transparent);transition:opacity .3s;z-index:15;display:flex;align-items:center;gap:12px}
@@ -123,7 +122,7 @@ body.still #ctl,body.still #top,body.still #big,body.still #load{display:none}
 <div id="stage">
  <div id="desk"></div><div id="plate"></div><div id="axis"></div>
  <div id="cam" inert><iframe id="ui" title="MAVI, driven by the tutorial" tabindex="-1"></iframe></div>
- <div id="spot"></div><div id="frame"></div><div id="note"></div><div id="cur"></div>
+ <div id="spot"></div><div id="frame"></div><div id="cur"></div>
  <div id="tw" aria-live="off"></div>
  <div class="lb" id="lbT"></div><div class="lb" id="lbB"></div><div id="fade"></div>
 </div>
@@ -132,8 +131,8 @@ body.still #ctl,body.still #top,body.still #big,body.still #load{display:none}
 <button id="big" aria-label="Play" disabled><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
 <div id="flash"><svg viewBox="0 0 24 24"></svg></div><div id="spin"></div><div id="load">Loading…</div>
 <div id="ctl">
- <div id="tl" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="80" aria-valuenow="0" aria-valuetext="0:00 of 1:20" tabindex="0"><i id="tlb"></i><i id="tlp"></i><b></b></div>
- <div id="row"><button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></button><span id="tm">0:00 / 1:20</span><span class="sp"></span>
+ <div id="tl" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="86" aria-valuenow="0" aria-valuetext="0:00 of 1:26" tabindex="0"><i id="tlb"></i><i id="tlp"></i><b></b></div>
+ <div id="row"><button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></button><span id="tm">0:00 / 1:26</span><span class="sp"></span>
   <label id="rev" hidden>music <select id="selM"><option value="A">take A</option><option value="B">take B</option></select></label>
   <button id="cc" aria-pressed="true" aria-label="Subtitles"><span>CC</span></button>
   <button id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/></svg></button></div>
@@ -141,7 +140,7 @@ body.still #ctl,body.still #top,body.still #big,body.still #load{display:none}
 </div></div>
 <script src="../data/mavi.js"></script><script src="excerpts.js"></script>
 <script>
-/* MAVI — the Tutorial (an 80-second video). AI shots: Higgsfield Kling O3 Pro 1080p (higgs/r5_videos.py, log.jsonl); voice David (ElevenLabs v4); music and
+/* MAVI — the Tutorial (an 86-second video). AI shots: Higgsfield Kling O3 Pro 1080p (higgs/r5_videos.py, log.jsonl); voice David (ElevenLabs v4); music and
    effects ElevenLabs. Rigor: the AI shots carry no figures. Every sentence on the pages and sheets is copied from a DEFM14A (excerpts.js,
    with its URL); every bar uses the bank's real range; the demo is the real tool (p12) in an iframe, driven like a user would. */
 const $=id=>document.getElementById(id),stage=$("stage"),cam=$("cam"),ui=$("ui"),D=DATA.D,P=new URLSearchParams(location.search);
@@ -150,19 +149,21 @@ const YRS=[Math.min(...D.map(d=>d.y)),Math.max(...D.map(d=>d.y))];   // every ye
 const APP="../../../index.html#/mavi/assumptions";ui.src=APP;
 // opened from MAVI, it goes back to the same screen (MAVI keeps the case)
 const BACK=/^(assumptions|pricing|deals(\/\d+)?)$/.test(P.get("back")||"")?"../../../#/mavi/"+P.get("back"):null;if(BACK){$("home").href=BACK;$("home").textContent="← MAVI"}
-const T=80, AT=[1.0,6.77,20.9,23.63,35.4,48.3,58.7,71.4], LDUR=[5.25,13.65,2.23,9.37,11.67,9.1,7.93,4.05];   // voz/pista12.py
+// when the voice says each thing in the demo (film seconds): pictures and subtitles hang from these
+const SAY={co:35.2,rev:37.8,rate:39.24,size:41.11,all:44.97,dot:49,open:51.13,used:53.03,same:55.11,click:58.64,cite:61.2,price:63.1,bar:67.31,gold:70.97,both:73.38,next:77.4,here:80.68};
+const T=86, AT=[1.0,6.77,20.9,23.63,SAY.co,SAY.dot,SAY.price,SAY.next], LDUR=[5.25,13.65,2.23,9.37,12.95,13.25,12.5,4.3];
 // subtitles in parts, each shown from the moment the voice says it (offsets in s from the line's start, measured on the voice's pauses)
 const SUBS=[[[0,"Imagine you need to value a company… and you're not sure which assumptions to use."]],
  [[0,"A good place to start is what investment banks did in similar deals:"],[4.4,"the discount rates, growth rates and multiples they chose."],[8.37,"It's all public, in SEC filings… but buried across thousands of pages."]],
  [[0,"Finding it by hand would take forever…"]],
  [[0,"…unless something does the reading for you."],[3.4,"MAVI brings together what banks disclosed in US acquisitions… straight from the filings."]],
- [[0,"Start with your own case… and see where your range stands against similar deals."],[5.45,"Then try different scenarios: by industry, by size, by type of rate… and more."]],
- [[0,"Pick a deal…"],[1.24,"and see whether the price paid fell inside each bank's range."],[5.7,"Same deal, different banks… different ranges."]],
- [[0,"Want to know how each bank got there?"],[2.3,"Open the deal. You'll see the rates and multiples it used…"],[6.05,"and where the filing says so."]],
- [[0,"Real deals. Real assumptions. Now it's your turn."]]];
+ [[0,"Say you're valuing a software company."],[SAY.rev-SAY.co,"Enter its revenue… and your discount rate."],[SAY.size-SAY.co,"Against software deals of a similar size, you're in line."],[SAY.all-SAY.co,"Against all software deals, you're lower than most."]],
+ [[0,"Every dot is a deal."],[SAY.open-SAY.dot,"Open one, like Twitter, to see what each bank used."],[SAY.same-SAY.dot,"Same deal, different banks… different ranges."],[SAY.click-SAY.dot,"Click a bank to get the sentence in the filing… so you can cite it."]],
+ [[0,"Once you have a valuation, you can compare it with the deal price."],[SAY.bar-SAY.price,"Here, each bar is one bank's valuation range…"],[SAY.gold-SAY.price,"and the gold line is that price."],[SAY.both-SAY.price,"For Twitter, it's inside both."]],
+ [[0,"So next time you're not sure which assumptions to use… start here."]]];
 // ---- AI shots: [name, film time it starts, clip time it starts from, playback rate]. Each runs until the next one starts.
-const SHOTS=window.SHOTS||[["R5A",0,0,1],["R5P2",20.4,0,1,1.25],["R5M",24.4,0,.72],["R5Z",70.4,0,.85]];   // R5A: castle, library, desk and reader as one file (montaje/montar_arranque.py)
-const SHOT_END={R5M:31.2,R5Z:76.2};   // a shot that is not followed by another ends here
+const SHOTS=window.SHOTS||[["R5A",0,0,1],["R5P2",20.4,0,1,1.25],["R5M",24.4,0,.72],["R5Z",SAY.next-1,0,.85]];   // R5A: castle, library, desk and reader as one file (montaje/montar_arranque.py)
+const SHOT_END={R5M:31.2,R5Z:SAY.next+4.8};   // a shot that is not followed by another ends here
 const VN=[...new Set(SHOTS.map(s=>s[0]))],V={};
 VN.forEach(n=>{const v=document.createElement("video");v.muted=true;v.preload="auto";v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("aria-hidden","true");stage.insertBefore(v,$("desk"));V[n]=v});
 // a zoom anchored at the top keeps the desk and leaves the lower edge of a shot out of frame
@@ -173,8 +174,8 @@ const FXN=["ext_lluvia","ext_cascos","ext_relincho","ext_trueno","ventana","int_
 // so later cuts never wait. If a clip is still short of data, the film holds on a spinner instead of freezing out of sync.
 const M="media/",MV="?v=06c99ac1",Q=matchMedia("(max-width:900px),(max-height:500px)").matches?"720/":"";
 // every file is downloaded once: only the opening clip is streamed; the rest is fetched whole and handed to its element as a blob
-const URLS=new Map(),GOT=new Map();NAR.preload="auto";URLS.set(NAR,M+"vo.mp3?v=caebdee1");
-Object.entries(MUS).forEach(([k,a])=>{a.preload="auto";URLS.set(a,`${M}musica_${k}.mp3${MV}`)});
+const URLS=new Map(),GOT=new Map();NAR.preload="auto";URLS.set(NAR,M+"vo.mp3?v=3088ec8e");
+Object.entries(MUS).forEach(([k,a])=>{a.preload="auto";URLS.set(a,`${M}musica_${k}.mp3?v=97a316e7`)});
 FXN.forEach(n=>{const a=new Audio();a.preload="auto";URLS.set(a,`${M}fx/${n}.mp3${MV}`);FXA[n]=a});
 VN.forEach((n,i)=>{const u=`${M}${Q}${n}.mp4${MV}`;if(i)URLS.set(V[n],u);else V[n].src=u});
 // a dropped connection never leaves the film waiting: the voice and the clips are asked for again, up to three times
@@ -190,32 +191,37 @@ function prefetch(){(async()=>{for(const a of Object.values(FXA))await load(a);i
  (async()=>{for(const x of SHOTS.slice(1))await load(V[x[0]])})()}
 const mus=()=>MUS[$("selM").value];
 // long ambiences follow the film clock with short fades: exterior is open air, interior is stone and reverb
-const AMB=[["ext_lluvia",0,6,.06],["int_nave",5.2,24.6,.38],["maq_brazos",24.4,31.2,.42],["calma",70.4,78,.4]];
-const ONE=[[0.6,"ext_trueno",.2],[1.0,"ext_cascos",.14],[1.9,"ext_relincho",.1],[4.9,"ventana",.45],[10.8,"int_papeles",.4],[15.6,"int_dedo",.55],[20.1,"int_papeles",.4],[21.0,"int_papeles",.35],[22.8,"int_pluma",.4],[26.8,"maq_orden",.5],[70.5,"int_pluma",.25]];
+const AMB=[["ext_lluvia",0,6,.06],["int_nave",5.2,24.6,.38],["maq_brazos",24.4,31.2,.42],["calma",SAY.next-1,SAY.next+6.6,.4]];
+const ONE=[[0.6,"ext_trueno",.2],[1.0,"ext_cascos",.14],[1.9,"ext_relincho",.1],[4.9,"ventana",.45],[10.8,"int_papeles",.4],[15.6,"int_dedo",.55],[20.1,"int_papeles",.4],[21.0,"int_papeles",.35],[22.8,"int_pluma",.4],[26.8,"maq_orden",.5],[SAY.next-.9,"int_pluma",.25]];
 function fx(n,v=.5,rate=1){const a=FXA[n];if(!a)return;a.volume=v;a.playbackRate=rate;a.currentTime=0;a.play().catch(()=>{})}
 // ---- the real tool
 let C={s:1,tx:0,ty:0};const K=()=>stage.clientWidth/1600;
 const Wn=()=>ui.contentWindow,ready=()=>Wn()&&Wn().Tool&&Wn().MAVI_GO,q=s=>ready()&&Wn().document.querySelector(s);
 function inView(e){const r=e.getBoundingClientRect();if(r.top<40||r.bottom>860)e.scrollIntoView({block:"center"})}
-function camTo(z=1){const k=K(),Wd=stage.clientWidth,H=stage.clientHeight,base=document.body.classList.contains("open")?1:.82,s=k*base,fw=1600*s,fh=900*s;
- C={s,tx:(Wd-fw)/2,ty:(H-fh)/2};cam.style.transform=`translate(${C.tx}px,${C.ty}px) scale(${s})`}
+// the camera. null: all of MAVI, in a frame. Otherwise {d:[element, zoom, x, y], m:…}: close to a point of that element (0 to 1 across and down), m on small screens
+let VIEW=null;
+function camTo(v){if(v!==undefined)VIEW=v;const k=K(),Wd=stage.clientWidth,H=stage.clientHeight,open=document.body.classList.contains("open");
+ const n=!open&&VIEW&&(Wd<600&&VIEW.m||VIEW.d),e=n&&(typeof n[0]==="function"?n[0]():q(n[0])),r=e&&e.getBoundingClientRect();let s=k*(open?1:.82),tx=(Wd-1600*s)/2,ty=(H-900*s)/2;
+ // never past the edges of MAVI, and clear of the black bars (9 % above and below)
+ if(r&&r.width){const[,z,x=.5,y=.5]=n;s=k*z;tx=1600*s>Wd?Math.min(0,Math.max(Wd-1600*s,Wd/2-(r.left+r.width*x)*s)):(Wd-1600*s)/2;ty=Math.min(H*.09,Math.max(H*.91-900*s,H*.47-(r.top+r.height*y)*s))}
+ C={s,tx,ty};cam.style.transform=`translate(${tx}px,${ty}px) scale(${s})`}
+const WHOLE={d:[".bar",1]};   // the full width, from the tabs down
+// to another tab: the camera cuts to its new view in the same frame the tab changes, never gliding over a page that is no longer there
+const cut=()=>{cam.style.transition="none";camTo();void cam.offsetWidth;cam.style.transition="";cursorOff()};
+function jump(r,v){if(!ready())return;VIEW=v;const w=Wn(),h=w.location.hash;go(r);if(w.location.hash===h)cut();else w.addEventListener("hashchange",cut,{once:true})}
 const toStage=r=>({l:r.left*C.s+C.tx,t:r.top*C.s+C.ty,w:r.width*C.s,h:r.height*C.s});
 function spot(sel,pad=10){const sp=$("spot"),fr=$("frame"),e=sel&&(typeof sel==="string"?q(sel):sel);if(!e||!e.getBoundingClientRect().width){sp.style.opacity=0;fr.style.opacity=0;return}inView(e);
  const r=toStage(e.getBoundingClientRect()),Wd=stage.clientWidth,H=stage.clientHeight,l=r.l-pad,t=r.t-pad,w=r.w+2*pad,h=r.h+2*pad;
  sp.style.clipPath=`path(evenodd,"M0 0H${Wd}V${H}H0Z M${l} ${t}h${w}v${h}h${-w}Z")`;sp.style.opacity=1;Object.assign(fr.style,{left:l+"px",top:t+"px",width:w+"px",height:h+"px",opacity:1})}
-// one short note at most per view, kept above the subtitle band
-function note(txt,sel){const n=$("note");if(!txt){n.style.opacity=0;return}const e=typeof sel==="string"?q(sel):sel;n.textContent=txt;n.style.opacity=1;
- if(e){const r=toStage(e.getBoundingClientRect()),Wd=stage.clientWidth,H=stage.clientHeight,nw=n.offsetWidth,nh=n.offsetHeight;
-  let l=Math.min(Wd-nw-10,Math.max(10,r.l)),t=r.t-nh-12;if(t<H*.1)t=r.t+r.h+12;n.style.left=l+"px";n.style.top=Math.min(t,H*.8-nh)+"px"}}
 const showUI=on=>{cam.style.opacity=on?1:0;try{Wn().Sky.paused=!on}catch(e){}};
 // MAVI is drawn at 1600 px and shown scaled down: its animated sky gets only the pixels the screen really shows (a phone: about a quarter)
 const skyRes=()=>{try{const S=Wn().Sky,m=Math.max(.5,Math.min(2,K()*(devicePixelRatio||1)));if(S.maxDpr!==m){S.maxDpr=m;Wn().dispatchEvent(new Event("resize"))}}catch(e){}};
 ui.addEventListener("load",()=>{try{Wn().Sky.paused=cam.style.opacity!=="1"}catch(e){}skyRes()});
-const CASE={ind:"Software & IT",rev:5078,rng:{}};   // the example the voice tells: a company of Twitter's size
+const CASE={ind:"Software & IT",rev:null,rng:{}},REV=3000,RATE=8.5;   // the example the voice tells. Its two answers are checked against the data by a test
 function go(r){if(!ready())return;const st=Wn().Tool.st;
- if(r==="assumptions"){st.cs=JSON.parse(JSON.stringify(CASE));Object.assign(st,{v:"dr",peers:"close",auto:false,yr:YRS.slice(),basis:"w",view:"size"})}
- if(r==="pricing"){st.pind="all";st.pyr=YRS.slice();st.deal=null}
- if(r.startsWith("deals")){st.cmpOn=false;st.sel=[];st.open={}}
+ if(r==="assumptions"){st.cs=JSON.parse(JSON.stringify(CASE));Object.assign(st,{v:"dr",auto:true,yr:YRS.slice(),basis:"w",view:"size",bad:null})}
+ if(r==="pricing"){st.pind="all";st.pyr=YRS.slice();st.deal=TWi}
+ if(r.startsWith("deals")){st.cmpOn=false;st.sel=[];st.open={};st.from="assumptions"}
  const W=Wn(),same=W.location.hash==="#/mavi/"+r;W.MAVI_GO("#/mavi/"+r);if(same)W.Tool.render()}   // same route: redraw, so the inputs work on the reset state
 const fresh=()=>{if(ready())Object.assign(Wn().Tool.st,{bad:null,cs:{ind:CASE.ind,rev:null,rng:{}},auto:true,view:"size"})};   // the viewer's turn: MAVI empty, as it opens
 const route=r=>ready()&&Wn().MAVI_GO("#/mavi/"+r);   // navigate WITHOUT touching the viewer's state
@@ -223,8 +229,10 @@ const route=r=>ready()&&Wn().MAVI_GO("#/mavi/"+r);   // navigate WITHOUT touchin
 function type(id,val,gap=.26,search=false){const e=q("#"+id);if(!e)return;e.focus();e.value="";
  [...val].forEach((c,i)=>later(i*gap,()=>{e.value+=c;if(search)e.dispatchEvent(new Event("input",{bubbles:true}));fx(i%2?"tecla_b":"tecla_a",.55,.96+.08*Math.random())}));
  if(!search)later(val.length*gap+.25,()=>{e.dispatchEvent(new Event("change",{bubbles:true}));e.blur()})}
-const twItem=()=>ready()?[...Wn().document.querySelectorAll("#pDL li[data-i]")].find(l=>/^Twitter/.test(l.textContent)):null;
-const pickTw=()=>{const l=twItem();cursorTo(l);const c=$("cur");c.classList.remove("click");void c.offsetWidth;c.classList.add("click");fx("clic",.6);l&&l.dispatchEvent(new MouseEvent("mousedown",{bubbles:true}))};
+// Twitter's dot in Assumptions, and the pointer resting on it
+const twDot=()=>ready()?[...Wn().document.querySelectorAll("#aChart .c-dot")].find(c=>c.__data__.d.id===TWi):null;
+const hoverTw=()=>{const e=twDot();if(!e)return;cursorTo(e);later(.75,()=>{const r=e.getBoundingClientRect();e.ownerSVGElement.dispatchEvent(new (Wn().MouseEvent)("mousemove",{bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}))})};
+const tab=k=>{const e=q(`.tabs [data-tab="${k}"]`);e&&e.animate([{background:"rgba(58,180,236,0)"},{background:"rgba(58,180,236,.42)",offset:.25},{background:"rgba(58,180,236,.42)",offset:.65},{background:"rgba(58,180,236,0)"}],2200)};   // the name of the tab that has just opened
 function cursorTo(sel){const e=typeof sel==="string"?q(sel):sel,c=$("cur");if(!e)return;inView(e);const r=toStage(e.getBoundingClientRect());c.style.opacity=1;c.style.left=(r.l+Math.min(r.w*.5,50))+"px";c.style.top=(r.t+r.h*.6)+"px"}
 const cursorOff=()=>$("cur").style.opacity=0;
 function press(sel){const e=typeof sel==="string"?q(sel):sel;const c=$("cur");c.classList.remove("click");void c.offsetWidth;c.classList.add("click");fx("clic",.6);e&&e.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
@@ -279,7 +287,7 @@ function transform(){fx("transforma",.5);const st=stage.getBoundingClientRect();
    later(.7+k*.3,()=>{Object.assign(b.style,{opacity:1,left:xp(e.dr[0])+"%",width:(xp(e.dr[1])-xp(e.dr[0]))+"%"})})})});
  later(1.0,()=>{Object.values(slips).forEach(s=>s.classList.add("dim"));$("plate").style.opacity=1});later(1.6,()=>{Object.values(slips).forEach(s=>s.style.opacity=0);axis()})}
 function fromNotebook(){const W=stage.clientWidth,H=stage.clientHeight,s0=K()*.18;cam.style.transition="none";cam.style.opacity=0;
- cam.style.transform=`translate(${W*.52-800*s0}px,${H*.66-450*s0}px) scale(${s0})`;void cam.offsetWidth;cam.style.transition="";requestAnimationFrame(()=>{showUI(1);camTo()})}
+ cam.style.transform=`translate(${W*.52-800*s0}px,${H*.66-450*s0}px) scale(${s0})`;void cam.offsetWidth;cam.style.transition="";requestAnimationFrame(()=>{showUI(1);camTo(null)})}
 function plateOff(){$("plate").style.opacity=0;$("axis").style.opacity=0;document.querySelectorAll(".bar,.fig").forEach(e=>{e.style.opacity=0;setTimeout(()=>e.remove(),900)})}
 function deskOff(){$("desk").innerHTML="";slips={}}
 // Twitter 2022, read from the data: price paid and each bank's DCF value per share, on one scale
@@ -295,31 +303,32 @@ const CUES=window.CUES||[
  // the machine sorts; three sorted sheets (all discount rates stated as WACC) come out
  [26.6,()=>{V.R5M.style.filter="brightness(.55)";sheets()}],
  [30.2,()=>transform()],   // about three seconds with the three sheets still, before they turn into bars
- [34.6,()=>{go("assumptions");showUI(1);camTo()}],[35.3,()=>{plateOff();deskOff()}],
-  // Assumptions (N4 35.4): your own range against similar deals; then each scenario is pressed as the voice names it
-  [35.0,()=>cursorTo("#cMy")],[35.6,()=>press("#cMy")],[35.8,()=>type("cMy","8–9.5",.28)],
-  [38.0,()=>{cursorOff();spot("#aRead",8)}],
-  [40.85,()=>spot("#sP",6)],[42.3,()=>cursorTo(peer("industry"))],[43.1,()=>press(peer("industry"))],
-  [43.6,()=>cursorTo(peer("size"))],[44.2,()=>press(peer("size"))],[44.7,()=>cursorTo("#cVar")],[45.4,()=>spot(q("#cVar")&&q("#cVar").closest(".fld"),6)],   // the type of rate is pointed at, not changed: WACC all the way, same comparables as at the end
-  [46.1,()=>{spot("#aRead",8);cursorOff()}],
-  [47.4,()=>{spot();cursorOff();go("pricing")}],
-  // Pricing (N5 48.3): pick Twitter in the tab itself, the price paid, then each bank's range
-  [48.0,()=>{camTo();cursorTo("#pDeal")}],[48.4,()=>press("#pDeal")],[48.55,()=>type("pDeal","Twit",.14,true)],
-  [49.25,()=>pickTw()],
-  [49.7,()=>{cursorOff();spot(".paid",3)}],
-  [51.85,()=>spot(".banks",1)],
-  [54.0,()=>{spot();twCard(true)}],   // the price paid and both ranges, large enough to read, until the deal is opened
-  [60.9,()=>twCard(false)],
-  // Deals (N6 58.7): from the ranges to how each bank got there; then a bank's own sentence and the filing
-  [58.3,()=>{note()}],[59.6,()=>cursorTo("#pOpen")],[60.95,()=>press(null)],[61.1,()=>{cursorOff();go("deals/"+TWi)}],
-  [62.0,()=>spot("#ffCard",2)],
-  [64.0,()=>{spot();cursorTo(gsRow())}],[64.6,()=>press(gsRow())],[65.0,()=>{spot("#src .quotes",8);cursorOff()}],
-  [66.9,()=>{spot("#src .src-f",6);cursorTo("#src .src-f a")}],
-  [69.6,()=>{spot();cursorOff();showUI(0)}],
+ [34.6,()=>{go("assumptions");showUI(1);camTo(WHOLE)}],[35.1,()=>{plateOff();deskOff();tab("assumptions")}],
+  // Assumptions: a company, its revenue and a rate; then the same rate against two groups of deals
+  [SAY.co+1.1,()=>{spot();camTo({d:["#case",1.44,.3,1],m:["#case",2.5,.22,1]});cursorTo("#cInd")}],
+  [SAY.rev-.3,()=>cursorTo("#cRev")],[SAY.rev+.2,()=>press("#cRev")],[SAY.rev+.3,()=>type("cRev",REV.toLocaleString("en-US"),.15)],
+  [SAY.rate+.05,()=>{camTo({d:["#case",1.44,.3,1],m:["#cMy",2.5,.4,1.6]});cursorTo("#cMy")}],[SAY.rate+.5,()=>press("#cMy")],[SAY.rate+.6,()=>type("cMy",String(RATE),.2)],
+  [SAY.size+.1,()=>{cursorOff();camTo({d:["#aRead",1.4,.5,.3],m:["#aRead .ans",3.3,.5,.55]})}],
+  [SAY.all-.5,()=>cursorTo(peer("industry"))],[SAY.all+.3,()=>press(peer("industry"))],
+  // from the dots to one deal
+  [SAY.dot-.4,()=>{cursorOff();camTo({d:[twDot,1.4,.5,.5],m:[twDot,2.6,.5,.5]})}],[SAY.open,()=>hoverTw()],
+  // Deals: both banks, then a bank's own sentences and the filing
+  [SAY.used+.5,()=>press(null)],[SAY.used+.7,()=>jump("deals/"+TWi,WHOLE)],[SAY.used+.8,()=>tab("deals")],
+  [SAY.same+.1,()=>{spot();camTo({d:["#ffCard",1.3,.5,.45],m:["#ffCard",2.3,.27,.55]})}],
+  [SAY.click-.5,()=>cursorTo(gsRow())],[SAY.click+.2,()=>press(gsRow())],[SAY.click+.7,()=>{cursorOff();camTo({d:["#src",1.3,.5,.4],m:["#src .quote:nth-child(2)",3.3,.5,.5]})}],
+  [SAY.cite,()=>cursorTo("#src .src-f")],
+  // Pricing: from the deal's price to every bank's range, then the gold line, then the same deal again
+  [SAY.price-.6,()=>{cursorOff();camTo({d:[".s-p",1.44,.5,.6],m:[".s-p",3,.5,.6]})}],[SAY.price+1.6,()=>cursorTo("#toP")],
+  [SAY.price+2.6,()=>press(null)],[SAY.price+2.8,()=>jump("pricing",WHOLE)],[SAY.price+2.9,()=>tab("pricing")],
+  [SAY.bar-.3,()=>camTo({d:["#pCard",.98,.5,.5],m:["#pChart",1.8,.42,.45]})],
+  [SAY.gold-.5,()=>{camTo({d:["#pChart",1.45,.37,.36],m:["#pChart",2.6,.37,.4]})}],
+  [SAY.gold+.4,()=>{const g=q("#pChart .p-price");g&&g.animate([{strokeWidth:"2px"},{strokeWidth:"9px"},{strokeWidth:"2px"}],{duration:900,iterations:2})}],
+  [SAY.both,()=>twCard(true)],
+  [SAY.next-1.7,()=>{showUI(0);twCard(false)}],
   // back to the investigator: calm, organised; then MAVI opens from his notebook, and at the end it opens for real (handover)
-  [70.2,()=>{fresh();route("assumptions")}],
-  [74.3,()=>{fromNotebook()}],
-  [75.95,()=>{document.body.classList.add("open");camTo()}]];
+  [SAY.next-1.2,()=>{camTo(null);fresh();route("assumptions")}],
+  [SAY.next+2.9,()=>{fromNotebook()}],
+  [SAY.next+4.55,()=>{document.body.classList.add("open");camTo()}]];
 // ---- playback (narration = master clock). playing = the viewer's intent; t0 = the clock runs (it holds while a clip buffers)
 let t0=null,t=0,fired=new Set(),playing=false,starting=false,bad=0,handed=false,ready0=false;
 const PL=$("player"),fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
@@ -329,7 +338,7 @@ let ariaS=-1;function showPos(v){$("tm").textContent=`${fmt(v)} / ${fmt(T)}`;$("
 const ICON={play:'<path d="M7 4.5v15l12.5-7.5z"/>',pause:'<path d="M6.5 4.5h4v15h-4zm7 0h4v15h-4z"/>'};
 function allAudio(){return [NAR,...Object.values(MUS),...Object.values(FXA)]}
 function stopAll(){allAudio().forEach(a=>a.pause());VN.forEach(k=>V[k].pause())}
-function reset(){fired=new Set();LATER=[];showUI(0);camTo();spot();note();cursorOff();twCard(false);deskOff();plateOff();document.body.classList.remove("open");$("sub").innerHTML="";VN.forEach(n=>V[n].style.filter="")}
+function reset(){fired=new Set();LATER=[];showUI(0);camTo(null);spot();cursorOff();twCard(false);deskOff();plateOff();document.body.classList.remove("open");$("sub").innerHTML="";VN.forEach(n=>V[n].style.filter="")}
 // the clip on screen and the voice must have data before the clock runs; a short stall shows the spinner and holds the film
 const canRun=()=>{const s=shotAt(t),v=s&&V[s[0]];if(v&&v.readyState<3&&!v.ended&&s[2]+(t-s[1])*s[3]<(v.duration||99)-.1)return false;if(!NAR.dataset.b&&t<(NAR.duration||T)-.2&&NAR.readyState<3)return false;return true};   // the voice is held in memory once loaded: no buffering to wait for
 function hold(){t0=null;stopAll();$("spin").hidden=false}
@@ -377,15 +386,15 @@ function handover(){if(handed||document.body.classList.contains("still"))return;
 // runs pending timers at once, in order, so each cue's end state lands before the next cue (timers made inside timers included)
 function flushLater(){for(let n=0;n<5&&LATER.length;n++){const q=LATER;LATER=[];q.forEach(([at,f])=>{try{f()}catch(e){}})}LATER=[]}
 function seek(to){const was=playing;playing=false;starting=false;t0=null;stopAll();reset();handed=false;let lg=-1;
- CUES.forEach((c,i)=>{if(c[0]<=to){fired.add(i);t=c[0];if(/go\(|route\(/.test(String(c[1])))lg=i;try{c[1]()}catch(e){}flushLater()}});
+ CUES.forEach((c,i)=>{if(c[0]<=to){fired.add(i);t=c[0];if(/go\(|route\(|jump\(/.test(String(c[1])))lg=i;try{c[1]()}catch(e){}flushLater()}});
  ONE.forEach(([a],i)=>{if(a<=to)fired.add("o"+i)});
  t=to;flushLater();stopAll();
  // the router ignores a route while it is still animating the previous one: re-route, restore the demo state, re-run the later cues
  if(lg>=0)setTimeout(()=>{try{CUES[lg][1]()}catch(e){}},1200);
  setTimeout(()=>{if(!ready())return;const h=Wn().location.hash,st=Wn().Tool.st;
-  if(to>=35.8&&to<70.2){st.cs.rng.w=[8,9.5];st.peers=to>=47.4||to<43.1?"close":to<44.2?"industry":"size";if(/assumptions/.test(h))Wn().Tool.render()}
-  if(to>=64.6&&/deals/.test(h)){const r=gsRow();r&&!r.classList.contains("on")&&r.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
-  if(to>=49.25&&/pricing/.test(h)){st.deal=TWi;Wn().Tool.render()}},1700);
+  if(to<SAY.next-1.2&&/assumptions/.test(h)){if(to>=SAY.rev+.3)st.cs.rev=REV;if(to>=SAY.rate+.6)st.cs.rng.w=[RATE,RATE];if(to>=SAY.all+.3){st.auto=false;st.peers="industry"}Wn().Tool.render()}
+  if(to>=SAY.click+.2&&/deals/.test(h)){const r=gsRow();r&&!r.classList.contains("on")&&r.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
+  if(/pricing/.test(h)){st.deal=TWi;Wn().Tool.render()}},1700);
  setTimeout(()=>CUES.forEach((c,i)=>{if(lg>=0&&i>lg&&c[0]<=to&&!/type\(|press\(|sheets\(|transform\(|pageOn\(|pageInk\(/.test(String(c[1])))try{c[1]()}catch(e){}}),2400);
  videos(false);if(was)playing=true;setIcon()}
 // ---- controls
