@@ -171,7 +171,7 @@ const FXN=["ext_lluvia","ext_cascos","ext_relincho","ext_trueno","ventana","int_
 // so later cuts never wait. If a clip is still short of data, the film holds on a spinner instead of freezing out of sync.
 const M="media/",MV="?v=06c99ac1",Q=matchMedia("(max-width:900px),(max-height:500px)").matches?"720/":"";
 // every file is downloaded once: only the opening clip is streamed; the rest is fetched whole and handed to its element as a blob
-const URLS=new Map(),GOT=new Map();NAR.preload="auto";URLS.set(NAR,M+"vo.mp3"+MV);
+const URLS=new Map(),GOT=new Map();NAR.preload="auto";URLS.set(NAR,M+"vo.mp3?v=caebdee1");
 Object.entries(MUS).forEach(([k,a])=>{a.preload="auto";URLS.set(a,`${M}musica_${k}.mp3${MV}`)});
 FXN.forEach(n=>{const a=new Audio();a.preload="auto";URLS.set(a,`${M}fx/${n}.mp3${MV}`);FXA[n]=a});
 VN.forEach((n,i)=>{const u=`${M}${Q}${n}.mp4${MV}`;if(i)URLS.set(V[n],u);else V[n].src=u});
