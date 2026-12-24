@@ -148,6 +148,8 @@ const $=id=>document.getElementById(id),stage=$("stage"),cam=$("cam"),ui=$("ui")
 const TWi=D.findIndex(d=>/^Twitter/.test(d.n)&&d.y===2022);
 const YRS=[Math.min(...D.map(d=>d.y)),Math.max(...D.map(d=>d.y))];   // every year in the data, as the app does
 const APP="../../../index.html#/mavi/assumptions";ui.src=APP;
+// opened from MAVI, it goes back to the same screen (MAVI keeps the case)
+const BACK=/^(assumptions|pricing|deals(\/\d+)?)$/.test(P.get("back")||"")?"../../../#/mavi/"+P.get("back"):null;if(BACK){$("home").href=BACK;$("home").textContent="← MAVI"}
 const T=80, AT=[1.0,6.77,20.9,23.63,35.4,48.3,58.7,71.4], LDUR=[5.25,13.65,2.23,9.37,11.67,9.1,7.93,4.05];   // voz/pista12.py
 // subtitles in parts, each shown from the moment the voice says it (offsets in s from the line's start, measured on the voice's pauses)
 const SUBS=[[[0,"Imagine you need to value a company… and you're not sure which assumptions to use."]],
@@ -215,7 +217,7 @@ function go(r){if(!ready())return;const st=Wn().Tool.st;
  if(r==="pricing"){st.pind="all";st.pyr=YRS.slice();st.deal=null}
  if(r.startsWith("deals")){st.cmpOn=false;st.sel=[];st.open={}}
  const W=Wn(),same=W.location.hash==="#/mavi/"+r;W.MAVI_GO("#/mavi/"+r);if(same)W.Tool.render()}   // same route: redraw, so the inputs work on the reset state
-const fresh=()=>{if(ready())Object.assign(Wn().Tool.st,{cs:{ind:CASE.ind,rev:null,rng:{}},auto:true,view:"size"})};   // the viewer's turn: MAVI empty, as it opens
+const fresh=()=>{if(ready())Object.assign(Wn().Tool.st,{bad:null,cs:{ind:CASE.ind,rev:null,rng:{}},auto:true,view:"size"})};   // the viewer's turn: MAVI empty, as it opens
 const route=r=>ready()&&Wn().MAVI_GO("#/mavi/"+r);   // navigate WITHOUT touching the viewer's state
 // typing: one key sound per character, at the moment the character appears
 function type(id,val,gap=.26,search=false){const e=q("#"+id);if(!e)return;e.focus();e.value="";
@@ -370,7 +372,7 @@ function frame(now){
  requestAnimationFrame(frame)}
 // the end: the real MAVI opens full screen in this tab, empty
 function handover(){if(handed||document.body.classList.contains("still"))return;handed=true;
- $("fade").style.opacity=1;setTimeout(()=>{location.href=APP},650)}
+ $("fade").style.opacity=1;setTimeout(()=>{location.href=BACK||APP},650)}
 // seek: replays every cue up to that time (state of the real tool included), then continues
 // runs pending timers at once, in order, so each cue's end state lands before the next cue (timers made inside timers included)
 function flushLater(){for(let n=0;n<5&&LATER.length;n++){const q=LATER;LATER=[];q.forEach(([at,f])=>{try{f()}catch(e){}})}LATER=[]}

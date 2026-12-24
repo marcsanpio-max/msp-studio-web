@@ -17,7 +17,7 @@ if(!/^#\/?\w/.test(location.hash))show("map",true);
 const LIVE=!!window.DATA;
 // the Tutorial is one video page (the public export rewrites this path to projects/mavi/tutorial/).
 // Every Tutorial entry leads there. The old step-by-step tour (tour.js) is kept only as an internal backup.
-const TUTORIAL_URL="projects/mavi/tutorial/",tutorial=()=>{location.href=TUTORIAL_URL};
+const TUTORIAL_URL="projects/mavi/tutorial/",tutorial=()=>{location.href=TUTORIAL_URL+(cur.k==="tool"?"?back="+location.hash.replace("#/mavi/",""):"")};   // from MAVI, the Tutorial knows where to return
 if(!LIVE){$(".cta").innerHTML='<p class="soon">MAVI opens once its data review is complete.</p>';$("#toTour").hidden=true}
 const longDate=s=>new Date(s+"T12:00:00Z").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
 // method and limits: one short panel, the same in the three views

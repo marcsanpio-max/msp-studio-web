@@ -11,7 +11,7 @@ f();L.addEventListener?L.addEventListener('change',f):L.addListener(f);addEventL
 <meta property="og:image" content="https://msanpiostudio.com/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=9d9de980"><link rel="stylesheet" href="projects/mavi/tool.css?v=9d9de980">
+<link rel="stylesheet" href="assets/site.css?v=3d8d5636"><link rel="stylesheet" href="projects/mavi/tool.css?v=3d8d5636">
 </head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
 
@@ -67,22 +67,22 @@ f();L.addEventListener?L.addEventListener('change',f):L.addListener(f);addEventL
   <dl>
     <dt>Data</dt><dd id="mData"></dd>
     <dt>Median</dt><dd>The deal in the middle: half used less, half used more. Each deal counts once, as the median of its banks. It takes at least 10 deals.</dd>
-    <dt>In line</dt><dd>Inside the range that the middle half of the deals used. Below it, “Lower than most”; above it, “Higher than most”. “Close call” means that leaving out one deal would change the answer.</dd>
+    <dt>In line</dt><dd>Inside the range that the middle half of the deals used. Below it, “Lower than most”; above it, “Higher than most”. With a range, MAVI checks its midpoint; a range that goes past both ends is “Too wide to tell”. “Close call” means that leaving out one deal would change the answer.</dd>
     <dt>Same size</dt><dd>Half to double your revenue, as in the last annual report before the deal.</dd>
     <dt>Bank ranges</dt><dd>Each one is a bank’s own estimate for its client, not an offer. MAVI takes the base case and sets aside ranges that count the savings expected from the merger.</dd>
-    <dt>Rates</dt><dd>WACC, cost of equity and rates whose type the filing does not state are never mixed.</dd>
+    <dt>Rates</dt><dd>WACC, cost of equity and rates whose type the filing does not state are never mixed. The right one depends on the cash flows being valued, not on which has more deals. Rates of unstated type are shown, not compared with yours.</dd>
     <dt>Pricing</dt><dd>Only all-cash deals and discounted cash flow ranges. It counts bank ranges, so a deal with two banks counts twice. The deal price is the one agreed in the filing; some deals later changed or did not close.</dd>
     <dt>Limits</dt><dd>US deals with a shareholder vote and a published analysis; tender offers are not covered. Software reads the filings and checks each figure against its sentence; what it cannot confirm is set aside. This is context, not investment advice.</dd>
   </dl>
 </dialog>
 
-<script src="assets/sky.js?v=9d9de980"></script>
+<script src="assets/sky.js?v=3d8d5636"></script>
 <script>/* the map is drawn at once; the data and the tool arrive while it is on screen */
 Sky.init(document.getElementById("sky"),{me:document.getElementById("toMe"),mavi:document.getElementById("toMavi"),tour:document.getElementById("toTour")},function(){location.hash="#/mavi"});
 if(!/^#\/?\w/.test(location.hash))document.getElementById("map").classList.add("on")</script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
 <script src="projects/mavi/data/mavi.js?v=321885b8"></script>
-<script src="projects/mavi/xlsx.js?v=9d9de980"></script>
-<script src="projects/mavi/tool.js?v=9d9de980"></script>
-<script src="assets/app.js?v=9d9de980"></script>
+<script src="projects/mavi/xlsx.js?v=3d8d5636"></script>
+<script src="projects/mavi/tool.js?v=3d8d5636"></script>
+<script src="assets/app.js?v=3d8d5636"></script>
 </body></html>
