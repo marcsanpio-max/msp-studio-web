@@ -74,6 +74,7 @@ const OB={dr:[],g:[],m:[]};   // one entry per bank range
 for(const d of D)for(const b of d.B)for(const k of["dr","g","m"])if(b[k])OB[k].push({d,b,lo:b[k][0],hi:b[k][1],mid:(b[k][0]+b[k][1])/2});
 const perOK=(d,yr)=>d.y>=yr[0]&&d.y<=yr[1],typeOK=(o,v)=>v!=="dr"||o.b.b===({c:"c",u:"n"}[st.basis]||"w");
 const GR=[["close","Same industry & size"],["industry","Same industry"],["size","Same size"],["all","All deals"]];   // same size: half to double the revenue
+const revTxt=r=>r?r.toLocaleString("en-US",{maximumFractionDigits:2}):"";
 const sizeTxt=r=>`${money(r/2)} to ${money(r*2)}`;
 function peerSet(k,v=st.v){const c=st.cs,r=c.rev,size=d=>d.r&&r&&d.r>=r/2&&d.r<=r*2,ok={close:d=>d.i===c.ind&&size(d),industry:d=>d.i===c.ind,size,all:()=>true}[k];
  return OB[v].filter(o=>ok(o.d)&&perOK(o.d,st.yr)&&typeOK(o,v))}
@@ -121,7 +122,7 @@ function drawA(){st.from=null;const V=VARS[st.v],c=st.cs,my=mine(),sized=k=>k===
  const deals=G[st.peers],n=deals.length,ind=st.peers==="close"||st.peers==="industry";
  $("#view").innerHTML=`<div class="page"><div class="ask" id="case">
   ${field("Industry",`<select id="cInd">${INDS.map(i=>`<option ${i===c.ind?"selected":""}>${esc(i)}</option>`).join("")}</select>`)}
-  ${field("Company revenue",`<i>$</i><input id="cRev" value="${c.rev?US(c.rev,0):""}" placeholder="any" inputmode="decimal" aria-label="Revenue in millions of dollars"><i>M</i>`)}
+  ${field("Company revenue",`<i>$</i><input id="cRev" value="${revTxt(c.rev)}" placeholder="any" inputmode="decimal" aria-label="Revenue in millions of dollars"><i>M</i>`)}
   <div class="fld"><span>Assumption <b class="q" data-tip="${esc(K()[4])}" tabindex="0" role="button" aria-label="What is this?">?</b></span><div><select id="cVar" aria-label="Assumption">${KINDS.map(([k,l])=>`<option value="${k}" ${k===kind()?"selected":""}>${l}</option>`).join("")}</select></div></div>
   ${field(K()[2],`<input id="cMy" value="${my?(wide(my)?my:[my[0]]).map(fx).join(" – "):""}" placeholder="e.g. ${K()[3]}" aria-label="${K()[2]}: one figure or a range"><i>${V.u}</i>`,"mine")}
   ${years("sT",st.yr,"end")}<p class="cmsg" id="cMsg" role="status" hidden></p></div>
@@ -133,31 +134,33 @@ function drawA(){st.from=null;const V=VARS[st.v],c=st.cs,my=mine(),sized=k=>k===
  typing(V,c);answer(G,my);
  if(!n)$("#aChart").innerHTML=`<p class="empty">No deals here.</p>`;else if(st.view==="list")list(deals,my);else cloud(deals,my)}
 
-// what is typed is applied while typing, only when it can be read in one way and makes sense; if not, the box says why and the last valid value stays
+// what is typed is applied while typing, only when it can be read in one way and makes sense; if not, the box says why and the figure is left out: never a result worked out with an older one
 function typing(V,c){const k=kind(),[L0,L1]=LIM[st.v];
  const say=(el,t,bad)=>{const m=$("#cMsg");m.textContent=t||"";m.hidden=!t;m.classList.toggle("bad",!!bad);el.classList.toggle("bad",!!bad);el.setAttribute("aria-invalid",!!bad);clearTimeout(Tool.mt);if(t&&!bad)Tool.mt=setTimeout(()=>{m.hidden=true},6000)};
- const read={cRev:raw=>{if(!raw.trim())return{set:()=>c.rev=null};const x=num(raw,false);return x.e?{e:/^Type a number/.test(x.e)?"Type your revenue in millions, such as 2,500":x.e}:x.v>0&&x.v<5e6?{...x,set:()=>c.rev=x.v,t:`$${x.v.toLocaleString("en-US",{maximumFractionDigits:2})}M`}:{e:"Revenue is in millions of dollars, above 0"}},
+ const read={cRev:raw=>{if(!raw.trim())return{set:()=>c.rev=null};const x=num(raw,false);if(x.e)return{e:/^Type a number/.test(x.e)?"Type your revenue in millions, such as 2,500":x.e};
+   const full=x.v>=1e6,v=full?+(x.v/1e6).toFixed(2):x.v;   // no company sells $1,000,000M: a figure that long was typed in dollars
+   return v>0&&v<1e6?{...x,eu:x.eu||full,set:()=>c.rev=v,t:`$${v.toLocaleString("en-US",{maximumFractionDigits:2})}M`}:{e:"Revenue must be above 0, in millions, such as 2,500"}},
   cMy:raw=>{if(!raw.trim())return{set:()=>delete c.rng[k]};const p=range(raw)||[num(raw,true)],bad=p.find(x=>x.e);if(bad)return{e:/^Type a number/.test(bad.e)?`Type one figure or a range, such as ${K()[3]}`:bad.e};
    if(p.some(x=>x.v<L0||x.v>L1||st.v!=="g"&&x.v===0))return{e:`${V.name}: type a value ${st.v==="g"?`between ${L0}% and ${L1}%`:`above 0 and up to ${L1}${V.u}`}`};
    const r=[p[0].v,p[p.length-1].v];return{eu:p.some(x=>x.eu),cross:r[0]>r[1],set:()=>c.rng[k]=[Math.min(...r),Math.max(...r)],t:V.fmtR([Math.min(...r),Math.max(...r)])}}};
  for(const id of["cRev","cMy"]){const el=$("#"+id),was=el.value;el.onfocus=()=>el.select();el.onkeydown=e=>{if(e.key==="Enter")el.blur()};
   // the view follows the numbers while typing (no Enter needed); what was typed and the caret stay as they were
   el.oninput=()=>{clearTimeout(Tool.lt);Tool.lt=setTimeout(()=>{const raw=el.value,cur=el.selectionStart,x=read[id](raw);if(x.e||x.cross||/[-–]\s*$/.test(raw))return;x.set();el.onchange=null;A();const e2=$("#"+id);e2.onfocus=null;e2.focus();e2.value=raw;e2.setSelectionRange(cur,cur);Tool.eu=x.eu?`${raw.trim()} read as ${x.t}`:null},350)};
-  el.onchange=()=>{clearTimeout(Tool.lt);if(el.value===was)return;const raw=el.value,x=read[id](raw);if(x.e){say(el,x.e,true);return}x.set();A();if(x.cross||x.eu)say($("#"+id),`${raw.trim()} read as ${x.t}`)};
-  el.onblur=()=>{if(Tool.eu){const t=Tool.eu;Tool.eu=null;setTimeout(()=>{const e2=$("#"+id);if(e2)say(e2,t)},0)}}}}
+  el.onchange=()=>{clearTimeout(Tool.lt);if(el.value===was)return;const raw=el.value,x=read[id](raw);if(x.e){if(id==="cRev")c.rev=null;else delete c.rng[k];A();const e2=$("#"+id);e2.value=raw;say(e2,x.e,true);return}x.set();A();if(x.cross||x.eu)say($("#"+id),`${raw.trim()} read as ${x.t}`)};
+  el.onblur=()=>{if(Tool.eu){const t=Tool.eu;Tool.eu=null;setTimeout(()=>{const e2=$("#"+id);if(!e2)return;if(id==="cRev")e2.value=revTxt(c.rev);say(e2,t)},0)}}}}
 
 // the answer: one verdict, one picture, and the same question asked to the four groups of deals
 function answer(G,my){const V=VARS[st.v],el=$("#aRead"),vals=G[st.peers].map(o=>o.v),n=vals.length,nT=n.toLocaleString("en-US"),s=stat(vals),mm=my&&(my[0]+my[1])/2,p=my&&place(mm,s),W=wide(my);
  // does the reading rest on a single deal? Leaving one out at a time, it changes at least once
  const flip=p&&vals.map((_,i)=>{const a=vals.filter((_,j)=>j!==i);return place(mm,{lo:q(a,.25),hi:q(a,.75)})}).find(w=>w!==p);
  const rows=GR.map(([k,l])=>{const L=G[k],g=L&&stat(L.map(o=>o.v)),on=k===st.peers;
-  return`<button class="gr${on?" on":""}" data-k="${k}" aria-pressed="${on}"><span>${l}</span>${L?`<b>${L.length.toLocaleString("en-US")}</b>${W?`<b class="in">${L.filter(o=>inside(o,my)).length.toLocaleString("en-US")}</b>`:""}<b class="${g&&my&&place(mm,g)!=="inside"?"dif":""}" ${my&&g?`data-tip="Against this group, yours is ${RL[place(mm,g)].toLowerCase()}"`:""}>${g?V.fmt(g.m):"—"}</b>`:`<em>add revenue</em>`}</button>`}).join("");
+  return`<button class="gr${on?" on":""}" data-k="${k}" aria-pressed="${on}"><span>${l}${k==="size"&&L?`<small>${sizeTxt(st.cs.rev)}</small>`:""}</span>${L?`<b>${L.length.toLocaleString("en-US")}</b>${W?`<b class="in">${L.filter(o=>inside(o,my)).length.toLocaleString("en-US")}</b>`:""}<b class="${g&&my&&place(mm,g)!=="inside"?"dif":""}" ${my&&g?`data-tip="Against this group, yours is ${RL[place(mm,g)].toLowerCase()}"`:""}>${g?V.fmt(g.m):"—"}</b>`:`<em>add revenue</em>`}</button>`}).join("");
  const wider=st.auto&&st.peers==="industry"&&G.close&&n>=MIN&&`${G.close.length?`Only ${G.close.length}`:"None"} ${G.close.length===1?"is":"are"} also the same size, so this uses the whole industry.`,alt=s?null:["industry","size","all"].find(k=>G[k]&&G[k].length>=MIN);
  const half=s&&`${my?`Half of these ${nT} deals`:"Half"} used <b>${f1(s.lo)}–${V.fmt(s.hi)}</b>.${wider?` ${wider}`:""}`;
  el.innerHTML=`<div class="ans">${!s?`<h2 class="few">Too few deals</h2><p>${n||"None"} here. A comparison needs at least ${MIN}.</p>${alt?`<button class="lnk add" id="aAlt">Use ${{industry:"the whole industry",size:"deals of the same size",all:"all deals"}[alt]} (${G[alt].length.toLocaleString("en-US")}) →</button>`:""}`
   :my?`<p>Your <b class="me">${mineT(V,my)}</b> is</p><h2 class="${p}">${RL[p]}</h2><div id="aLine"></div><p>${half}${flip?` <span class="close" data-tip="Without one of these deals it would read “${RL[flip].toLowerCase()}”">Close call</span>`:""}</p>`
   :`<p>In these ${nT} company sales, banks typically used</p><h2>${V.fmt(s.m)}</h2><div id="aLine"></div><p>${half}</p><button class="lnk add" id="aAdd">Add yours to compare →</button>`}</div>
- <div class="grs${W?" w":""}" id="sP"><div class="gr-h"><span>Compare with</span><span>deals</span>${W?`<span class="in">in your range</span>`:""}<span>${term("median","median")}</span></div>${rows}</div>
+ <div class="grs${W?" w":""}" id="sP"><div class="gr-h"><span>Compare with</span><span>deals</span>${W?`<span class="in">used ${V.fmtR(my).replace(/\.0(?=\D|$)/g,"")}</span>`:""}<span>${term("median","median")}</span></div>${rows}</div>
  ${p?`<button class="lnk copy" id="aCopy">Copy result</button>`:""}`;
  if(s)line($("#aLine"),s,mm,V);if($("#aAdd"))$("#aAdd").onclick=()=>$("#cMy").focus();if($("#aAlt"))$("#aAlt").onclick=()=>{st.peers=alt;st.auto=false;A()};
  el.querySelectorAll(".gr").forEach(b=>b.onclick=()=>{if(!G[b.dataset.k])return $("#cRev").focus();st.peers=b.dataset.k;st.auto=false;A();const f=$("#sP .on");if(f)f.focus({preventScroll:true})});

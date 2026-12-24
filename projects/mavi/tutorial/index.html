@@ -381,7 +381,7 @@ function seek(to){const was=playing;playing=false;starting=false;t0=null;stopAll
  // the router ignores a route while it is still animating the previous one: re-route, restore the demo state, re-run the later cues
  if(lg>=0)setTimeout(()=>{try{CUES[lg][1]()}catch(e){}},1200);
  setTimeout(()=>{if(!ready())return;const h=Wn().location.hash,st=Wn().Tool.st;
-  if(to>=38.4&&to<70.2){st.cs.rng.w=[8,9.5];st.peers=to>=47.4||to<43.1?"close":to<44.2?"industry":"size";if(/assumptions/.test(h))Wn().Tool.render()}
+  if(to>=35.8&&to<70.2){st.cs.rng.w=[8,9.5];st.peers=to>=47.4||to<43.1?"close":to<44.2?"industry":"size";if(/assumptions/.test(h))Wn().Tool.render()}
   if(to>=64.6&&/deals/.test(h)){const r=gsRow();r&&!r.classList.contains("on")&&r.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
   if(to>=49.25&&/pricing/.test(h)){st.deal=TWi;Wn().Tool.render()}},1700);
  setTimeout(()=>CUES.forEach((c,i)=>{if(lg>=0&&i>lg&&c[0]<=to&&!/type\(|press\(|sheets\(|transform\(|pageOn\(|pageInk\(/.test(String(c[1])))try{c[1]()}catch(e){}}),2400);

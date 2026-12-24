@@ -17,12 +17,13 @@
 .fld select,.fld input{background:none;border:0;padding:0;color:#fff;font:500 15.5px var(--d);outline:none;font-variant-numeric:tabular-nums;min-width:0}
 .fld select{appearance:none;cursor:pointer;padding-right:16px;background:linear-gradient(45deg,transparent 50%,var(--mut) 50%) right 5px top 58%/5px 5px no-repeat,linear-gradient(-45deg,transparent 50%,var(--mut) 50%) right 0 top 58%/5px 5px no-repeat}
 .fld select option{background:#132029;color:var(--ink)}
-#cRev{width:7ch}#cMy{width:9ch}.fld input::placeholder{color:#8494A0;font-weight:400}
+#cRev{width:7ch}#cMy{width:11.5ch}.fld input::placeholder{color:#8494A0;font-weight:400}
 .q{position:relative;display:inline-grid;place-items:center;width:14px;height:14px;margin-left:3px;border-radius:50%;background:#2A3C48;color:#B9C6CD;font:500 10px/1 var(--f);cursor:help}.q::after{content:"";position:absolute;inset:-9px}.tm{border-bottom:1px dotted currentColor;cursor:help}
 .fld.mine{border-color:rgba(47,168,255,.5);background:linear-gradient(180deg,rgba(47,168,255,.14),rgba(47,168,255,.06))}.fld.mine>span,.fld.mine input,.fld.mine i{color:#8ED0FF}.fld.mine input::placeholder{color:rgba(142,208,255,.5)}
 .fld input.bad{color:var(--gold2)}
 .fld.end{margin-left:auto}
 .find{position:relative}.find input{width:190px}.find input::placeholder{color:#8494A0;font-weight:400}
+.gr small{display:block;padding:1px 0 0 17px;font-size:12px;font-weight:400;color:var(--mut)}
 .cmsg{position:absolute;left:0;top:calc(100% + 4px);z-index:9;margin:0;padding:6px 12px;border-radius:8px;background:#132029;border:1px solid var(--line2);font-size:13px;color:var(--ink2)}.cmsg.bad{color:var(--gold2);border-color:rgba(217,188,134,.5)}
 .dd{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:4px 0;list-style:none;max-height:320px;overflow:auto;background:#0D161E;border:1px solid var(--line2);border-radius:10px;box-shadow:0 12px 30px #000c}
 .dd li{display:flex;justify-content:space-between;gap:10px;padding:7px 14px;font-size:13.5px;color:var(--ink2);cursor:pointer}.dd li small{color:var(--mut)}.dd li:hover,.dd li.hi{background:rgba(47,168,255,.14);color:#fff}.dd .nd{cursor:default;color:var(--mut)}
