@@ -224,7 +224,10 @@ function cloud(deals,my){const V=VARS[st.v],time=st.view==="time",el=$("#aChart"
  if(unk.length)svg.append("text").attr("class","axt").attr("x",m.l+30).attr("y",H-m.b+20).attr("text-anchor","middle").text("no data");
  // where companies of your size would be: only when the group mixes sizes
  if(band)svg.append("rect").attr("class","c-size").attr("x",x(c.rev/2)).attr("width",x(c.rev*2)-x(c.rev/2)).attr("y",m.t).attr("height",H-m.b-m.t);
- if(my){svg.append("rect").attr("class","c-mine").attr("x",m.l).attr("width",W-m.r-m.l).attr("y",y(my[1])).attr("height",Math.max(2,y(my[0])-y(my[1])));
+ // the scale stops where no deal goes: a figure beyond it is an arrow at the edge with its value, never a point at a false height
+ const ym=y.domain(),out=!my?0:mid(my)>ym[1]?1:mid(my)<ym[0]?-1:0,gone=!!my&&(my[0]>ym[1]||my[1]<ym[0]),far=out?`${mineT(V,my)} ${out>0?"↑":"↓"}`:"";
+ if(gone&&(time||!c.rev))svg.append("text").attr("class","c-l me").attr("x",time?m.l+8:W-m.r-8).attr("y",out>0?m.t-4:H-m.b-6).attr("text-anchor",time?"start":"end").text(`yours: ${far}`);
+ if(my&&!gone){svg.append("rect").attr("class","c-mine").attr("x",m.l).attr("width",W-m.r-m.l).attr("y",y(my[1])).attr("height",Math.max(2,y(my[0])-y(my[1])));
  svg.append("text").attr("class","c-l me").attr("x",time?m.l+8:W-m.r-8).attr("y",y(my[1])-6).attr("text-anchor",time?"start":"end").text(wide(my)?"your range":"yours")}
  const rad=vals.length<=80?4.5:vals.length<=250?3.4:2.4,jx=o=>((o.d.id*53)%100/100-.5),px=o=>time?x(o.d.y)+jx(o)*Math.min(30,(x(1)-x(0))*.55):o.d.r>0?x(o.d.r):m.l+30+jx(o)*40;
  deals.forEach(o=>{o.x=px(o);o.y=y(o.v)});
@@ -234,8 +237,10 @@ function cloud(deals,my){const V=VARS[st.v],time=st.view==="time",el=$("#aChart"
   g.append("path").attr("class","c-med").attr("d",d3.line().defined(ok).x(d=>x(d.k)).y(d=>y(d.s.m))(Y));Y=Y.filter(ok).map(d=>({...d,x:x(d.k),y:y(d.s.m)}));g.selectAll("circle").data(Y).join("circle").attr("class","c-mp").attr("r",4).attr("cx",d=>d.x).attr("cy",d=>d.y);
   if(Y.length){const a=Y.reduce((p,d)=>d.y<p.y?d:p);g.append("text").attr("class","c-l").attr("x",Math.min(a.x,W-m.r-60)).attr("y",a.y-13).attr("text-anchor","middle").text("median of each year")}else svg.append("text").attr("class","axt").attr("x",W-m.r-6).attr("y",m.t+2).attr("text-anchor","end").text("No yearly median here: MAVI shows it from 10 deals a year up")}
  else{const k=kM=y(med(vals));svg.append("line").attr("class","c-med").attr("x1",m.l).attr("x2",W-m.r).attr("y1",k).attr("y2",k);svg.append("text").attr("class","c-l").attr("x",m.l+8).attr("y",k-7).text("median")}
- if(band)svg.append("text").attr("class","c-l me").attr("x",Math.max(m.l+28,Math.min(W-m.r-28,x(c.rev)))).attr("y",m.t+2).attr("text-anchor","middle").text("your size");
- if(!time&&c.rev&&my){const X=x(c.rev),K=y(mid(my)),g=svg.append("g").attr("class","c-you");g.append("circle").attr("cx",X).attr("cy",K).attr("r",8);g.append("circle").attr("class","c").attr("cx",X).attr("cy",K).attr("r",3);g.append("text").attr("class","c-l me").attr("x",X+13).attr("y",K+4).text("you")}
+ const X=x(c.rev||1),K=my?y(mid(my)):H,you=!time&&c.rev&&my;
+ if(band)svg.append("text").attr("class","c-l me").attr("x",Math.max(m.l+28,Math.min(W-m.r-28,X))).attr("y",you&&K<m.t+24?H-m.b-8:m.t+2).attr("text-anchor","middle").text("your size");
+ if(you){const g=svg.append("g").attr("class","c-you"),L=out&&X>W-m.r-110;if(out)g.append("path").attr("class","c").attr("d",`M${X},${K}l-7,${out*12}h14z`);else{g.append("circle").attr("cx",X).attr("cy",K).attr("r",8);g.append("circle").attr("class","c").attr("cx",X).attr("cy",K).attr("r",3)}
+  g.append("text").attr("class","c-l me").attr("x",X+(L?-13:13)).attr("y",K+(out?out*6+4:4)).attr("text-anchor",L?"end":"start").text(out?`you: ${far}`:"you")}
  svg.selectAll("text.c-l").raise();const med0=stat(vals);
  const hl=svg.append("g"),pick=e=>{const[mx,my]=d3.pointer(e,svg.node());let b=null,bd=15;for(const o of Y){const t=Math.hypot(o.x-mx,o.y-my);if(t<Math.min(bd,9)){bd=t;b={year:o}}}if(!b)for(const o of deals){const t=Math.hypot(o.x-mx,o.y-my);if(t<bd){bd=t;b={deal:o}}}if(!b&&kM!=null&&Math.abs(my-kM)<6&&mx>m.l&&mx<W-m.r)b={all:med0};return b};
  const off=()=>{hideTip();hl.selectAll("*").remove()},tell=(e,n)=>{hl.selectAll("*").remove();svg.style("cursor",n&&n.deal?"pointer":"");if(!n)return hideTip();
